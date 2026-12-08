@@ -852,6 +852,14 @@ BASE_REWARDS.forEach(reward=>{
     });
 });
 
+// Calculate each reward's actual odds from the same weights used by the roll.
+// Rainbow variants keep their normal rarity tier, but have much lower odds.
+const TOTAL_REWARD_WEIGHT=SETTINGS.rewards.reduce((sum,reward)=>sum+reward.chance,0);
+function getRewardOdds(reward){
+    const probability=reward.chance/TOTAL_REWARD_WEIGHT;
+    return "1 IN "+Math.max(1,Math.round(1/probability));
+}
+
 // ========================================
 // SAVED PROGRESS
 // ========================================
@@ -1018,7 +1026,9 @@ function renderCollection(){
             const rarity=document.createElement("div");
             rarity.className="itemRarity";
             rarity.style.color=group.color;
-            rarity.textContent=owned?reward.rarity:"???";
+            rarity.textContent=owned
+                ? reward.rarity+(reward.variant?" · RAINBOW":"")+" · "+getRewardOdds(reward)
+                : "??? · "+getRewardOdds(reward);
 
             const amount=document.createElement("div");
             amount.className="itemCount";
@@ -1292,7 +1302,9 @@ function showWinner(reward){
         ? "rewardGlow 2.6s ease-out forwards, rainbowHue 3.2s linear infinite"
         : "";
 
-    document.getElementById("resultRarity").textContent=reward.variant?reward.rarity+" · RAINBOW VARIANT":reward.rarity;
+    document.getElementById("resultRarity").textContent=reward.rarity
+        +(reward.variant?" · RAINBOW VARIANT":"")
+        +" · "+getRewardOdds(reward);
     document.getElementById("resultRarity").style.color=reward.color;
 
     result.classList.remove("reveal");
