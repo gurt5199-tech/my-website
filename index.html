@@ -907,6 +907,16 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .profileEmpty { padding:24px 12px; border:1px dashed #68414c; border-radius:12px; color:#c99aa5; text-align:center; font-size:13px; line-height:1.5; }
 .profileActions { display:flex; justify-content:flex-end; margin-top:18px; }
 .profileActions button { padding:12px 20px; }
+.playerCodeCard { margin-top:16px; padding:14px; border:1px solid #713044; border-radius:12px; background:#170910; }
+.playerCodeLabel { display:block; margin-bottom:8px; color:#d6a8b3; font-size:11px; font-weight:bold; letter-spacing:1.5px; }
+.playerCodeControls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#myPlayerCode { flex:1; min-width:150px; padding:11px 12px; border:1px solid #713044; border-radius:8px; background:#0c0609; color:#fff; font:700 16px monospace; letter-spacing:2px; }
+.playerCodeControls button { padding:11px 14px; }
+.playerCodeHint { margin:8px 0 0; color:#bd929e; font-size:11px; line-height:1.4; }
+.adminCodePasteRow { display:flex; gap:8px; align-items:end; }
+.adminCodePasteRow .adminWide { flex:1; }
+@media(max-width:520px){.adminCodePasteRow{align-items:stretch;flex-direction:column}.adminCodePasteRow button{width:100%}}
+
 @media(max-width:600px) {
     #profileButton .profileAvatar { width:34px; height:34px; flex-basis:34px; }
     #profileButton .profileButtonText strong { font-size:10px; }
@@ -1105,6 +1115,14 @@ button:disabled { opacity:.5; cursor:not-allowed; }
                 <input id="profileNameInput" maxlength="20" placeholder="Enter your name" autocomplete="off">
             </div>
         </div>
+        <div class="playerCodeCard">
+            <label class="playerCodeLabel" for="myPlayerCode">YOUR PLAYER CODE · SHARE THIS WITH FRIENDS</label>
+            <div class="playerCodeControls">
+                <input id="myPlayerCode" value="CONNECTING..." readonly aria-label="Your player code">
+                <button type="button" onclick="copyMyPlayerCode()">COPY CODE</button>
+            </div>
+            <p class="playerCodeHint" id="playerCodeHint">Your unique 8-character code will appear here when connected.</p>
+        </div>
         <h3 class="profileSectionTitle">CHOOSE A PROFILE PICTURE · OWNED ITEMS ONLY</h3>
         <div id="profileChoices" class="profileChoices"></div>
         <div class="profileActions"><button onclick="saveProfile()">SAVE PROFILE</button></div>
@@ -1143,7 +1161,10 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <section id="adminToolsSection" style="display:none">
       <h3 class="tradeSectionTitle">FIND PLAYER</h3>
       <div class="adminGrid">
-        <div class="adminWide"><label for="adminPlayerCode">PLAYER CODE (8 CHARACTERS)</label><input id="adminPlayerCode" maxlength="8" placeholder="Enter player code" autocomplete="off"></div>
+        <div class="adminCodePasteRow">
+          <div class="adminWide"><label for="adminPlayerCode">PLAYER CODE (8 CHARACTERS)</label><input id="adminPlayerCode" maxlength="8" placeholder="Enter player code" autocomplete="off"></div>
+          <button type="button" onclick="pastePlayerCode()">PASTE CODE</button>
+        </div>
         <div class="adminWide"><button onclick="adminLookupPlayer()">LOOK UP PLAYER + INVENTORY</button></div>
       </div>
       <div id="adminPlayerInventory">Look up a player to see their current inventory.</div>
@@ -1349,6 +1370,7 @@ async function initPlayerAdminBackend() {
         const {data:code,error:profileError}=await supabaseClient.rpc("ensure_trade_profile",{p_player_name:(save.profileName||"Player").slice(0,20)});
         if(profileError) throw profileError;
         myTradeCode=code;
+        updatePlayerCodeDisplay();
         if(localStorage.getItem(LEGACY_IMPORT_KEY)!=="yes") {
             const inventory={};
             Object.entries(save.items||{}).forEach(([name,qty])=>{
@@ -1850,8 +1872,49 @@ function updateProfileDisplay(){
     makeProfileAvatar(document.getElementById("navProfileAvatar"),reward);
 }
 
+function updatePlayerCodeDisplay(){
+    const field=document.getElementById("myPlayerCode");
+    const hint=document.getElementById("playerCodeHint");
+    if(field) field.value=myTradeCode||"CONNECTING...";
+    if(hint) hint.textContent=myTradeCode?"Share this code so friends can identify your account.":"Your code will appear here once the game connects to the server.";
+}
+
+async function copyMyPlayerCode(){
+    if(!myTradeCode){
+        const hint=document.getElementById("playerCodeHint");
+        if(hint) hint.textContent="Still connecting. Try again in a moment.";
+        return;
+    }
+    try{
+        await navigator.clipboard.writeText(myTradeCode);
+        const hint=document.getElementById("playerCodeHint");
+        if(hint) hint.textContent="Copied! Send this code to your friend.";
+    }catch(error){
+        const field=document.getElementById("myPlayerCode");
+        field.focus(); field.select();
+        const hint=document.getElementById("playerCodeHint");
+        if(hint) hint.textContent="Press Ctrl+C to copy your selected player code.";
+    }
+}
+
+async function pastePlayerCode(){
+    const field=document.getElementById("adminPlayerCode");
+    const status=document.getElementById("adminStatus");
+    try{
+        const pasted=(await navigator.clipboard.readText()).trim().toUpperCase();
+        if(!pasted){ status.textContent="Clipboard is empty."; return; }
+        field.value=pasted.slice(0,8);
+        status.textContent="Player code pasted. Click LOOK UP PLAYER.";
+        field.focus();
+    }catch(error){
+        status.textContent="Clipboard access was blocked. Click the player code box and press Ctrl+V.";
+        field.focus();
+    }
+}
+
 function openProfile(){
     document.getElementById("profileNameInput").value=save.profileName||"Player";
+    updatePlayerCodeDisplay();
     document.getElementById("profilePanel").classList.add("open");
     renderProfileChoices();
     updateProfileDisplay();
