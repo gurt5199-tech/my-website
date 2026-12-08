@@ -135,6 +135,18 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     pointer-events:none;
 }
 
+#cracks.disintegrate {
+    animation:crackDisintegrate 1.15s ease-in forwards !important;
+    transform-origin:center;
+    pointer-events:none;
+}
+
+@keyframes crackDisintegrate {
+    0% { opacity:1; transform:scale(1) rotate(0); filter:brightness(1) blur(0); }
+    35% { opacity:1; transform:scale(1.08) rotate(-5deg); filter:brightness(2) blur(1px); }
+    100% { opacity:0; transform:scale(1.6) rotate(18deg); filter:brightness(4) blur(16px); }
+}
+
 @keyframes disintegrate {
     0% {
         opacity:1;
@@ -453,6 +465,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     .item img { width:105px; height:105px; }
 }
 </style>
+<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 </head>
 
 <body>
@@ -672,6 +685,7 @@ function disintegrateBox(){
     }
 
     boxImage.classList.add("disintegrate");
+    document.getElementById("cracks").classList.add("disintegrate");
     createParticles(55);
 }
 
@@ -807,14 +821,8 @@ function showWinner(reward){
     // Disintegrate the box
     disintegrateBox();
 
-    // Bright reward reveal flash
-    setTimeout(()=>{
-        flash.classList.remove("flash");
-        void flash.offsetWidth;
-        flash.classList.add("flash");
-    },650);
-
-    // Set the winning reward
+    // The prize appears immediately when the roulette lands.
+    // Its reveal animation runs at the same time as the box and cracks disintegrate.
     document.getElementById("resultName").textContent=reward.name;
     document.getElementById("resultName").style.color=reward.color;
 
@@ -824,16 +832,17 @@ function showWinner(reward){
     document.getElementById("resultRarity").textContent=reward.rarity;
     document.getElementById("resultRarity").style.color=reward.color;
 
-    // Show reward after box disappears
-    setTimeout(()=>{
-        result.classList.remove("reveal");
-        result.style.display="block";
-        void result.offsetWidth;
-        result.classList.add("reveal");
+    result.classList.remove("reveal");
+    result.style.display="block";
+    void result.offsetWidth;
+    result.classList.add("reveal");
 
-        createParticles(60);
-        status.textContent="YOU WON!";
-    },1050);
+    flash.classList.remove("flash");
+    void flash.offsetWidth;
+    flash.classList.add("flash");
+
+    createParticles(60);
+    status.textContent="YOU WON!";
 
     // Bring box back for another opening
     setTimeout(()=>{
@@ -841,6 +850,7 @@ function showWinner(reward){
         opening=false;
 
         boxImage.classList.remove("disintegrate");
+        document.getElementById("cracks").classList.remove("disintegrate");
         boxImage.style.opacity="1";
         boxImage.style.cursor="pointer";
         boxImage.src=SETTINGS.boxImage;
