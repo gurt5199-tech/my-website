@@ -4,330 +4,682 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mystery Egg</title>
+<title>Mystery Cases</title>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
-    background: radial-gradient(circle, #27000b, #080008 75%);
+    margin: 0;
     min-height: 100vh;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 25px 6%;
+    background: #17171e;
+    border-bottom: 1px solid #30303a;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    overflow: hidden;
-    transition: background 1s;
 }
 
-/* Background glow */
-body::before {
-    content: "";
-    position: fixed;
-    width: 600px;
-    height: 600px;
-    background: #a00030;
-    filter: blur(160px);
-    opacity: .18;
-    border-radius: 50%;
-    animation: aura 5s infinite alternate;
+.logo {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 3px;
 }
 
-@keyframes aura {
-    from { transform: scale(.7); opacity: .12; }
-    to { transform: scale(1.3); opacity: .3; }
+#inventoryCount {
+    color: #aaa;
 }
 
-/* Floating particles */
-.particles {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 20px;
 }
 
-.particle {
-    position: absolute;
-    bottom: -20px;
-    width: 4px;
-    height: 4px;
-    background: #ff334f;
-    border-radius: 50%;
-    box-shadow: 0 0 12px #ff003c;
-    animation: floatUp linear infinite;
+h2 {
+    margin-bottom: 8px;
 }
 
-@keyframes floatUp {
-    from {
-        transform: translateY(0) scale(.5);
-        opacity: 0;
-    }
-    15% { opacity: 1; }
-    to {
-        transform: translateY(-110vh) scale(1.5);
-        opacity: 0;
-    }
+.subtitle {
+    color: #888;
+    margin-bottom: 30px;
 }
 
-/* Egg container */
-#egg {
-    position: relative;
+.case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+}
+
+.case {
+    background: #1c1c25;
+    border: 1px solid #30303b;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
     cursor: pointer;
-    max-width: 90vw;
-    max-height: 85vh;
-    z-index: 2;
-    animation: hover 3s ease-in-out infinite;
-    filter: drop-shadow(0 0 15px #8d0028);
-    transition: filter .5s;
+    transition: .2s;
 }
 
-@keyframes hover {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
+.case:hover, .case.selected {
+    transform: translateY(-5px);
+    border-color: #a52b42;
+    background: #28202a;
 }
 
-#picture {
-    display: block;
-    max-width: 90vw;
-    max-height: 85vh;
-    object-fit: contain;
-    transition: filter .5s;
+.case-art {
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 55px;
+    background: linear-gradient(135deg, #29202c, #121219);
+    border-radius: 9px;
+    margin-bottom: 15px;
 }
 
-#cracks {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+.case h3 {
+    margin: 5px 0;
 }
 
-.crack {
-    fill: none;
-    stroke: white;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 0 5px white)
-            drop-shadow(0 0 12px red);
-    stroke-dasharray: 1500;
-    stroke-dashoffset: 1500;
-    animation: crackIn .8s ease-out forwards;
+.case p {
+    color: #888;
+    font-size: 13px;
 }
 
-.dark-crack {
-    fill: none;
-    stroke: #160000;
-    stroke-width: 8;
-    stroke-linecap: round;
-    stroke-dasharray: 1500;
-    stroke-dashoffset: 1500;
-    animation: crackIn .8s ease-out forwards;
+.open-button {
+    background: #a51f3c;
+    border: none;
+    padding: 14px 35px;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: .2s;
 }
 
-@keyframes crackIn {
-    to { stroke-dashoffset: 0; }
+.open-button:hover {
+    background: #d52c50;
+    transform: scale(1.04);
 }
 
-/* Shake */
-.shake {
-    animation: shake .4s !important;
+.open-button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
 }
 
-@keyframes shake {
-    0%, 100% { transform: translate(0,0) rotate(0); }
-    15% { transform: translate(-10px,4px) rotate(-2deg); }
-    30% { transform: translate(10px,-4px) rotate(2deg); }
-    45% { transform: translate(-8px,-3px) rotate(-1deg); }
-    60% { transform: translate(8px,3px) rotate(1deg); }
-    75% { transform: translate(-3px,0); }
+#selectedCase {
+    margin-top: 35px;
+    text-align: center;
+    display: none;
 }
 
-/* Flash */
-.flash {
-    animation: flash .6s;
+#selectedArtwork {
+    font-size: 65px;
+    margin: 20px;
 }
 
-@keyframes flash {
-    0% { filter: brightness(1); }
-    35% { filter: brightness(3) saturate(3); }
-    100% { filter: brightness(1); }
+#caseTitle {
+    margin-bottom: 20px;
 }
 
-/* Final reveal */
-.reveal {
-    animation: reveal .9s cubic-bezier(.2,1.5,.5,1) forwards !important;
-}
-
-@keyframes reveal {
-    0% { transform: scale(.2) rotate(-20deg); opacity: 0; }
-    60% { transform: scale(1.15) rotate(5deg); opacity: 1; }
-    100% { transform: scale(1) rotate(0); opacity: 1; }
-}
-
-/* Screen flash */
-#flashOverlay {
+#rouletteScreen {
+    display: none;
     position: fixed;
     inset: 0;
-    background: white;
-    opacity: 0;
-    pointer-events: none;
     z-index: 10;
+    background: rgba(5,5,9,.97);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
 }
 
-.burst {
-    animation: burst .8s ease-out;
+#rouletteScreen.show {
+    display: flex;
 }
 
-@keyframes burst {
-    0% { opacity: 0; }
-    15% { opacity: .9; }
-    100% { opacity: 0; }
+#roulette {
+    width: min(900px, 95vw);
+    height: 180px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #444;
+    background: #17171e;
+    border-radius: 10px;
 }
 
-/* Red shockwave */
-.shockwave {
-    position: fixed;
-    width: 30px;
-    height: 30px;
-    border: 4px solid #ff244f;
-    border-radius: 50%;
+#marker {
+    position: absolute;
+    z-index: 2;
     left: 50%;
-    top: 50%;
-    transform: translate(-50%,-50%);
-    pointer-events: none;
-    animation: shock .9s ease-out forwards;
-    z-index: 5;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #fff;
+    box-shadow: 0 0 12px white;
 }
 
-@keyframes shock {
-    to {
-        width: 130vw;
-        height: 130vw;
-        opacity: 0;
-        border-width: 0;
-    }
+#track {
+    display: flex;
+    gap: 10px;
+    height: 100%;
+    align-items: center;
+    padding-left: 10px;
+    transform: translateX(0);
+}
+
+.roulette-item {
+    flex: 0 0 145px;
+    height: 135px;
+    border: 2px solid var(--rarity);
+    background: linear-gradient(145deg, #292933, #15151c);
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    overflow: hidden;
+}
+
+.roulette-item .item-art {
+    font-size: 38px;
+    margin-bottom: 8px;
+}
+
+.roulette-item strong {
+    font-size: 12px;
+}
+
+.roulette-item small {
+    color: var(--rarity);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+#rollingText {
+    color: #aaa;
+    margin: 25px;
+}
+
+#result {
+    display: none;
+    text-align: center;
+    margin-top: 25px;
+}
+
+#resultArt {
+    font-size: 90px;
+    margin: 15px;
+}
+
+#resultName {
+    font-size: 25px;
+    margin: 8px;
+}
+
+#resultRarity {
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.inventory {
+    margin-top: 55px;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.inventory-item {
+    background: #1c1c25;
+    border: 1px solid var(--rarity);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+}
+
+.inventory-item .item-art {
+    font-size: 38px;
+}
+
+.inventory-item small {
+    color: var(--rarity);
+}
+
+#closeButton {
+    margin-top: 20px;
+    display: none;
+}
+
+@media(max-width: 600px) {
+    header { padding: 20px; }
+    .logo { font-size: 19px; }
 }
 </style>
 </head>
 
 <body>
 
-<div class="particles" id="particles"></div>
-<div id="flashOverlay"></div>
+<header>
+    <div class="logo">MYSTERY CASES</div>
+    <div id="inventoryCount">Items: 0</div>
+</header>
 
-<div id="egg" onclick="openEgg()">
-    <img id="picture" src="index.jpg" alt="Mystery egg">
-    <svg id="cracks" viewBox="0 0 1000 700"
-         preserveAspectRatio="none"></svg>
+<main>
+    <h2>CASE COLLECTION</h2>
+    <p class="subtitle">Choose a case and see what you discover.</p>
+
+    <div class="case-grid" id="caseGrid"></div>
+
+    <section id="selectedCase">
+        <div id="selectedArtwork">📦</div>
+        <h2 id="caseTitle"></h2>
+        <button class="open-button" id="openButton" onclick="openCase()">
+            OPEN CASE
+        </button>
+    </section>
+
+    <section class="inventory">
+        <h2>YOUR COLLECTION</h2>
+        <p class="subtitle">Your discovered items appear here.</p>
+        <div class="inventory-grid" id="inventory"></div>
+    </section>
+</main>
+
+<div id="rouletteScreen">
+    <h2 id="rollingCaseName">OPENING CASE</h2>
+
+    <div id="roulette">
+        <div id="marker"></div>
+        <div id="track"></div>
+    </div>
+
+    <div id="rollingText">Rolling...</div>
+
+    <div id="result">
+        <div id="resultArt"></div>
+        <div id="resultName"></div>
+        <div id="resultRarity"></div>
+    </div>
+
+    <button class="open-button" id="closeButton" onclick="closeResult()">
+        CONTINUE
+    </button>
 </div>
 
 <script>
-const picture = document.getElementById("picture");
-const cracks = document.getElementById("cracks");
-const egg = document.getElementById("egg");
-const flashOverlay = document.getElementById("flashOverlay");
 
-let stage = 0;
-let opening = false;
+// ======================================
+// CUSTOMIZE YOUR CASES AND ITEMS HERE
+// ======================================
 
-// Create floating particles
-for (let i = 0; i < 45; i++) {
-    const particle = document.createElement("div");
-    particle.className = "particle";
-    particle.style.left = Math.random() * 100 + "%";
-    particle.style.animationDuration = (4 + Math.random() * 7) + "s";
-    particle.style.animationDelay = (Math.random() * 8) + "s";
-    particle.style.opacity = Math.random();
-    document.getElementById("particles").appendChild(particle);
+const rarities = [
+    { name: "Consumer", chance: 50, color: "#b0b0b0" },
+    { name: "Industrial", chance: 25, color: "#5b9bd5" },
+    { name: "Mil-Spec", chance: 15, color: "#7654d6" },
+    { name: "Restricted", chance: 7, color: "#d946a6" },
+    { name: "Classified", chance: 2.5, color: "#e04444" },
+    { name: "Covert", chance: 0.5, color: "#ff3030" }
+];
+
+const cases = [
+    {
+        name: "Crimson Case",
+        icon: "🧰",
+        items: [
+            ["Red Sticker", "Consumer", "🔴"],
+            ["Steel Knife", "Industrial", "🔪"],
+            ["Crimson Rifle", "Mil-Spec", "🔫"],
+            ["Blood Blade", "Restricted", "🗡️"],
+            ["Ruby Dragon", "Classified", "🐉"],
+            ["Inferno", "Covert", "🔥"]
+        ]
+    },
+    {
+        name: "Shadow Case",
+        icon: "📦",
+        items: [
+            ["Dark Patch", "Consumer", "⬛"],
+            ["Night Gloves", "Industrial", "🧤"],
+            ["Shadow Rifle", "Mil-Spec", "🔫"],
+            ["Phantom Blade", "Restricted", "⚔️"],
+            ["Ghost Dragon", "Classified", "🐲"],
+            ["Blackout", "Covert", "🌑"]
+        ]
+    },
+    {
+        name: "Golden Case",
+        icon: "🟨",
+        items: [
+            ["Gold Coin", "Consumer", "🪙"],
+            ["Golden Charm", "Industrial", "✨"],
+            ["Gold Rifle", "Mil-Spec", "🔫"],
+            ["Royal Blade", "Restricted", "👑"],
+            ["Golden Dragon", "Classified", "🐉"],
+            ["Midas Touch", "Covert", "💛"]
+        ]
+    },
+    {
+        name: "Frozen Case",
+        icon: "❄️",
+        items: [
+            ["Ice Sticker", "Consumer", "❄️"],
+            ["Frost Gloves", "Industrial", "🧤"],
+            ["Ice Rifle", "Mil-Spec", "🔫"],
+            ["Frozen Blade", "Restricted", "🧊"],
+            ["Arctic Dragon", "Classified", "🐉"],
+            ["Absolute Zero", "Covert", "🥶"]
+        ]
+    },
+    {
+        name: "Toxic Case",
+        icon: "☢️",
+        items: [
+            ["Green Tag", "Consumer", "🟢"],
+            ["Toxic Charm", "Industrial", "☣️"],
+            ["Venom Rifle", "Mil-Spec", "🔫"],
+            ["Poison Blade", "Restricted", "🗡️"],
+            ["Toxic Dragon", "Classified", "🐲"],
+            ["Radioactive", "Covert", "☢️"]
+        ]
+    },
+    {
+        name: "Neon Case",
+        icon: "💜",
+        items: [
+            ["Neon Sticker", "Consumer", "💜"],
+            ["Glow Charm", "Industrial", "💡"],
+            ["Neon Rifle", "Mil-Spec", "🔫"],
+            ["Electric Blade", "Restricted", "⚡"],
+            ["Cyber Dragon", "Classified", "🐉"],
+            ["Overdrive", "Covert", "🌈"]
+        ]
+    },
+    {
+        name: "Ocean Case",
+        icon: "🌊",
+        items: [
+            ["Blue Sticker", "Consumer", "🔵"],
+            ["Wave Charm", "Industrial", "🌊"],
+            ["Ocean Rifle", "Mil-Spec", "🔫"],
+            ["Tidal Blade", "Restricted", "🗡️"],
+            ["Sea Dragon", "Classified", "🐉"],
+            ["Deep Abyss", "Covert", "🌌"]
+        ]
+    },
+    {
+        name: "Royal Case",
+        icon: "👑",
+        items: [
+            ["Royal Sticker", "Consumer", "👑"],
+            ["Silver Charm", "Industrial", "✨"],
+            ["Royal Rifle", "Mil-Spec", "🔫"],
+            ["King's Blade", "Restricted", "⚔️"],
+            ["Emperor Dragon", "Classified", "🐉"],
+            ["Sovereign", "Covert", "💎"]
+        ]
+    },
+    {
+        name: "Demon Case",
+        icon: "😈",
+        items: [
+            ["Demon Sticker", "Consumer", "😈"],
+            ["Hell Charm", "Industrial", "🔥"],
+            ["Demon Rifle", "Mil-Spec", "🔫"],
+            ["Devil Blade", "Restricted", "🗡️"],
+            ["Hell Dragon", "Classified", "🐲"],
+            ["Lucifer", "Covert", "👹"]
+        ]
+    },
+    {
+        name: "Mystery Case",
+        icon: "❓",
+        items: [
+            ["Unknown Tag", "Consumer", "❔"],
+            ["Mystery Charm", "Industrial", "🔮"],
+            ["Secret Rifle", "Mil-Spec", "🔫"],
+            ["Hidden Blade", "Restricted", "⚔️"],
+            ["Ancient Dragon", "Classified", "🐉"],
+            ["The Unknown", "Covert", "🌟"]
+        ]
+    }
+];
+
+// ======================================
+// CASE SYSTEM
+// ======================================
+
+let selected = 0;
+let inventory = [];
+let rolling = false;
+
+const caseGrid = document.getElementById("caseGrid");
+const selectedSection = document.getElementById("selectedCase");
+
+function renderCases() {
+    caseGrid.innerHTML = "";
+
+    cases.forEach((c, i) => {
+        const card = document.createElement("div");
+        card.className = "case";
+        card.innerHTML = `
+            <div class="case-art">${c.icon}</div>
+            <h3>${c.name}</h3>
+            <p>Click to select</p>
+        `;
+
+        card.onclick = () => selectCase(i);
+        caseGrid.appendChild(card);
+    });
 }
 
-function addCrack(path) {
-    const dark = document.createElementNS(
-        "http://www.w3.org/2000/svg", "path"
-    );
-    dark.setAttribute("d", path);
-    dark.setAttribute("class", "dark-crack");
-    cracks.appendChild(dark);
+function selectCase(index) {
+    if (rolling) return;
 
-    const light = document.createElementNS(
-        "http://www.w3.org/2000/svg", "path"
-    );
-    light.setAttribute("d", path);
-    light.setAttribute("class", "crack");
-    cracks.appendChild(light);
+    selected = index;
+
+    document.querySelectorAll(".case").forEach((c, i) => {
+        c.classList.toggle("selected", i === index);
+    });
+
+    selectedSection.style.display = "block";
+    document.getElementById("selectedArtwork").textContent =
+        cases[index].icon;
+    document.getElementById("caseTitle").textContent =
+        cases[index].name;
+
+    selectedSection.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
-function screenFlash() {
-    flashOverlay.classList.remove("burst");
-    void flashOverlay.offsetWidth;
-    flashOverlay.classList.add("burst");
-}
+// ======================================
+// WEIGHTED RANDOM RARITY
+// ======================================
 
-function shockwave() {
-    const wave = document.createElement("div");
-    wave.className = "shockwave";
-    document.body.appendChild(wave);
-    setTimeout(() => wave.remove(), 1000);
-}
+function randomItem(caseData) {
+    const roll = Math.random() * 100;
+    let total = 0;
 
-function openEgg() {
-    if (stage >= 3 || opening) return;
+    for (const rarity of rarities) {
+        total += rarity.chance;
 
-    opening = true;
-    stage++;
+        if (roll < total) {
+            const item = caseData.items.find(
+                x => x[1] === rarity.name
+            );
 
-    egg.classList.remove("shake");
-    picture.classList.remove("flash");
-    void egg.offsetWidth;
-
-    egg.classList.add("shake");
-    picture.classList.add("flash");
-
-    if (stage === 1) {
-        addCrack("M520 340 L480 290 L495 245 L450 205 L465 160");
-        addCrack("M480 290 L425 300 L390 270");
-        addCrack("M495 245 L540 210 L555 170");
-        egg.style.filter = "drop-shadow(0 0 30px red)";
+            return {
+                name: item[0],
+                rarity: rarity.name,
+                color: rarity.color,
+                icon: item[2],
+                chance: rarity.chance
+            };
+        }
     }
 
-    if (stage === 2) {
-        addCrack("M520 340 L580 300 L620 250 L680 230 L710 180");
-        addCrack("M580 300 L620 330 L675 315 L730 350");
-        addCrack("M620 250 L600 190 L625 140");
-        addCrack("M520 340 L480 390 L430 420 L400 480");
-        addCrack("M480 390 L510 440 L490 500");
-        addCrack("M430 420 L370 400 L330 430");
-        addCrack("M520 340 L550 390 L590 430 L610 490");
-        addCrack("M550 390 L620 400 L670 450");
-        addCrack("M450 205 L400 180 L370 130");
-        addCrack("M710 180 L760 150 L790 110");
-        egg.style.filter = "drop-shadow(0 0 55px red)";
-        document.body.style.background = "#36000d";
+    return null;
+}
+
+// ======================================
+// ROULETTE ANIMATION
+// ======================================
+
+function makeTile(item) {
+    const tile = document.createElement("div");
+    tile.className = "roulette-item";
+    tile.style.setProperty("--rarity", item.color);
+
+    tile.innerHTML = `
+        <div class="item-art">${item.icon}</div>
+        <strong>${item.name}</strong>
+        <small>${item.rarity}</small>
+    `;
+
+    return tile;
+}
+
+function openCase() {
+    if (rolling) return;
+
+    rolling = true;
+
+    const caseData = cases[selected];
+    const screen = document.getElementById("rouletteScreen");
+    const track = document.getElementById("track");
+    const result = document.getElementById("result");
+    const closeButton = document.getElementById("closeButton");
+    const openButton = document.getElementById("openButton");
+
+    openButton.disabled = true;
+    screen.classList.add("show");
+    result.style.display = "none";
+    closeButton.style.display = "none";
+
+    document.getElementById("rollingCaseName").textContent =
+        caseData.name.toUpperCase();
+
+    document.getElementById("rollingText").textContent =
+        "Good luck...";
+
+    track.style.transition = "none";
+    track.style.transform = "translateX(0)";
+    track.innerHTML = "";
+
+    // Choose the actual winning item using the percentages
+    const winner = randomItem(caseData);
+
+    // Build the roulette with the winner at position 45
+    const winnerPosition = 45;
+
+    for (let i = 0; i < 60; i++) {
+        const item = i === winnerPosition
+            ? winner
+            : randomItem(caseData);
+
+        track.appendChild(makeTile(item));
     }
 
-    if (stage === 3) {
-        screenFlash();
-        shockwave();
+    // Measure and animate to the winning item
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            const winningTile = track.children[winnerPosition];
+            const center = screen.querySelector("#roulette").clientWidth / 2;
 
-        picture.src = "reveal.png";
-        cracks.style.opacity = "0";
-        egg.style.filter = "drop-shadow(0 0 60px red)";
-        egg.style.animation = "none";
-        egg.classList.remove("shake");
-        egg.classList.add("reveal");
+            const destination =
+                winningTile.offsetLeft +
+                winningTile.offsetWidth / 2 -
+                center;
 
-        document.body.style.background =
-            "radial-gradient(circle, #570018, #080008 80%)";
-    }
+            track.style.transition =
+                "transform 6s cubic-bezier(.08,.75,.12,1)";
+
+            track.style.transform =
+                `translateX(-${destination}px)`;
+        });
+    });
 
     setTimeout(() => {
-        opening = false;
-    }, stage === 3 ? 1000 : 450);
+        showResult(winner);
+    }, 6300);
 }
-</script>
 
+function showResult(item) {
+    document.getElementById("rollingText").textContent =
+        "YOU UNBOXED:";
+
+    document.getElementById("resultArt").textContent = item.icon;
+    document.getElementById("resultName").textContent = item.name;
+
+    const rarity = document.getElementById("resultRarity");
+    rarity.textContent =
+        item.rarity.toUpperCase() + " • " + item.chance + "% DROP CHANCE";
+
+    rarity.style.color = item.color;
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("closeButton").style.display = "inline-block";
+
+    inventory.push({
+        ...item,
+        caseName: cases[selected].name
+    });
+
+    renderInventory();
+}
+
+function closeResult() {
+    document.getElementById("rouletteScreen").classList.remove("show");
+    document.getElementById("openButton").disabled = false;
+    rolling = false;
+}
+
+// ======================================
+// INVENTORY
+// ======================================
+
+function renderInventory() {
+    const inventoryElement = document.getElementById("inventory");
+
+    inventoryElement.innerHTML = "";
+
+    inventory.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "inventory-item";
+        card.style.setProperty("--rarity", item.color);
+
+        card.innerHTML = `
+            <div class="item-art">${item.icon}</div>
+            <strong>${item.name}</strong>
+            <p><small>${item.rarity}</small></p>
+            <small>${item.caseName}</small>
+        `;
+
+        inventoryElement.appendChild(card);
+    });
+
+    document.getElementById("inventoryCount").textContent =
+        "Items: " + inventory.length;
+}
+
+renderCases();
+
+</script>
 </body>
 </html>
