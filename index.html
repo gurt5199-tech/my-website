@@ -916,39 +916,63 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 
 
+/* ALWAYS-VISIBLE SLITHER.IO-STYLE SIDE LEADERBOARD */
 #leaderboardPanel {
-  display:none; position:fixed; inset:0; z-index:150; padding:16px;
-  align-items:center; justify-content:center; background:#080307e8; backdrop-filter:blur(12px);
+  display:block; position:fixed; top:112px; right:16px; z-index:18;
+  width:275px; max-height:calc(100vh - 132px); overflow:hidden;
+  padding:15px; border:1px solid #8e263c; border-radius:15px; text-align:left;
+  background:linear-gradient(155deg,rgba(50,15,28,.96),rgba(15,6,11,.96));
+  box-shadow:0 12px 45px #0009,0 0 25px #ff173b22; backdrop-filter:blur(12px);
 }
-#leaderboardPanel.open { display:flex; }
-.leaderboardWindow {
-  width:min(680px,96vw); max-height:90vh; overflow:auto; padding:24px;
-  border:1px solid #8e263c; border-radius:18px; text-align:left;
-  background:radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),linear-gradient(145deg,#1d0b12,#10070b 75%);
-  box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;
-}
-.leaderboardHeader { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.leaderboardHeader h2 { margin:0; font-size:clamp(17px,3vw,23px); letter-spacing:2px; }
-.leaderboardHeader p,.leaderboardNote { color:#c99aa5; font-size:12px; line-height:1.5; }
-.leaderboardHeader button { padding:10px 13px; white-space:nowrap; }
-.leaderboardCountdown { margin:18px 0; padding:13px; border:1px solid #51202e; border-radius:10px; background:#240d16b8; color:#e7c6ce; font-size:11px; letter-spacing:1.5px; }
-.leaderboardCountdown strong { float:right; color:#ff9aaa; font-size:15px; letter-spacing:1px; }
-#leaderboardStatus { padding:14px 4px; color:#d7a2af; font-size:12px; }
-.leaderboardRow { display:flex; align-items:center; gap:12px; padding:11px 12px; margin:8px 0; border:1px solid #51202e; border-radius:11px; background:#210c15b8; }
-.leaderboardRank { width:27px; color:#ffb5c2; font-weight:900; text-align:center; }
-.leaderboardRow .profileAvatar { width:43px; height:43px; flex-basis:43px; }
+.leaderboardWindow { max-height:inherit; overflow:auto; }
+.leaderboardHeader { display:block; padding-bottom:10px; border-bottom:1px solid #55202e; }
+.leaderboardHeader h2 { margin:0; font-size:17px; letter-spacing:2px; }
+.leaderboardHeader p,.leaderboardNote { margin:6px 0 0; color:#c99aa5; font-size:10px; line-height:1.45; }
+.leaderboardCountdown { margin:10px 0; padding:9px 10px; border:1px solid #51202e; border-radius:8px; background:#240d16b8; color:#e7c6ce; font-size:9px; letter-spacing:1px; }
+.leaderboardCountdown strong { float:right; color:#ff9aaa; font-size:12px; letter-spacing:1px; }
+#leaderboardStatus { padding:7px 2px; color:#d7a2af; font-size:10px; }
+#leaderboardRows { max-height:250px; overflow:auto; }
+.leaderboardRow { display:flex; align-items:center; gap:8px; padding:8px 7px; margin:5px 0; border:1px solid #51202e; border-radius:9px; background:#210c15b8; }
+.leaderboardRank { width:20px; color:#ffb5c2; font-size:11px; font-weight:900; text-align:center; }
+.leaderboardRow .profileAvatar { width:32px; height:32px; flex-basis:32px; }
 .leaderboardPlayer { flex:1; min-width:0; }
-.leaderboardPlayer strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
-.leaderboardPlayer small { color:#c99aa5; font-size:10px; }
-.leaderboardScore { color:#ff8297; font-weight:900; font-size:18px; white-space:nowrap; }
-@media(max-width:600px) { .leaderboardWindow { padding:15px; } .leaderboardHeader p { max-width:210px; } }
+.leaderboardPlayer strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+.leaderboardPlayer small { color:#c99aa5; font-size:9px; }
+.leaderboardScore { color:#ff8297; font-weight:900; font-size:12px; white-space:nowrap; }
+.rareFeed { margin-top:13px; padding-top:12px; border-top:1px solid #713044; }
+.rareFeedTitle { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; color:#ffd47a; font-size:11px; font-weight:900; letter-spacing:1.5px; }
+.rareFeedTitle span { color:#d99aa8; font-size:8px; letter-spacing:1px; }
+#rarePullRows { display:flex; flex-direction:column; gap:6px; max-height:170px; overflow:auto; }
+.rarePull { padding:8px; border:1px solid #684321; border-radius:8px; background:linear-gradient(110deg,#39200eaa,#1d0c14); }
+.rarePull strong { display:block; color:#ffd47a; font-size:10px; line-height:1.35; }
+.rarePull small { display:block; margin-top:3px; color:#d7b5a0; font-size:9px; }
+.rareEmpty { color:#b98f9b; font-size:10px; line-height:1.5; padding:7px 2px; }
+@media(max-width:900px) {
+  #leaderboardPanel { top:105px; right:9px; width:225px; padding:11px; max-height:calc(100vh - 120px); }
+  #leaderboardRows { max-height:190px; }
+}
+@media(max-width:600px) {
+  #leaderboardPanel { top:auto; bottom:8px; left:8px; right:8px; width:auto; max-height:185px; padding:10px 12px; }
+  .leaderboardHeader { padding-bottom:6px; }
+  .leaderboardHeader h2 { font-size:13px; }
+  .leaderboardHeader p { font-size:9px; }
+  .leaderboardCountdown { margin:6px 0; padding:6px 8px; font-size:8px; }
+  #leaderboardStatus { padding:4px 2px; font-size:9px; }
+  #leaderboardRows { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; max-height:72px; }
+  .leaderboardRow { margin:0; padding:5px; gap:5px; }
+  .leaderboardRow .profileAvatar { width:25px; height:25px; flex-basis:25px; }
+  .leaderboardRank { width:15px; font-size:9px; }
+  .leaderboardPlayer strong { font-size:9px; }
+  .leaderboardPlayer small { font-size:8px; }
+  .leaderboardScore { font-size:9px; }
+  .rareFeed { margin-top:7px; padding-top:7px; }
+  .rareFeedTitle { margin-bottom:4px; font-size:9px; }
+  #rarePullRows { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-height:45px; }
+  .rarePull { padding:5px; }
+  .rarePull strong,.rarePull small { font-size:8px; }
+}
 
 </style>
-<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
-<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
-<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
-<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
-<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 </head>
 
@@ -956,7 +980,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 <button id="collectionButton" onclick="toggleCollection()">COLLECTION</button>
 <button id="achievementButton" onclick="toggleAchievements()">ACHIEVEMENTS</button>
-<button id="leaderboardButton" onclick="openLeaderboard()">DAILY LEADERBOARD</button>
 <button id="profileButton" onclick="openProfile()">
     <span class="profileAvatar" id="navProfileAvatar"><span style="display:block;padding-top:13px;font-size:19px">?</span></span>
     <span class="profileButtonText"><strong id="navProfileName">Player</strong><small>PROFILE</small></span>
@@ -1051,18 +1074,21 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 </div>
 
 
-<div id="leaderboardPanel" onclick="if(event.target===this)closeLeaderboard()">
+<aside id="leaderboardPanel" aria-label="Daily leaderboard and rare item feed">
   <div class="leaderboardWindow">
     <div class="leaderboardHeader">
-      <div><h2>DAILY LEADERBOARD</h2><p>Most mystery cases opened today · resets at 00:00 UTC</p></div>
-      <button onclick="closeLeaderboard()">CLOSE ✕</button>
+      <h2>DAILY LEADERBOARD</h2>
+      <p>Most cases opened today · resets at midnight UTC</p>
     </div>
-    <div class="leaderboardCountdown">DAILY RESET IN <strong id="leaderboardCountdown">--:--:--</strong></div>
-    <div id="leaderboardStatus">CONNECTING TO LEADERBOARD...</div>
+    <div class="leaderboardCountdown">RESET IN <strong id="leaderboardCountdown">--:--:--</strong></div>
+    <div id="leaderboardStatus">CONNECTING...</div>
     <div id="leaderboardRows"></div>
-    <p class="leaderboardNote">Only today's openings count. Your profile name and equipped avatar appear here.</p>
+    <div class="rareFeed">
+      <div class="rareFeedTitle">🔥 SUPER RARE PULLS <span>GLOBAL LIVE FEED</span></div>
+      <div id="rarePullRows"><div class="rareEmpty">Waiting for a legendary pull...</div></div>
+    </div>
   </div>
-</div>
+</aside>
 
 <div id="variantDetailPanel" onclick="if(event.target===this)closeVariantDetail()">
     <div class="variantDetailWindow">
@@ -1108,7 +1134,7 @@ function utcDayKey(date=new Date()) {
 }
 async function initGlobalLeaderboard() {
     if(!window.supabase || SUPABASE_URL.startsWith("PASTE_") || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
-        document.getElementById("leaderboardStatus").textContent="Leaderboard setup required: connect a Supabase project to enable global rankings.";
+        document.getElementById("leaderboardStatus").textContent="Supabase setup required.";
         return;
     }
     try {
@@ -1117,9 +1143,10 @@ async function initGlobalLeaderboard() {
         if(error) throw error;
         leaderboardUser=data.user;
         leaderboardReady=true;
-        await refreshLeaderboard();
+        await Promise.all([refreshLeaderboard(),refreshRarePulls()]);
     } catch(error) {
-        document.getElementById("leaderboardStatus").textContent="Couldn't connect: "+error.message;
+        document.getElementById("leaderboardStatus").textContent="Connection error: "+error.message;
+        console.error("Leaderboard connection failed:",error);
     }
 }
 async function submitDailyOpening() {
@@ -1133,66 +1160,85 @@ async function submitDailyOpening() {
     if(error) console.error("Leaderboard update failed:",error.message);
     else refreshLeaderboard();
 }
+async function recordRarePull(reward) {
+    if(!leaderboardReady || !leaderboardUser) return;
+    const rarityRank={COMMON:0,UNCOMMON:1,RARE:2,EPIC:3,LEGENDARY:4,SECRET:5,HEAVENLY:6};
+    // Legendary, Secret and Heavenly rewards (including their special variants) appear in the feed.
+    if((rarityRank[reward.rarity]??0)<4) return;
+    const {error}=await supabaseClient.rpc("record_rare_pull",{
+        p_player_name:(save.profileName||"Player").slice(0,20),
+        p_item_name:reward.name,
+        p_rarity:reward.rarity,
+        p_variant:reward.variantType||"normal"
+    });
+    if(error) console.error("Rare pull feed update failed:",error.message);
+    else refreshRarePulls();
+}
 async function refreshLeaderboard() {
     const status=document.getElementById("leaderboardStatus");
     const rows=document.getElementById("leaderboardRows");
     if(!leaderboardReady) return;
-    status.textContent="LOADING TODAY'S PLAYERS...";
     const {data,error}=await supabaseClient.from("daily_case_leaderboard")
         .select("user_id,player_name,avatar,cases_opened")
         .eq("day_key",utcDayKey())
         .order("cases_opened",{ascending:false})
         .order("updated_at",{ascending:true})
-        .limit(50);
+        .limit(10);
     if(error) { status.textContent="Leaderboard unavailable: "+error.message; return; }
     rows.innerHTML="";
-    if(!data.length) { status.textContent="No cases opened today yet. Be the first!"; return; }
+    if(!data.length) { status.textContent="No cases opened today yet."; return; }
     status.textContent="TOP "+data.length+" PLAYERS TODAY";
     data.forEach((player,index)=>{
-        const row=document.createElement("div");
-        row.className="leaderboardRow";
-        const rank=document.createElement("div");
-        rank.className="leaderboardRank";
-        rank.textContent="#"+(index+1);
-        const avatar=document.createElement("div");
-        avatar.className="profileAvatar";
+        const row=document.createElement("div"); row.className="leaderboardRow";
+        const rank=document.createElement("div"); rank.className="leaderboardRank"; rank.textContent="#"+(index+1);
+        const avatar=document.createElement("div"); avatar.className="profileAvatar";
         if(player.avatar && player.avatar.image) {
-            const img=document.createElement("img");
-            img.src=player.avatar.image; img.alt="";
+            const img=document.createElement("img"); img.src=player.avatar.image; img.alt="";
             if(player.avatar.variant==="gold") { avatar.classList.add("gold"); img.classList.add("gold-art"); }
             if(player.avatar.variant==="rainbow") { avatar.classList.add("rainbow"); img.classList.add("rainbow-art"); }
             avatar.appendChild(img);
         } else avatar.textContent="?";
-        const identity=document.createElement("div");
-        identity.className="leaderboardPlayer";
-        const name=document.createElement("strong");
-        name.textContent=player.player_name||"Player";
-        const you=document.createElement("small");
-        you.textContent=player.user_id===leaderboardUser.id?"YOU":"TODAY'S PLAYER";
+        const identity=document.createElement("div"); identity.className="leaderboardPlayer";
+        const name=document.createElement("strong"); name.textContent=player.player_name||"Player";
+        const you=document.createElement("small"); you.textContent=player.user_id===leaderboardUser.id?"YOU":"PLAYER";
         identity.append(name,you);
-        const score=document.createElement("div");
-        score.className="leaderboardScore";
-        score.textContent=player.cases_opened+" CASES";
-        row.append(rank,avatar,identity,score);
-        rows.appendChild(row);
+        const score=document.createElement("div"); score.className="leaderboardScore"; score.textContent=player.cases_opened;
+        row.append(rank,avatar,identity,score); rows.appendChild(row);
     });
 }
-function openLeaderboard() {
-    document.getElementById("leaderboardPanel").classList.add("open");
-    refreshLeaderboard();
+async function refreshRarePulls() {
+    const container=document.getElementById("rarePullRows");
+    if(!leaderboardReady) return;
+    const {data,error}=await supabaseClient.from("global_rare_pulls")
+        .select("player_name,item_name,rarity,variant,created_at")
+        .order("created_at",{ascending:false}).limit(8);
+    if(error) {
+        container.innerHTML='<div class="rareEmpty">Rare-pull feed needs the Supabase SQL setup.</div>';
+        console.error("Rare pull feed read failed:",error.message);
+        return;
+    }
+    container.innerHTML="";
+    if(!data.length) { container.innerHTML='<div class="rareEmpty">No super rare pulls yet. Be the first!</div>'; return; }
+    data.forEach(pull=>{
+        const card=document.createElement("div"); card.className="rarePull";
+        const title=document.createElement("strong");
+        title.textContent=(pull.player_name||"Player")+" pulled "+pull.item_name;
+        const detail=document.createElement("small");
+        detail.textContent=pull.rarity+(pull.variant && pull.variant!=="normal"?" · "+pull.variant.toUpperCase():"")+" · "+new Date(pull.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+        card.append(title,detail); container.appendChild(card);
+    });
 }
-function closeLeaderboard() { document.getElementById("leaderboardPanel").classList.remove("open"); }
 function updateLeaderboardCountdown() {
     const now=new Date();
     const next=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1));
     let seconds=Math.max(0,Math.floor((next-now)/1000));
-    const hours=String(Math.floor(seconds/3600)).padStart(2,"0");
-    seconds%=3600;
+    const hours=String(Math.floor(seconds/3600)).padStart(2,"0"); seconds%=3600;
     const minutes=String(Math.floor(seconds/60)).padStart(2,"0");
     const secs=String(seconds%60).padStart(2,"0");
     document.getElementById("leaderboardCountdown").textContent=hours+":"+minutes+":"+secs;
 }
 setInterval(updateLeaderboardCountdown,1000);
+setInterval(()=>{ if(leaderboardReady){ refreshLeaderboard(); refreshRarePulls(); } },10000);
 window.addEventListener("load",()=>{ updateLeaderboardCountdown(); initGlobalLeaderboard(); });
 
 // ========================================
@@ -1856,6 +1902,7 @@ function showWinner(reward){
     updateOpenedCount();
     save.items[reward.name]=(save.items[reward.name]||0)+1;
     submitDailyOpening();
+    recordRarePull(reward);
 
     checkAchievements();
     saveProgress();
