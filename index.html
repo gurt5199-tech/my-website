@@ -664,6 +664,31 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     100% { filter:drop-shadow(0 0 35px currentColor) brightness(1); }
 }
 
+/* HEAVENLY PULL CELEBRATION */
+#heavenlyCelebration {
+    position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center;
+    overflow:hidden; pointer-events:none; opacity:0; visibility:hidden;
+    background:radial-gradient(circle at center,rgba(210,244,255,.92) 0%,rgba(107,193,255,.46) 23%,rgba(26,64,130,.72) 58%,rgba(4,8,30,.94) 100%);
+}
+#heavenlyCelebration.play { visibility:visible; animation:heavenlyBackdrop 4.8s ease-out forwards; }
+.heavenlyRays { position:absolute; inset:-55%; background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.0) 0deg 8deg,rgba(224,249,255,.23) 8.5deg 10deg,rgba(255,255,255,0) 10.5deg 20deg); animation:heavenlySpin 18s linear infinite; }
+.heavenlyHalo { position:absolute; width:min(75vw,650px); aspect-ratio:1; border:3px solid rgba(235,252,255,.9); border-radius:50%; box-shadow:0 0 35px #9ce8ff, inset 0 0 45px #9ce8ff; animation:heavenlyHalo 2.4s cubic-bezier(.12,.8,.2,1) both; }
+.heavenlyHalo::before,.heavenlyHalo::after { content:""; position:absolute; inset:9%; border:1px solid rgba(255,255,255,.8); border-radius:50%; }
+.heavenlyHalo::after { inset:19%; border-style:dashed; animation:heavenlySpin 22s linear infinite reverse; }
+.heavenlyContent { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:10px; padding:24px; text-align:center; animation:heavenlyText 4.6s ease-out both; }
+.heavenlyCrown { font-size:clamp(54px,10vw,105px); line-height:1; filter:drop-shadow(0 0 25px #fff); }
+.heavenlyTitle { margin:0; color:#fff; font-size:clamp(38px,8vw,82px); font-weight:1000; letter-spacing:clamp(5px,1.8vw,17px); text-shadow:0 0 12px #fff,0 0 35px #7cddff,0 0 75px #318dff; }
+.heavenlySubtitle { color:#e7faff; font-size:clamp(12px,2vw,18px); font-weight:900; letter-spacing:5px; text-shadow:0 0 15px #8ce6ff; }
+.heavenlyBurst { position:absolute; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 18px 5px #a7ecff; animation:heavenlyBurst 2.4s ease-out infinite; }
+.heavenlyBurst:nth-of-type(1){left:18%;top:28%;animation-delay:.1s}.heavenlyBurst:nth-of-type(2){left:78%;top:22%;animation-delay:.5s}.heavenlyBurst:nth-of-type(3){left:24%;top:76%;animation-delay:.8s}.heavenlyBurst:nth-of-type(4){left:82%;top:72%;animation-delay:1.1s}.heavenlyBurst:nth-of-type(5){left:50%;top:12%;animation-delay:1.4s}
+@keyframes heavenlyBackdrop { 0%{opacity:0} 9%{opacity:1} 72%{opacity:1} 100%{opacity:0} }
+@keyframes heavenlySpin { to{transform:rotate(360deg)} }
+@keyframes heavenlyHalo { 0%{transform:scale(.08) rotate(-35deg);opacity:0} 45%{transform:scale(1.12) rotate(8deg);opacity:1} 100%{transform:scale(1) rotate(0);opacity:.9} }
+@keyframes heavenlyText { 0%{transform:translateY(45px) scale(.35);opacity:0;filter:blur(12px)} 18%{transform:translateY(0) scale(1.12);opacity:1;filter:blur(0)} 28%{transform:scale(1);opacity:1} 100%{transform:scale(1);opacity:1} }
+@keyframes heavenlyBurst { 0%,100%{transform:scale(.35);opacity:.25} 50%{transform:scale(2.2);opacity:1} }
+body.heavenly-hit { animation:heavenlyScreenFlash .65s ease-out; }
+@keyframes heavenlyScreenFlash { 0%{filter:brightness(1)} 22%{filter:brightness(2.8)} 100%{filter:brightness(1)} }
+
 /* ACHIEVEMENTS */
 
 #achievementPanel {
@@ -1116,6 +1141,17 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     </div>
 </div>
 
+<div id="heavenlyCelebration" aria-hidden="true">
+    <div class="heavenlyRays"></div>
+    <div class="heavenlyHalo"></div>
+    <span class="heavenlyBurst"></span><span class="heavenlyBurst"></span><span class="heavenlyBurst"></span><span class="heavenlyBurst"></span><span class="heavenlyBurst"></span>
+    <div class="heavenlyContent">
+        <div class="heavenlyCrown">✦ 👑 ✦</div>
+        <h2 class="heavenlyTitle">HEAVENLY!</h2>
+        <div class="heavenlySubtitle">A DIVINE PULL · ONE IN A LIFETIME</div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ========================================
@@ -1138,10 +1174,20 @@ async function initGlobalLeaderboard() {
         return;
     }
     try {
-        supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-        const {data,error}=await supabaseClient.auth.signInAnonymously();
-        if(error) throw error;
-        leaderboardUser=data.user;
+        // Reuse the anonymous session already saved by Supabase in this browser.
+        // Only create an anonymous account on the very first visit.
+        supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+            auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+        });
+        const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+        if(sessionError) throw sessionError;
+        let activeSession=sessionData.session;
+        if(!activeSession){
+            const {data,error}=await supabaseClient.auth.signInAnonymously();
+            if(error) throw error;
+            activeSession=data.session;
+        }
+        leaderboardUser=activeSession.user;
         leaderboardReady=true;
         await Promise.all([refreshLeaderboard(),refreshRarePulls()]);
     } catch(error) {
@@ -1896,6 +1942,20 @@ function startRoulette(){
 // WINNER AND DISINTEGRATION
 // ========================================
 
+function playHeavenlyCelebration(){
+    const overlay=document.getElementById("heavenlyCelebration");
+    if(!overlay) return;
+    overlay.classList.remove("play");
+    document.body.classList.remove("heavenly-hit");
+    void overlay.offsetWidth;
+    overlay.classList.add("play");
+    document.body.classList.add("heavenly-hit");
+    setTimeout(()=>{
+        overlay.classList.remove("play");
+        document.body.classList.remove("heavenly-hit");
+    },4900);
+}
+
 function showWinner(reward){
     // Save reward and progress
     save.opens++;
@@ -1903,6 +1963,7 @@ function showWinner(reward){
     save.items[reward.name]=(save.items[reward.name]||0)+1;
     submitDailyOpening();
     recordRarePull(reward);
+    if(reward.rarity === "HEAVENLY") playHeavenlyCelebration();
 
     checkAchievements();
     saveProgress();
