@@ -466,6 +466,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 </style>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
+<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 </head>
 
 <body>
@@ -822,10 +823,18 @@ function showWinner(reward){
     saveProgress();
     renderAchievements();
 
-    // The prize appears when the roulette lands. The box has already
-    // disintegrated at the start of the roulette.
+    // Show the winning prize in the large central spot where the mystery box was.
+    // Keep the existing result panel too, so the prize is visible in both places.
+    boxImage.classList.remove("disintegrate","shake","prize-display");
+    void boxImage.offsetWidth;
+    boxImage.src=reward.image;
+    boxImage.style.opacity="1";
+    boxImage.style.cursor="default";
+    boxImage.style.filter=`drop-shadow(0 0 45px ${reward.color})`;
+    boxImage.classList.add("prize-display");
+    document.getElementById("cracks").classList.remove("disintegrate");
+    document.getElementById("cracks").style.display="none";
 
-    // Its reveal animation runs at the same time as the box and cracks disintegrate.
     document.getElementById("resultName").textContent=reward.name;
     document.getElementById("resultName").style.color=reward.color;
 
@@ -852,11 +861,12 @@ function showWinner(reward){
         clicks=0;
         opening=false;
 
-        boxImage.classList.remove("disintegrate");
+        boxImage.classList.remove("disintegrate","prize-display","shake");
         document.getElementById("cracks").classList.remove("disintegrate");
         document.getElementById("cracks").style.display="block";
         boxImage.style.opacity="1";
         boxImage.style.cursor="pointer";
+        boxImage.style.filter="drop-shadow(0 0 35px #ff183d)";
         boxImage.src=SETTINGS.boxImage;
 
         document.getElementById("cracks").style.display="block";
