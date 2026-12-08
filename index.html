@@ -5,357 +5,232 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mystery Box</title>
-
 <style>
-* { box-sizing: border-box; }
-
+* { box-sizing:border-box }
 body {
-    margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(circle at center, #351018, #100609 70%);
-    color: white;
-    font-family: Arial, sans-serif;
-    text-align: center;
-    overflow-x: hidden;
+    margin:0; min-height:100vh; overflow-x:hidden;
+    background:radial-gradient(circle at center,#351018,#100609 75%);
+    color:white; font-family:Arial,sans-serif; text-align:center;
 }
+h1 { margin-top:55px; letter-spacing:5px; text-shadow:0 0 20px #ff253f }
 
-h1 {
-    margin-top: 40px;
-    letter-spacing: 5px;
-    text-shadow: 0 0 20px #ff253f;
+/* TOP CORNER ACHIEVEMENTS */
+#achievementButton {
+    position:fixed; top:18px; right:18px; z-index:20;
+    margin:0; padding:12px 17px; font-size:12px;
+    letter-spacing:1px;
 }
+button {
+    border:1px solid #ff5268; border-radius:8px;
+    background:linear-gradient(135deg,#a90025,#580015);
+    color:white; font-weight:bold; cursor:pointer;
+    box-shadow:0 0 20px #ff153b66; transition:.2s;
+}
+button:hover { transform:scale(1.06); box-shadow:0 0 25px #ff153b }
+button:disabled { opacity:.5; cursor:not-allowed }
 
 .box-area {
-    position: relative;
-    margin: 45px auto 0;
-    width: 280px;
-    height: 260px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position:relative; width:300px; height:300px;
+    margin:35px auto 10px; display:flex;
+    justify-content:center; align-items:center;
 }
-
 .aura {
-    position: absolute;
-    width: 260px;
-    height: 260px;
-    border-radius: 50%;
-    background: #ff173b;
-    filter: blur(90px);
-    opacity: .35;
-    animation: aura 3s infinite alternate;
+    position:absolute; width:270px; height:270px;
+    border-radius:50%; background:#ff173b;
+    filter:blur(90px); opacity:.4;
+    animation:aura 3s infinite alternate;
 }
-
 @keyframes aura {
-    to { transform: scale(1.3); opacity: .55; }
+    to { transform:scale(1.3); opacity:.65 }
 }
-
 #boxImage {
-    width: 230px;
-    height: 230px;
-    object-fit: contain;
-    position: relative;
-    cursor: pointer;
-    filter: drop-shadow(0 0 25px #ff183d);
-    animation: float 3s ease-in-out infinite;
+    width:245px; height:245px; object-fit:contain;
+    position:relative; cursor:pointer;
+    filter:drop-shadow(0 0 25px #ff183d);
+    animation:float 3s ease-in-out infinite;
+    transition:filter .3s;
 }
-
 @keyframes float {
-    50% { transform: translateY(-15px); }
+    0%,100% { transform:translateY(0) }
+    50% { transform:translateY(-13px) }
 }
+#boxImage:hover { filter:drop-shadow(0 0 38px #ff3152) }
 
-.shaking {
-    animation: shake .8s ease-in-out !important;
+/* CRACK OVERLAY */
+#cracks {
+    position:absolute; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:3;
 }
+.crack-line {
+    fill:none; stroke:#fff; stroke-width:2.3;
+    stroke-linecap:round; stroke-linejoin:round;
+    filter:drop-shadow(0 0 5px white);
+}
+.crack-hidden { opacity:0 }
+.crack-visible { opacity:1; transition:opacity .2s }
 
+.shake {
+    animation:shake .55s ease-in-out !important;
+}
 @keyframes shake {
-    0%,100% { transform: rotate(0) scale(1); }
-    20% { transform: rotate(-12deg) scale(1.1); }
-    40% { transform: rotate(12deg) scale(1.1); }
-    60% { transform: rotate(-10deg) scale(1.1); }
-    80% { transform: rotate(8deg) scale(1.1); }
+    0%,100% { transform:translateX(0) rotate(0) scale(1) }
+    15% { transform:translateX(-12px) rotate(-5deg) scale(1.05) }
+    30% { transform:translateX(12px) rotate(5deg) scale(1.05) }
+    45% { transform:translateX(-9px) rotate(-4deg) }
+    60% { transform:translateX(9px) rotate(4deg) }
+    75% { transform:translateX(-4px) }
 }
-
-button {
-    margin: 20px 0;
-    padding: 15px 55px;
-    border: 1px solid #ff5268;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #a90025, #580015);
-    color: white;
-    font-size: 17px;
-    font-weight: bold;
-    letter-spacing: 3px;
-    cursor: pointer;
-    box-shadow: 0 0 20px #ff153b66;
-    transition: .2s;
+#flash {
+    position:fixed; inset:0; z-index:10;
+    background:white; opacity:0; pointer-events:none;
 }
-
-button:hover { transform: scale(1.06); }
-button:disabled { opacity: .5; cursor: not-allowed; }
-
-#status {
-    color: #ff9aaa;
-    letter-spacing: 2px;
-    min-height: 20px;
+.flash { animation:flash .45s ease }
+@keyframes flash {
+    0% { opacity:0 }
+    25% { opacity:.8 }
+    100% { opacity:0 }
 }
-
-.roulette-container {
-    width: min(900px, 94vw);
-    height: 165px;
-    margin: 40px auto;
-    position: relative;
-    overflow: hidden;
-    border: 2px solid #a91c37;
-    border-radius: 10px;
-    background: #16070c;
-    box-shadow: 0 0 35px #ff173b44;
-    display: none;
+#shockwave {
+    position:absolute; width:30px; height:30px;
+    border:3px solid white; border-radius:50%;
+    opacity:0; pointer-events:none;
 }
-
-.roulette-container.show { display: block; }
-
-.pointer {
-    position: absolute;
-    z-index: 5;
-    left: 50%;
-    top: 0;
-    height: 100%;
-    width: 3px;
-    background: white;
-    box-shadow: 0 0 12px #ff3152;
+.boom { animation:boom .8s ease-out }
+@keyframes boom {
+    0% { transform:scale(.2); opacity:1 }
+    100% { transform:scale(10); opacity:0 }
 }
-
-.roulette-track {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    will-change: transform;
-}
-
-.item {
-    flex: 0 0 125px;
-    height: 135px;
-    border: 1px solid #555;
-    border-radius: 7px;
-    background: #25151a;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    overflow: hidden;
-}
-
-.item img {
-    width: 85px;
-    height: 85px;
-    object-fit: contain;
-}
-
-.item span {
-    font-size: 11px;
-    font-weight: bold;
-}
-
-#result {
-    display: none;
-    margin: 30px auto;
-    animation: appear .6s ease;
-}
-
-#result img {
-    width: 150px;
-    height: 150px;
-    object-fit: contain;
-    filter: drop-shadow(0 0 20px currentColor);
-}
-
-@keyframes appear {
-    from { opacity: 0; transform: scale(.5); }
-    to { opacity: 1; transform: scale(1); }
-}
-
 .particle {
-    position: fixed;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #ff4967;
-    pointer-events: none;
-    animation: particle 2s linear forwards;
+    position:fixed; z-index:12; width:5px; height:5px;
+    border-radius:50%; background:#ff4967;
+    pointer-events:none; animation:particle 1.8s linear forwards;
 }
-
 @keyframes particle {
-    to { transform: translateY(-180px) scale(0); opacity: 0; }
+    to { transform:translateY(-180px) scale(0); opacity:0 }
 }
 
-/* COLLECTION */
-
-.collection {
-    width: min(1000px, 94vw);
-    margin: 65px auto;
-    padding: 25px;
-    border: 1px solid #67202f;
-    border-radius: 12px;
-    background: #17090e;
-    box-shadow: 0 0 30px #ff153b22;
+/* ROULETTE */
+#status { min-height:25px; color:#ff9aaa; letter-spacing:2px }
+.roulette {
+    display:none; position:relative; overflow:hidden;
+    width:min(900px,94vw); height:165px;
+    margin:40px auto; border:2px solid #a91c37;
+    border-radius:10px; background:#16070c;
+    box-shadow:0 0 35px #ff173b44;
+}
+.roulette.show { display:block }
+.pointer {
+    position:absolute; z-index:5; left:50%; top:0;
+    height:100%; width:3px; background:white;
+    box-shadow:0 0 12px #ff3152;
+}
+.pointer:before {
+    content:""; position:absolute; top:0; left:-7px;
+    border-left:8px solid transparent;
+    border-right:8px solid transparent;
+    border-top:13px solid white;
+}
+.track {
+    height:100%; display:flex; align-items:center;
+    gap:8px; will-change:transform;
+}
+.item {
+    flex:0 0 125px; height:135px; border:1px solid #555;
+    border-radius:7px; background:#25151a;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:7px;
+    overflow:hidden;
+}
+.item img { width:85px; height:85px; object-fit:contain }
+.item span { font-size:11px; font-weight:bold }
+#result { display:none; margin:30px auto; animation:appear .6s ease }
+#result img {
+    width:150px; height:150px; object-fit:contain;
+    filter:drop-shadow(0 0 20px currentColor);
+}
+@keyframes appear {
+    from { opacity:0; transform:scale(.5) }
+    to { opacity:1; transform:scale(1) }
 }
 
-.collection-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
+/* ACHIEVEMENTS WINDOW */
+#achievementPanel {
+    display:none; position:fixed; inset:0; z-index:30;
+    background:#050207dd; backdrop-filter:blur(9px);
+    align-items:center; justify-content:center; padding:18px;
 }
-
-.collection-header h2 {
-    letter-spacing: 3px;
+#achievementPanel.open { display:flex }
+.panel {
+    width:min(750px,96vw); max-height:85vh; overflow:auto;
+    padding:25px; border:1px solid #9c2941;
+    border-radius:14px; background:#190a10;
+    box-shadow:0 0 45px #ff153b44;
 }
-
-#collectionProgress {
-    color: #ff8095;
+.panelTop {
+    display:flex; justify-content:space-between;
+    align-items:center; gap:10px;
 }
-
-.collection-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    gap: 13px;
-    margin-top: 25px;
+.panelTop h2 { letter-spacing:3px }
+#closeAchievements { margin:0; padding:10px 15px }
+.achievementGrid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:12px; margin-top:20px;
 }
-
-.collection-item {
-    min-height: 155px;
-    padding: 12px;
-    border: 1px solid #3b2930;
-    border-radius: 9px;
-    background: #211219;
-    position: relative;
-    transition: .2s;
-}
-
-.collection-item.unlocked:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 0 20px #ff294455;
-}
-
-.collection-item img {
-    width: 90px;
-    height: 90px;
-    object-fit: contain;
-}
-
-.collection-item .name {
-    font-size: 13px;
-    font-weight: bold;
-    margin-top: 7px;
-}
-
-.collection-item .rarity {
-    font-size: 11px;
-    margin-top: 5px;
-}
-
-.collection-item .quantity {
-    position: absolute;
-    top: 7px;
-    right: 7px;
-    background: #a90025;
-    border-radius: 20px;
-    padding: 4px 7px;
-    font-size: 11px;
-}
-
-.collection-item.locked {
-    opacity: .35;
-    filter: grayscale(1);
-}
-
-.collection-item.locked img {
-    visibility: hidden;
-}
-
-.collection-item.locked::after {
-    content: "?";
-    position: absolute;
-    top: 35px;
-    left: 0;
-    right: 0;
-    font-size: 40px;
-    color: #aaa;
-}
-
-/* ACHIEVEMENTS */
-
-.achievements {
-    width: min(1000px, 94vw);
-    margin: 50px auto 80px;
-}
-
-.achievements h2 {
-    letter-spacing: 3px;
-}
-
-.achievement-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 14px;
-    margin-top: 25px;
-}
-
 .achievement {
-    padding: 20px 12px;
-    border: 1px solid #40202a;
-    border-radius: 9px;
-    background: #1b0b11;
-    opacity: .4;
+    border:1px solid #49303a; background:#24131b;
+    border-radius:9px; padding:17px 10px;
+    opacity:.4;
 }
-
 .achievement.unlocked {
-    opacity: 1;
-    border-color: #ffb52e;
-    box-shadow: 0 0 18px #ffb52e33;
+    opacity:1; border-color:#ffb52e;
+    box-shadow:0 0 17px #ffb52e33;
 }
-
-.achievement .symbol {
-    font-size: 30px;
-}
-
-.achievement h3 {
-    font-size: 14px;
-}
-
-.achievement p {
-    font-size: 12px;
-    color: #c49aa4;
-}
-
-#resetButton {
-    padding: 10px 20px;
-    font-size: 11px;
-    background: #291018;
-    border-color: #713043;
-}
+.achievement .symbol { font-size:32px }
+.achievement h3 { font-size:14px }
+.achievement p { font-size:12px; color:#c49aa4 }
+.achievement small { color:#ffca65; font-weight:bold }
 </style>
 </head>
-
 <body>
+
+<button id="achievementButton" onclick="toggleAchievements()">
+    🏆 ACHIEVEMENTS
+</button>
+
+<div id="flash"></div>
 
 <h1>MYSTERY BOX</h1>
 
-<div class="box-area">
+<div class="box-area" id="boxArea">
     <div class="aura"></div>
+    <div id="shockwave"></div>
+
     <img id="boxImage" src="index.jpg" alt="Mystery Box">
+
+    <svg id="cracks" viewBox="0 0 300 300">
+        <g id="crack1" class="crack-hidden">
+            <path class="crack-line" d="M150 105 L135 130 L151 143 L128 166 L144 181"/>
+            <path class="crack-line" d="M135 130 L111 121 L101 104"/>
+            <path class="crack-line" d="M151 143 L175 132 L187 112"/>
+        </g>
+        <g id="crack2" class="crack-hidden">
+            <path class="crack-line" d="M150 105 L135 130 L151 143 L128 166 L144 181"/>
+            <path class="crack-line" d="M135 130 L111 121 L101 104"/>
+            <path class="crack-line" d="M151 143 L175 132 L187 112"/>
+            <path class="crack-line" d="M128 166 L105 181 L91 205"/>
+            <path class="crack-line" d="M144 181 L164 202 L183 218"/>
+            <path class="crack-line" d="M175 132 L202 145 L218 165"/>
+            <path class="crack-line" d="M111 121 L92 112 L77 91"/>
+            <path class="crack-line" d="M164 202 L170 230 L159 248"/>
+        </g>
+    </svg>
 </div>
 
-<button id="openButton" onclick="openBox()">OPEN BOX</button>
-<div id="status">TRY YOUR LUCK</div>
+<div id="status">CLICK THE BOX TO OPEN</div>
 
-<div class="roulette-container" id="roulette">
+<div class="roulette" id="roulette">
     <div class="pointer"></div>
-    <div class="roulette-track" id="track"></div>
+    <div class="track" id="track"></div>
 </div>
 
 <div id="result">
@@ -364,308 +239,276 @@ button:disabled { opacity: .5; cursor: not-allowed; }
     <p id="resultRarity"></p>
 </div>
 
-<!-- COLLECTION -->
-<section class="collection">
-    <div class="collection-header">
-        <h2>YOUR COLLECTION</h2>
-        <span id="collectionProgress">0 / 5 COLLECTED</span>
+<!-- ACHIEVEMENTS PANEL -->
+<div id="achievementPanel">
+    <div class="panel">
+        <div class="panelTop">
+            <h2>🏆 ACHIEVEMENTS</h2>
+            <button id="closeAchievements" onclick="toggleAchievements()">CLOSE ✕</button>
+        </div>
+        <p id="achievementStats">0 / 6 UNLOCKED</p>
+        <div class="achievementGrid" id="achievementGrid"></div>
     </div>
-    <div class="collection-grid" id="collectionGrid"></div>
-</section>
-
-<!-- ACHIEVEMENTS -->
-<section class="achievements">
-    <h2>ACHIEVEMENTS</h2>
-    <div class="achievement-grid" id="achievementGrid"></div>
-    <button id="resetButton" onclick="resetProgress()">RESET COLLECTION</button>
-</section>
+</div>
 
 <script>
-// =====================================
-// CUSTOMIZE YOUR REWARDS HERE
-// =====================================
+// ========================================
+// CUSTOM SETTINGS
+// ========================================
 
 const SETTINGS = {
     boxImage: "index.jpg",
-    openingImage: "",
+    openingImage: "reveal.png",
 
     rewards: [
-        { name: "Common Prize", image: "reward1.png", rarity: "COMMON", chance: 60, color: "#aaaaaa" },
-        { name: "Rare Prize", image: "reward2.png", rarity: "RARE", chance: 25, color: "#319cff" },
-        { name: "Epic Prize", image: "reward3.png", rarity: "EPIC", chance: 10, color: "#b34cff" },
-        { name: "Legendary Prize", image: "reward4.png", rarity: "LEGENDARY", chance: 4, color: "#ffae25" },
-        { name: "Secret Prize", image: "reward5.png", rarity: "SECRET", chance: 1, color: "#ff3152" }
+        { name:"Common Prize", image:"reward1.png", rarity:"COMMON", chance:60, color:"#aaaaaa" },
+        { name:"Rare Prize", image:"reward2.png", rarity:"RARE", chance:25, color:"#319cff" },
+        { name:"Epic Prize", image:"reward3.png", rarity:"EPIC", chance:10, color:"#b34cff" },
+        { name:"Legendary Prize", image:"reward4.png", rarity:"LEGENDARY", chance:4, color:"#ffae25" },
+        { name:"Secret Prize", image:"reward5.png", rarity:"SECRET", chance:1, color:"#ff3152" }
     ]
 };
 
-// =====================================
-// SAVED PLAYER PROGRESS
-// =====================================
+// ========================================
+// SAVED PROGRESS
+// ========================================
 
-const STORAGE_KEY = "mysteryBoxProgress";
+const SAVE_KEY = "mysteryBoxSavedProgress";
 
-function loadProgress() {
+function loadSave() {
     try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-            counts: {},
-            achievements: []
+        return JSON.parse(localStorage.getItem(SAVE_KEY)) || {
+            opens:0,
+            items:{},
+            achievements:[]
         };
     } catch {
-        return { counts: {}, achievements: [] };
+        return { opens:0, items:{}, achievements:[] };
     }
 }
 
-let progress = loadProgress();
+let save = loadSave();
 
 function saveProgress() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-}
-
-// =====================================
-// ACHIEVEMENTS
-// =====================================
-
-const ACHIEVEMENTS = [
-    {
-        id: "first",
-        name: "First Opening",
-        description: "Open your first mystery box.",
-        symbol: "🎁",
-        check: () => totalItems() >= 1
-    },
-    {
-        id: "collector3",
-        name: "Getting Started",
-        description: "Collect 3 different items.",
-        symbol: "🏅",
-        check: () => uniqueItems() >= 3
-    },
-    {
-        id: "collectorAll",
-        name: "Completionist",
-        description: "Collect every item.",
-        symbol: "🏆",
-        check: () => uniqueItems() === SETTINGS.rewards.length
-    },
-    {
-        id: "ten",
-        name: "Dedicated",
-        description: "Open 10 boxes.",
-        symbol: "⭐",
-        check: () => totalItems() >= 10
-    },
-    {
-        id: "fifty",
-        name: "Box Addict",
-        description: "Open 50 boxes.",
-        symbol: "💎",
-        check: () => totalItems() >= 50
-    }
-];
-
-function totalItems() {
-    return Object.values(progress.counts).reduce((a, b) => a + b, 0);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 }
 
 function uniqueItems() {
-    return SETTINGS.rewards.filter(item => (progress.counts[item.name] || 0) > 0).length;
+    return SETTINGS.rewards.filter(r => (save.items[r.name] || 0) > 0).length;
 }
+
+function totalItems() {
+    return Object.values(save.items).reduce((a,b) => a+b,0);
+}
+
+// ========================================
+// ACHIEVEMENTS
+// ========================================
+
+const ACHIEVEMENTS = [
+    { id:"first", name:"First Opening", description:"Open your first box.", symbol:"🎁", check:()=>save.opens>=1 },
+    { id:"five", name:"Getting Started", description:"Open 5 boxes.", symbol:"⭐", check:()=>save.opens>=5 },
+    { id:"ten", name:"Dedicated", description:"Open 10 boxes.", symbol:"🔥", check:()=>save.opens>=10 },
+    { id:"collector", name:"Collector", description:"Collect 3 different items.", symbol:"🏅", check:()=>uniqueItems()>=3 },
+    { id:"complete", name:"Completionist", description:"Collect every item.", symbol:"🏆", check:()=>uniqueItems()===SETTINGS.rewards.length },
+    { id:"fifty", name:"Box Addict", description:"Open 50 boxes.", symbol:"💎", check:()=>save.opens>=50 }
+];
 
 function checkAchievements() {
-    ACHIEVEMENTS.forEach(achievement => {
-        if (achievement.check() && !progress.achievements.includes(achievement.id)) {
-            progress.achievements.push(achievement.id);
-            statusText.textContent = "ACHIEVEMENT UNLOCKED: " + achievement.name;
+    let newlyUnlocked = [];
+
+    ACHIEVEMENTS.forEach(a => {
+        if (a.check() && !save.achievements.includes(a.id)) {
+            save.achievements.push(a.id);
+            newlyUnlocked.push(a.name);
         }
     });
-}
 
-// =====================================
-// RENDER COLLECTION
-// =====================================
+    saveProgress();
 
-function renderCollection() {
-    const grid = document.getElementById("collectionGrid");
-    grid.innerHTML = "";
-
-    SETTINGS.rewards.forEach(item => {
-        const count = progress.counts[item.name] || 0;
-        const unlocked = count > 0;
-
-        const card = document.createElement("div");
-        card.className = "collection-item " + (unlocked ? "unlocked" : "locked");
-
-        if (unlocked) {
-            const quantity = document.createElement("span");
-            quantity.className = "quantity";
-            quantity.textContent = "x" + count;
-            card.appendChild(quantity);
-        }
-
-        const image = document.createElement("img");
-        image.src = item.image;
-        image.alt = item.name;
-
-        const name = document.createElement("div");
-        name.className = "name";
-        name.textContent = unlocked ? item.name : "???";
-
-        const rarity = document.createElement("div");
-        rarity.className = "rarity";
-        rarity.textContent = item.rarity;
-        rarity.style.color = item.color;
-
-        card.append(image, name, rarity);
-        grid.appendChild(card);
-    });
-
-    document.getElementById("collectionProgress").textContent =
-        uniqueItems() + " / " + SETTINGS.rewards.length + " COLLECTED";
-
-    renderAchievements();
+    if (newlyUnlocked.length) {
+        status.textContent = "🏆 ACHIEVEMENT UNLOCKED: " + newlyUnlocked.join(", ");
+    }
 }
 
 function renderAchievements() {
     const grid = document.getElementById("achievementGrid");
     grid.innerHTML = "";
 
-    ACHIEVEMENTS.forEach(item => {
-        const unlocked = progress.achievements.includes(item.id);
-
+    ACHIEVEMENTS.forEach(a => {
+        const unlocked = save.achievements.includes(a.id);
         const card = document.createElement("div");
-        card.className = "achievement " + (unlocked ? "unlocked" : "");
+        card.className = "achievement" + (unlocked ? " unlocked" : "");
 
-        card.innerHTML = `
-            <div class="symbol">${item.symbol}</div>
-            <h3>${item.name}</h3>
-            <p>${item.description}</p>
-            <strong>${unlocked ? "UNLOCKED" : "LOCKED"}</strong>
-        `;
+        const symbol = document.createElement("div");
+        symbol.className = "symbol";
+        symbol.textContent = a.symbol;
 
+        const title = document.createElement("h3");
+        title.textContent = a.name;
+
+        const description = document.createElement("p");
+        description.textContent = a.description;
+
+        const state = document.createElement("small");
+        state.textContent = unlocked ? "UNLOCKED" : "LOCKED";
+
+        card.append(symbol,title,description,state);
         grid.appendChild(card);
     });
+
+    document.getElementById("achievementStats").textContent =
+        save.achievements.length + " / " + ACHIEVEMENTS.length + " UNLOCKED";
 }
 
-// =====================================
-// BOX AND ROULETTE
-// =====================================
+function toggleAchievements() {
+    const panel = document.getElementById("achievementPanel");
+    panel.classList.toggle("open");
+    renderAchievements();
+}
+
+// ========================================
+// BOX OPENING AND CRACKING
+// ========================================
 
 const boxImage = document.getElementById("boxImage");
-const openButton = document.getElementById("openButton");
+const status = document.getElementById("status");
+const flash = document.getElementById("flash");
 const roulette = document.getElementById("roulette");
 const track = document.getElementById("track");
-const statusText = document.getElementById("status");
 const result = document.getElementById("result");
 
 boxImage.src = SETTINGS.boxImage;
 
+let clicks = 0;
 let opening = false;
 
-function chooseReward() {
-    const total = SETTINGS.rewards.reduce((sum, item) => sum + item.chance, 0);
-    let random = Math.random() * total;
+boxImage.addEventListener("click", () => {
+    if (opening) return;
 
-    for (const item of SETTINGS.rewards) {
-        random -= item.chance;
-        if (random <= 0) return item;
+    clicks++;
+
+    boxImage.classList.remove("shake");
+    void boxImage.offsetWidth;
+    boxImage.classList.add("shake");
+
+    if (clicks === 1) {
+        document.getElementById("crack1").classList.add("crack-visible");
+        status.textContent = " ";
+        createParticles(12);
     }
 
+    if (clicks === 2) {
+        document.getElementById("crack2").classList.add("crack-visible");
+        flash.classList.remove("flash");
+        void flash.offsetWidth;
+        flash.classList.add("flash");
+        createParticles(25);
+    }
+
+    if (clicks >= 3) {
+        opening = true;
+        boxImage.style.cursor = "default";
+
+        flash.classList.remove("flash");
+        void flash.offsetWidth;
+        flash.classList.add("flash");
+
+        const shockwave = document.getElementById("shockwave");
+        shockwave.classList.remove("boom");
+        void shockwave.offsetWidth;
+        shockwave.classList.add("boom");
+
+        createParticles(45);
+
+        setTimeout(() => {
+            boxImage.src = SETTINGS.openingImage;
+            document.getElementById("cracks").style.display = "none";
+            startRoulette();
+        }, 400);
+    }
+});
+
+function createParticles(amount) {
+    for (let i=0;i<amount;i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = Math.random()*100+"vw";
+        p.style.top = (35+Math.random()*55)+"vh";
+        p.style.animationDuration = (1+Math.random()*1.5)+"s";
+        document.body.appendChild(p);
+        setTimeout(()=>p.remove(),2500);
+    }
+}
+
+// ========================================
+// REWARD ROULETTE
+// ========================================
+
+function chooseReward() {
+    const total = SETTINGS.rewards.reduce((sum,r)=>sum+r.chance,0);
+    let random = Math.random()*total;
+
+    for (const reward of SETTINGS.rewards) {
+        random -= reward.chance;
+        if (random <= 0) return reward;
+    }
     return SETTINGS.rewards[0];
 }
 
-function createTile(item) {
+function createTile(reward) {
     const tile = document.createElement("div");
     tile.className = "item";
-    tile.style.borderColor = item.color;
+    tile.style.borderColor = reward.color;
 
-    const image = document.createElement("img");
-    image.src = item.image;
+    const img = document.createElement("img");
+    img.src = reward.image;
 
     const name = document.createElement("span");
-    name.textContent = item.name;
-    name.style.color = item.color;
+    name.textContent = reward.name;
+    name.style.color = reward.color;
 
-    tile.append(image, name);
+    tile.append(img,name);
     return tile;
 }
 
-function createParticles() {
-    for (let i = 0; i < 25; i++) {
-        const particle = document.createElement("div");
-        particle.className = "particle";
-        particle.style.left = Math.random() * 100 + "vw";
-        particle.style.top = (40 + Math.random() * 50) + "vh";
-        document.body.appendChild(particle);
-        setTimeout(() => particle.remove(), 2500);
-    }
-}
-
-function openBox() {
-    if (opening) return;
-
-    opening = true;
-    openButton.disabled = true;
-    result.style.display = "none";
-    roulette.classList.remove("show");
-
-    statusText.textContent = "OPENING BOX...";
-
-    if (SETTINGS.openingImage) {
-        boxImage.src = SETTINGS.openingImage;
-    }
-
-    boxImage.classList.remove("shaking");
-    void boxImage.offsetWidth;
-    boxImage.classList.add("shaking");
-
-    createParticles();
-
-    setTimeout(() => {
-        boxImage.classList.remove("shaking");
-        boxImage.src = SETTINGS.boxImage;
-        startRoulette();
-    }, 900);
-}
-
 function startRoulette() {
-    statusText.textContent = "GOOD LUCK...";
+    status.textContent = " ";
 
     roulette.classList.add("show");
+    result.style.display = "none";
     track.style.transition = "none";
     track.style.transform = "translateX(0)";
     track.innerHTML = "";
 
-    const winningReward = chooseReward();
+    const winner = chooseReward();
     const winningPosition = 45;
 
-    for (let i = 0; i < 55; i++) {
-        const reward = i === winningPosition ? winningReward : chooseReward();
-        track.appendChild(createTile(reward));
+    for (let i=0;i<55;i++) {
+        track.appendChild(createTile(i===winningPosition ? winner : chooseReward()));
     }
 
     requestAnimationFrame(() => {
         const tileWidth = 133;
-        const centerOffset = roulette.clientWidth / 2 - tileWidth / 2;
-        const destination = winningPosition * tileWidth - centerOffset;
+        const center = roulette.clientWidth/2-tileWidth/2;
+        const destination = winningPosition*tileWidth-center;
 
         setTimeout(() => {
             track.style.transition = "transform 7s cubic-bezier(.08,.65,.08,1)";
             track.style.transform = `translateX(-${destination}px)`;
-        }, 100);
+        },100);
 
-        setTimeout(() => {
-            showWinner(winningReward);
-        }, 7300);
+        setTimeout(() => showWinner(winner),7300);
     });
 }
 
 function showWinner(reward) {
-    // Add the won item to the saved collection.
-    progress.counts[reward.name] = (progress.counts[reward.name] || 0) + 1;
+    save.opens++;
+    save.items[reward.name] = (save.items[reward.name] || 0)+1;
 
     checkAchievements();
     saveProgress();
-    renderCollection();
+    renderAchievements();
 
     document.getElementById("resultName").textContent = reward.name;
     document.getElementById("resultName").style.color = reward.color;
@@ -677,37 +520,15 @@ function showWinner(reward) {
     document.getElementById("resultRarity").style.color = reward.color;
 
     result.style.display = "block";
-    statusText.textContent = "ITEM ADDED TO YOUR COLLECTION!";
+    createParticles(35);
 
-    createParticles();
-
-    openButton.disabled = false;
     opening = false;
+    boxImage.style.cursor = "pointer";
+    status.textContent = " ";
 }
 
-// =====================================
-// RESET PROGRESS
-// =====================================
-
-function resetProgress() {
-    if (!confirm("Are you sure you want to reset your collection and achievements?")) {
-        return;
-    }
-
-    progress = {
-        counts: {},
-        achievements: []
-    };
-
-    saveProgress();
-    renderCollection();
-    statusText.textContent = "COLLECTION RESET";
-    result.style.display = "none";
-}
-
-// Initial display
-renderCollection();
+// Show saved achievements immediately
+renderAchievements();
 </script>
-
 </body>
 </html>
