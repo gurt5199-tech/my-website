@@ -39,14 +39,185 @@ button {
 button:hover { transform:scale(1.06); }
 button:disabled { opacity:.5; cursor:not-allowed; }
 
-#achievementButton {
+#achievementButton, #collectionButton {
     position:fixed;
     top:18px;
-    right:18px;
     z-index:20;
     margin:0;
-    padding:15px 22px;
+    padding:14px 20px;
+    font-size:13px;
+    letter-spacing:1.5px;
+    backdrop-filter:blur(8px);
+}
+#achievementButton { right:18px; }
+#collectionButton { left:18px; }
+
+#collectionPanel {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:31;
+    padding:22px;
+    align-items:center;
+    justify-content:center;
+    background:rgba(5,2,7,.86);
+    backdrop-filter:blur(12px);
+}
+#collectionPanel.open { display:flex; }
+
+.collectionWindow {
+    width:min(1080px,96vw);
+    max-height:90vh;
+    overflow:auto;
+    padding:clamp(18px,3vw,32px);
+    border:1px solid #8e263c;
+    border-radius:18px;
+    text-align:left;
+    background:
+      radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),
+      linear-gradient(145deg,#1d0b12,#10070b 75%);
+    box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;
+}
+.collectionHeader {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding-bottom:18px;
+    border-bottom:1px solid #55202e;
+}
+.collectionHeader h2 {
+    margin:0;
+    font-size:clamp(20px,3vw,28px);
+    letter-spacing:3px;
+}
+.collectionHeader p {
+    margin:7px 0 0;
+    color:#c99aa5;
+    font-size:13px;
+    letter-spacing:1px;
+}
+.collectionHeader button { padding:11px 16px; white-space:nowrap; }
+.collectionProgress {
+    margin:20px 0 26px;
+    padding:15px 18px;
+    border:1px solid #51202e;
+    border-radius:12px;
+    background:#240d16b8;
+}
+.collectionProgressTop {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:10px;
+    color:#f4dce2;
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+.progressTrack {
+    height:9px;
+    overflow:hidden;
+    border-radius:20px;
+    background:#10070b;
+    box-shadow:inset 0 1px 4px #000;
+}
+.progressFill {
+    width:0%;
+    height:100%;
+    border-radius:20px;
+    background:linear-gradient(90deg,#a90025,#ff5268,#ffb0bd);
+    box-shadow:0 0 14px #ff315266;
+    transition:width .5s ease;
+}
+.raritySection { margin:26px 0 8px; }
+.rarityHeading {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:0 0 13px;
     font-size:14px;
+    letter-spacing:3px;
+}
+.rarityHeading:after {
+    content:"";
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg,currentColor,transparent);
+    opacity:.45;
+}
+.collectionGrid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+    gap:13px;
+}
+.collectionCard {
+    position:relative;
+    min-height:205px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:15px 10px 13px;
+    overflow:hidden;
+    border:1px solid #49303a;
+    border-radius:13px;
+    background:linear-gradient(155deg,#2b151e,#170a10);
+    text-align:center;
+    transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.collectionCard.owned:hover {
+    transform:translateY(-4px);
+    box-shadow:0 8px 25px #0008,0 0 18px var(--rarity-glow);
+}
+.collectionCard.owned { border-color:var(--rarity-color); }
+.collectionCard.locked { opacity:.62; background:linear-gradient(155deg,#21151a,#140b0f); }
+.collectionCard .itemArt {
+    width:116px;
+    height:116px;
+    object-fit:contain;
+    filter:drop-shadow(0 5px 12px #0009);
+}
+.collectionCard .lockedArt {
+    width:116px;
+    height:116px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px dashed #68414c;
+    border-radius:12px;
+    color:#8a6872;
+    font-size:42px;
+    font-weight:300;
+    background:radial-gradient(circle,#3b202a,#1a0d13 70%);
+}
+.collectionCard .itemName {
+    max-width:100%;
+    color:#fff;
+    font-size:14px;
+    font-weight:bold;
+    line-height:1.25;
+}
+.collectionCard .itemRarity {
+    font-size:10px;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+.collectionCard .itemCount {
+    color:#c7aab2;
+    font-size:11px;
+}
+.collectionCard .newTag {
+    position:absolute;
+    top:9px;
+    right:9px;
+    padding:4px 7px;
+    border-radius:20px;
+    color:#170b0e;
+    background:#ffcf74;
+    font-size:9px;
+    font-weight:bold;
     letter-spacing:1px;
 }
 
@@ -438,31 +609,52 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 
 .achievement {
+    position:relative;
     border:1px solid #49303a;
-    background:#24131b;
-    border-radius:9px;
-    padding:22px 12px;
-    opacity:.4;
+    background:linear-gradient(145deg,#28141d,#1a0b11);
+    border-radius:11px;
+    padding:20px 18px;
+    text-align:left;
+    opacity:.48;
 }
-
+.achievement:before {
+    content:"";
+    display:block;
+    width:28px;
+    height:3px;
+    margin-bottom:15px;
+    border-radius:5px;
+    background:#6a4550;
+}
 .achievement.unlocked {
     opacity:1;
-    border-color:#ffb52e;
-    box-shadow:0 0 17px #ffb52e33;
+    border-color:#a87938;
+    box-shadow:0 0 20px #ffb52e1c;
 }
-
-.achievement .symbol { font-size:38px; }
-.achievement h3 { font-size:16px; }
-.achievement p { font-size:13px; color:#c49aa4; }
-.achievement small { color:#ffca65; font-weight:bold; }
+.achievement.unlocked:before {
+    width:48px;
+    background:linear-gradient(90deg,#ffb52e,#ffe2a0);
+}
+.achievement h3 { margin:0 0 8px; font-size:16px; letter-spacing:.5px; }
+.achievement p { min-height:34px; font-size:13px; color:#c49aa4; line-height:1.4; }
+.achievement small { color:#ffca65; font-weight:bold; letter-spacing:1.5px; }
 
 @media(max-width:600px) {
-    h1 { font-size:27px; }
+    h1 { margin-top:78px; font-size:27px; }
     .box-area { width:100%; height:320px; }
     #boxImage { width:280px; height:280px; }
-    #achievementButton { top:10px; right:10px; }
+    #achievementButton { top:10px; right:10px; padding:11px 12px; font-size:11px; }
+    #collectionButton { top:10px; left:10px; padding:11px 12px; font-size:11px; }
     .item { flex-basis:145px; }
     .item img { width:105px; height:105px; }
+    #collectionPanel { padding:8px; }
+    .collectionWindow { max-height:94vh; padding:15px; }
+    .collectionGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .collectionCard { min-height:175px; padding:10px 7px; }
+    .collectionCard .itemArt,.collectionCard .lockedArt { width:90px; height:90px; }
+    .collectionHeader { align-items:flex-start; }
+    .collectionHeader h2 { font-size:18px; }
+    .collectionHeader button { padding:9px 10px; font-size:10px; }
 }
 </style>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
@@ -471,12 +663,8 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 <body>
 
-<button id="achievementButton" onclick="toggleAchievements()">
-    🏆 ACHIEVEMENTS
-</button>
-<button id="collectionButton" onclick="toggleCollection()">
-    📚 COLLECTION
-</button>
+<button id="collectionButton" onclick="toggleCollection()">COLLECTION</button>
+<button id="achievementButton" onclick="toggleAchievements()">ACHIEVEMENTS</button>
 
 <div id="flash"></div>
 
@@ -521,20 +709,29 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 </div>
 
 <div id="collectionPanel">
-    <div class="collectionPanelInner">
-        <div class="panelTop">
-            <h2>📚 YOUR COLLECTION</h2>
-            <button onclick="toggleCollection()">CLOSE ✕</button>
+    <div class="collectionWindow">
+        <div class="collectionHeader">
+            <div>
+                <h2>YOUR COLLECTION</h2>
+                <p>Every prize you've discovered, all in one place.</p>
+            </div>
+            <button onclick="toggleCollection()">CLOSE</button>
         </div>
-        <p id="collectionStats">0 / 10 DISCOVERED</p>
-        <div class="collectionGrid" id="collectionGrid"></div>
+        <div class="collectionProgress">
+            <div class="collectionProgressTop">
+                <span id="collectionProgressLabel">COLLECTION PROGRESS</span>
+                <span id="collectionProgressCount">0 / 10</span>
+            </div>
+            <div class="progressTrack"><div class="progressFill" id="collectionProgressFill"></div></div>
+        </div>
+        <div id="collectionSections"></div>
     </div>
 </div>
 
 <div id="achievementPanel">
     <div class="panel">
         <div class="panelTop">
-            <h2> ACHIEVEMENTS</h2>
+            <h2>ACHIEVEMENTS</h2>
             <button id="closeAchievements" onclick="toggleAchievements()">CLOSE ✕</button>
         </div>
         <p id="achievementStats">0 / 6 UNLOCKED</p>
@@ -551,16 +748,16 @@ const SETTINGS = {
     boxImage:"index.jpg",
 
     rewards:[
-        {name:"Charlie Morningstar",image:"reward1.png",icon:"🪙",rarity:"COMMON",chance:25,color:"#aaaaaa"},
-        {name:"Angel Dust",image:"reward2.png",icon:"📦",rarity:"COMMON",chance:20,color:"#aaaaaa"},
-        {name:"Sir.Pentious",image:"reward3.png",icon:"🔘",rarity:"COMMON",chance:15,color:"#aaaaaa"},
-        {name:"Niffty",image:"reward4.png",icon:"⚙️",rarity:"RARE",chance:12,color:"#319cff"},
-        {name:"Husk",image:"reward5.png",icon:"❄️",rarity:"RARE",chance:10,color:"#319cff"},
-        {name:"Vaggie",image:"reward6.png",icon:"💀",rarity:"RARE",chance:7,color:"#319cff"},
-        {name:"Velvette",image:"reward7.png",icon:"🎭",rarity:"EPIC",chance:5,color:"#b34cff"},
-        {name:"Alastor",image:"reward8.png",icon:"🔮",rarity:"EPIC",chance:3,color:"#b34cff"},
-        {name:"Vox",image:"reward9.png",icon:"👑",rarity:"LEGENDARY",chance:2,color:"#ffae25"},
-        {name:"Lucifer Morningstar",image:"reward10.png",icon:"🐉",rarity:"SECRET",chance:1,color:"#ff3152"}
+        {name:"Rusty Coin",image:"reward1.png",rarity:"COMMON",chance:25,color:"#b9b9c2"},
+        {name:"Wooden Crate",image:"reward2.png",rarity:"COMMON",chance:20,color:"#b9b9c2"},
+        {name:"Lucky Button",image:"reward3.png",rarity:"COMMON",chance:15,color:"#b9b9c2"},
+        {name:"Silver Gear",image:"reward4.png",rarity:"RARE",chance:12,color:"#319cff"},
+        {name:"Frost Shard",image:"reward5.png",rarity:"RARE",chance:10,color:"#319cff"},
+        {name:"Neon Skull",image:"reward6.png",rarity:"RARE",chance:7,color:"#319cff"},
+        {name:"Phantom Mask",image:"reward7.png",rarity:"EPIC",chance:5,color:"#b34cff"},
+        {name:"Galaxy Orb",image:"reward8.png",rarity:"EPIC",chance:3,color:"#b34cff"},
+        {name:"Golden Crown",image:"reward9.png",rarity:"LEGENDARY",chance:2,color:"#ffae25"},
+        {name:"Crimson Dragon",image:"reward10.png",rarity:"SECRET",chance:1,color:"#ff3152"}
     ]
 };
 
@@ -595,12 +792,12 @@ function uniqueItems(){
 // ========================================
 
 const ACHIEVEMENTS=[
-    {id:"first",name:"First Opening",description:"Open your first box.",symbol:"🎁",check:()=>save.opens>=1},
-    {id:"five",name:"Getting Started",description:"Open 5 boxes.",symbol:"⭐",check:()=>save.opens>=5},
-    {id:"ten",name:"Dedicated",description:"Open 10 boxes.",symbol:"🔥",check:()=>save.opens>=10},
-    {id:"collector",name:"Collector",description:"Collect 3 different items.",symbol:"🏅",check:()=>uniqueItems()>=3},
-    {id:"complete",name:"Completionist",description:"Collect every item.",symbol:"🏆",check:()=>uniqueItems()===SETTINGS.rewards.length},
-    {id:"fifty",name:"Box Addict",description:"Open 50 boxes.",symbol:"💎",check:()=>save.opens>=50}
+    {id:"first",name:"First Opening",description:"Open your first mystery box.",check:()=>save.opens>=1},
+    {id:"five",name:"Getting Started",description:"Open 5 mystery boxes.",check:()=>save.opens>=5},
+    {id:"ten",name:"Dedicated",description:"Open 10 mystery boxes.",check:()=>save.opens>=10},
+    {id:"collector",name:"Collector",description:"Discover 3 different prizes.",check:()=>uniqueItems()>=3},
+    {id:"complete",name:"Completionist",description:"Discover every prize in the collection.",check:()=>uniqueItems()===SETTINGS.rewards.length},
+    {id:"fifty",name:"Box Addict",description:"Open 50 mystery boxes.",check:()=>save.opens>=50}
 ];
 
 function checkAchievements(){
@@ -629,10 +826,6 @@ function renderAchievements(){
         const card=document.createElement("div");
         card.className="achievement"+(unlocked?" unlocked":"");
 
-        const symbol=document.createElement("div");
-        symbol.className="symbol";
-        symbol.textContent=a.symbol;
-
         const title=document.createElement("h3");
         title.textContent=a.name;
 
@@ -642,7 +835,7 @@ function renderAchievements(){
         const state=document.createElement("small");
         state.textContent=unlocked?"UNLOCKED":"LOCKED";
 
-        card.append(symbol,title,description,state);
+        card.append(title,description,state);
         grid.appendChild(card);
     });
 
@@ -661,44 +854,83 @@ function toggleCollection(){
 }
 
 function renderCollection(){
-    const grid=document.getElementById("collectionGrid");
-    grid.innerHTML="";
-    let discovered=0, totalOwned=0;
+    const root=document.getElementById("collectionSections");
+    root.innerHTML="";
 
-    SETTINGS.rewards.forEach(reward=>{
-        const count=save.items[reward.name]||0;
-        const unlocked=count>0;
-        if(unlocked) discovered++;
-        totalOwned+=count;
+    const discovered=uniqueItems();
+    const totalOwned=SETTINGS.rewards.reduce((sum,reward)=>sum+(save.items[reward.name]||0),0);
+    document.getElementById("collectionProgressCount").textContent=
+        discovered+" / "+SETTINGS.rewards.length;
+    document.getElementById("collectionProgressLabel").textContent=
+        discovered===SETTINGS.rewards.length ? "COLLECTION COMPLETED" : "PRIZES DISCOVERED";
+    document.getElementById("collectionProgressFill").style.width=
+        (discovered/SETTINGS.rewards.length*100)+"%";
 
-        const card=document.createElement("div");
-        card.className="collectionCard"+(unlocked?"":" locked");
-        card.style.borderColor=unlocked?reward.color:"#49303a";
+    const rarities=[
+        {name:"COMMON",color:"#b9b9c2"},
+        {name:"RARE",color:"#319cff"},
+        {name:"EPIC",color:"#b34cff"},
+        {name:"LEGENDARY",color:"#ffae25"},
+        {name:"SECRET",color:"#ff3152"}
+    ];
 
-        if(unlocked){
-            const img=document.createElement("img");
-            setRewardImage(img,reward);
-            card.appendChild(img);
-        }else{
-            const icon=document.createElement("div");
-            icon.className="collectionIcon";
-            icon.textContent="❔";
-            card.appendChild(icon);
-        }
+    rarities.forEach(group=>{
+        const rewards=SETTINGS.rewards.filter(reward=>reward.rarity===group.name);
+        if(!rewards.length)return;
 
-        const name=document.createElement("strong");
-        name.textContent=unlocked?reward.name:"Undiscovered";
-        name.style.color=unlocked?reward.color:"#b99da5";
-        const rarity=document.createElement("small");
-        rarity.textContent=unlocked?reward.rarity:"???";
-        const owned=document.createElement("small");
-        owned.textContent=unlocked?"Owned: "+count:"Not found yet";
-        card.append(name,rarity,owned);
-        grid.appendChild(card);
+        const section=document.createElement("section");
+        section.className="raritySection";
+
+        const heading=document.createElement("h3");
+        heading.className="rarityHeading";
+        heading.style.color=group.color;
+        heading.textContent=group.name+"  ·  "+rewards.filter(r=>(save.items[r.name]||0)>0).length+"/"+rewards.length;
+
+        const grid=document.createElement("div");
+        grid.className="collectionGrid";
+
+        rewards.forEach(reward=>{
+            const count=save.items[reward.name]||0;
+            const owned=count>0;
+            const card=document.createElement("article");
+            card.className="collectionCard "+(owned?"owned":"locked");
+            card.style.setProperty("--rarity-color",group.color);
+            card.style.setProperty("--rarity-glow",group.color+"44");
+
+            if(owned){
+                const image=document.createElement("img");
+                image.className="itemArt";
+                image.src=reward.image;
+                image.alt=reward.name;
+                image.onerror=()=>{ image.style.visibility="hidden"; };
+                card.appendChild(image);
+            }else{
+                const placeholder=document.createElement("div");
+                placeholder.className="lockedArt";
+                placeholder.textContent="?";
+                card.appendChild(placeholder);
+            }
+
+            const name=document.createElement("div");
+            name.className="itemName";
+            name.textContent=owned?reward.name:"Undiscovered";
+
+            const rarity=document.createElement("div");
+            rarity.className="itemRarity";
+            rarity.style.color=group.color;
+            rarity.textContent=owned?reward.rarity:"???";
+
+            const amount=document.createElement("div");
+            amount.className="itemCount";
+            amount.textContent=owned?"OWNED  ×"+count:"NOT DISCOVERED";
+
+            card.append(name,rarity,amount);
+            grid.appendChild(card);
+        });
+
+        section.append(heading,grid);
+        root.appendChild(section);
     });
-
-    document.getElementById("collectionStats").textContent=
-        discovered+" / "+SETTINGS.rewards.length+" DISCOVERED  •  "+totalOwned+" TOTAL PRIZES";
 }
 
 // ========================================
@@ -821,26 +1053,13 @@ function chooseReward(){
     return SETTINGS.rewards[0];
 }
 
-function makeIconImage(icon){
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="100%" height="100%" fill="none"/><text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-size="190">${icon}</text></svg>`;
-    return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
-}
-
-function setRewardImage(img,reward){
-    img.onerror=()=>{
-        img.onerror=null;
-        img.src=makeIconImage(reward.icon||"🎁");
-    };
-    img.src=reward.image;
-}
-
 function createTile(reward){
     const tile=document.createElement("div");
     tile.className="item";
     tile.style.borderColor=reward.color;
 
     const img=document.createElement("img");
-    setRewardImage(img,reward);
+    img.src=reward.image;
 
     const name=document.createElement("span");
     name.textContent=reward.name;
@@ -902,22 +1121,19 @@ function showWinner(reward){
     renderAchievements();
     renderCollection();
 
-    // Show the winning prize in the large central spot where the mystery box was.
-    // Keep the existing result panel too, so the prize is visible in both places.
-    boxImage.classList.remove("disintegrate","shake","prize-display");
-    void boxImage.offsetWidth;
-    setRewardImage(boxImage,reward);
+    // Display the winning artwork in the large central mystery-box position.
+    boxImage.classList.remove("disintegrate","shake");
     boxImage.style.opacity="1";
     boxImage.style.cursor="default";
     boxImage.style.filter=`drop-shadow(0 0 45px ${reward.color})`;
-    boxImage.classList.add("prize-display");
-    document.getElementById("cracks").classList.remove("disintegrate");
+    boxImage.style.animation="rewardReveal 1s cubic-bezier(.16,1,.3,1) both";
+    boxImage.src=reward.image;
     document.getElementById("cracks").style.display="none";
 
     document.getElementById("resultName").textContent=reward.name;
     document.getElementById("resultName").style.color=reward.color;
 
-    setRewardImage(document.getElementById("resultImage"),reward);
+    document.getElementById("resultImage").src=reward.image;
     document.getElementById("resultImage").style.color=reward.color;
 
     document.getElementById("resultRarity").textContent=reward.rarity;
@@ -940,11 +1156,12 @@ function showWinner(reward){
         clicks=0;
         opening=false;
 
-        boxImage.classList.remove("disintegrate","prize-display","shake");
+        boxImage.classList.remove("disintegrate");
         document.getElementById("cracks").classList.remove("disintegrate");
         document.getElementById("cracks").style.display="block";
         boxImage.style.opacity="1";
         boxImage.style.cursor="pointer";
+        boxImage.style.animation="float 3s ease-in-out infinite";
         boxImage.style.filter="drop-shadow(0 0 35px #ff183d)";
         boxImage.src=SETTINGS.boxImage;
 
