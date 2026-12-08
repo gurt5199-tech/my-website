@@ -727,6 +727,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
+<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 </head>
 
 <body>
@@ -1193,8 +1194,8 @@ function startRoulette(){
     // Near-misses are occasional, with a higher chance when the actual
     // prize is especially rare. The near-miss is always a different item.
     const doNearMiss =
-        Math.random()<0.10 ||
-        (winnerRank>=2 && Math.random()<0.55);
+        Math.random()<0.02 ||
+        (winnerRank>=2 && Math.random()<0.08);
 
     let nearMiss=null;
     if(doNearMiss){
@@ -1275,7 +1276,9 @@ function showWinner(reward){
     boxImage.style.opacity="1";
     boxImage.style.cursor="default";
     boxImage.style.filter=`drop-shadow(0 0 45px ${reward.color})`;
-    boxImage.style.animation="rewardReveal 1s cubic-bezier(.16,1,.3,1) both";
+    boxImage.style.animation=reward.variant
+        ? "rewardReveal 1s cubic-bezier(.16,1,.3,1) both, rainbowHue 3.2s linear infinite"
+        : "rewardReveal 1s cubic-bezier(.16,1,.3,1) both";
     boxImage.src=reward.image;
     document.getElementById("cracks").style.display="none";
 
@@ -1285,6 +1288,9 @@ function showWinner(reward){
     document.getElementById("resultImage").src=reward.image;
     document.getElementById("resultImage").classList.toggle("rainbow-art",!!reward.variant);
     document.getElementById("resultImage").style.color=reward.color;
+    document.getElementById("resultImage").style.animation=reward.variant
+        ? "rewardGlow 2.6s ease-out forwards, rainbowHue 3.2s linear infinite"
+        : "";
 
     document.getElementById("resultRarity").textContent=reward.variant?reward.rarity+" · RAINBOW VARIANT":reward.rarity;
     document.getElementById("resultRarity").style.color=reward.color;
@@ -1311,6 +1317,7 @@ function showWinner(reward){
         document.getElementById("cracks").style.display="block";
         boxImage.style.opacity="1";
         boxImage.style.cursor="pointer";
+        boxImage.classList.remove("rainbow-art");
         boxImage.style.animation="float 3s ease-in-out infinite";
         boxImage.style.filter="drop-shadow(0 0 35px #ff183d)";
         boxImage.src=SETTINGS.boxImage;
