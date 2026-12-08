@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="favicon.png">
 <title>hazbinhotel.xyz</title>
 
 <style>
@@ -699,6 +700,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 </style>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
+<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 </head>
 
 <body>
@@ -813,8 +815,12 @@ const SAVE_KEY="mysteryBoxSavedProgress";
 
 function loadSave(){
     try{
-        return JSON.parse(localStorage.getItem(SAVE_KEY)) || {
-            opens:0,items:{},achievements:[]
+        const stored=JSON.parse(localStorage.getItem(SAVE_KEY));
+        const data=stored && typeof stored==="object" ? stored : {};
+        return {
+            opens:Number.isFinite(Number(data.opens)) ? Number(data.opens) : 0,
+            items:data.items && typeof data.items==="object" ? data.items : {},
+            achievements:Array.isArray(data.achievements) ? data.achievements : []
         };
     }catch{
         return {opens:0,items:{},achievements:[]};
@@ -1209,6 +1215,7 @@ function startRoulette(){
 function showWinner(reward){
     // Save reward and progress
     save.opens++;
+    updateOpenedCount();
     save.items[reward.name]=(save.items[reward.name]||0)+1;
 
     checkAchievements();
@@ -1266,7 +1273,8 @@ function showWinner(reward){
     },4200);
 }
 
-// Initial achievements and collection
+// Initial achievements, collection, and saved crate-opening total
+updateOpenedCount();
 renderAchievements();
 renderCollection();
 </script>
