@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mystery Box</title>
 
 <style>
@@ -12,558 +12,701 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(circle, #30000d, #080008 75%);
+    background: radial-gradient(circle at center, #351018, #100609 70%);
     color: white;
     font-family: Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    text-align: center;
     overflow-x: hidden;
-    overflow-y: auto;
-    transition: background 1s;
 }
 
-body::before {
-    content: "";
-    position: fixed;
-    width: 500px;
-    height: 500px;
-    background: #a00030;
-    filter: blur(160px);
-    opacity: .2;
+h1 {
+    margin-top: 40px;
+    letter-spacing: 5px;
+    text-shadow: 0 0 20px #ff253f;
+}
+
+.box-area {
+    position: relative;
+    margin: 45px auto 0;
+    width: 280px;
+    height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.aura {
+    position: absolute;
+    width: 260px;
+    height: 260px;
     border-radius: 50%;
-    animation: aura 5s infinite alternate;
-    pointer-events: none;
+    background: #ff173b;
+    filter: blur(90px);
+    opacity: .35;
+    animation: aura 3s infinite alternate;
 }
 
 @keyframes aura {
-    to { transform: scale(1.4); opacity: .35; }
+    to { transform: scale(1.3); opacity: .55; }
 }
 
-#particles {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-}
-
-.particle {
-    position: absolute;
-    bottom: -20px;
-    width: 4px;
-    height: 4px;
-    background: #ff304f;
-    border-radius: 50%;
-    box-shadow: 0 0 12px red;
-    animation: floatUp linear infinite;
-}
-
-@keyframes floatUp {
-    to { transform: translateY(-110vh); opacity: 0; }
-}
-
-#main {
-    z-index: 2;
-    width: 100%;
-    text-align: center;
-    padding: 25px 15px;
-}
-
-#box {
-    position: relative;
-    display: inline-block;
-    cursor: pointer;
-    animation: hover 3s ease-in-out infinite;
-    filter: drop-shadow(0 0 25px #a00030);
-}
-
-#box img {
-    width: min(350px, 75vw);
-    max-height: 50vh;
+#boxImage {
+    width: 230px;
+    height: 230px;
     object-fit: contain;
-    display: block;
+    position: relative;
+    cursor: pointer;
+    filter: drop-shadow(0 0 25px #ff183d);
+    animation: float 3s ease-in-out infinite;
 }
 
-@keyframes hover {
-    0%,100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
+@keyframes float {
+    50% { transform: translateY(-15px); }
 }
 
-#box.shake {
-    animation: shake .4s !important;
+.shaking {
+    animation: shake .8s ease-in-out !important;
 }
 
 @keyframes shake {
-    0%,100% { transform: translate(0,0); }
-    20% { transform: translate(-10px,4px) rotate(-2deg); }
-    40% { transform: translate(10px,-4px) rotate(2deg); }
-    60% { transform: translate(-7px,3px); }
-    80% { transform: translate(5px,-2px); }
+    0%,100% { transform: rotate(0) scale(1); }
+    20% { transform: rotate(-12deg) scale(1.1); }
+    40% { transform: rotate(12deg) scale(1.1); }
+    60% { transform: rotate(-10deg) scale(1.1); }
+    80% { transform: rotate(8deg) scale(1.1); }
 }
 
-#box.flash img {
-    animation: flash .5s;
+button {
+    margin: 20px 0;
+    padding: 15px 55px;
+    border: 1px solid #ff5268;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #a90025, #580015);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    cursor: pointer;
+    box-shadow: 0 0 20px #ff153b66;
+    transition: .2s;
 }
 
-@keyframes flash {
-    30% { filter: brightness(3) saturate(3); }
+button:hover { transform: scale(1.06); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+#status {
+    color: #ff9aaa;
+    letter-spacing: 2px;
+    min-height: 20px;
 }
 
-#cracks {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-.crack {
-    fill: none;
-    stroke: white;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-dasharray: 1500;
-    stroke-dashoffset: 1500;
-    filter: drop-shadow(0 0 6px red);
-    animation: crackIn .8s forwards;
-}
-
-@keyframes crackIn {
-    to { stroke-dashoffset: 0; }
-}
-
-#openText {
-    color: #aaa;
-    font-size: 13px;
-    letter-spacing: 4px;
-    margin-top: 30px;
-}
-
-#rouletteScreen {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(5,0,8,.97);
-    z-index: 5;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    padding: 15px;
-}
-
-#rouletteScreen.show { display: flex; }
-
-#roulette {
-    width: min(900px, 95vw);
-    height: 170px;
-    overflow: hidden;
+.roulette-container {
+    width: min(900px, 94vw);
+    height: 165px;
+    margin: 40px auto;
     position: relative;
-    background: #17171e;
-    border: 1px solid #444;
+    overflow: hidden;
+    border: 2px solid #a91c37;
     border-radius: 10px;
+    background: #16070c;
+    box-shadow: 0 0 35px #ff173b44;
+    display: none;
 }
 
-#marker {
+.roulette-container.show { display: block; }
+
+.pointer {
     position: absolute;
+    z-index: 5;
     left: 50%;
     top: 0;
-    bottom: 0;
+    height: 100%;
     width: 3px;
     background: white;
-    box-shadow: 0 0 12px white;
-    z-index: 2;
+    box-shadow: 0 0 12px #ff3152;
 }
 
-#track {
-    display: flex;
-    gap: 10px;
+.roulette-track {
     height: 100%;
+    display: flex;
     align-items: center;
-    padding-left: 10px;
-    transform: translateX(0);
+    gap: 8px;
+    will-change: transform;
 }
 
-.tile {
-    flex: 0 0 145px;
-    height: 130px;
-    border: 2px solid var(--rarity);
-    background: #20202a;
+.item {
+    flex: 0 0 125px;
+    height: 135px;
+    border: 1px solid #555;
+    border-radius: 7px;
+    background: #25151a;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    border-radius: 8px;
-    padding: 8px;
+    gap: 7px;
+    overflow: hidden;
 }
 
-.tile img {
-    width: 65px;
-    height: 65px;
+.item img {
+    width: 85px;
+    height: 85px;
     object-fit: contain;
 }
 
-.tile strong { font-size: 12px; }
-.tile small { color: var(--rarity); margin-top: 5px; }
+.item span {
+    font-size: 11px;
+    font-weight: bold;
+}
 
 #result {
     display: none;
-    text-align: center;
-    margin-top: 25px;
+    margin: 30px auto;
+    animation: appear .6s ease;
 }
 
 #result img {
-    width: 180px;
+    width: 150px;
     height: 150px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 20px currentColor);
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: scale(.5); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.particle {
+    position: fixed;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ff4967;
+    pointer-events: none;
+    animation: particle 2s linear forwards;
+}
+
+@keyframes particle {
+    to { transform: translateY(-180px) scale(0); opacity: 0; }
+}
+
+/* COLLECTION */
+
+.collection {
+    width: min(1000px, 94vw);
+    margin: 65px auto;
+    padding: 25px;
+    border: 1px solid #67202f;
+    border-radius: 12px;
+    background: #17090e;
+    box-shadow: 0 0 30px #ff153b22;
+}
+
+.collection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.collection-header h2 {
+    letter-spacing: 3px;
+}
+
+#collectionProgress {
+    color: #ff8095;
+}
+
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 13px;
+    margin-top: 25px;
+}
+
+.collection-item {
+    min-height: 155px;
+    padding: 12px;
+    border: 1px solid #3b2930;
+    border-radius: 9px;
+    background: #211219;
+    position: relative;
+    transition: .2s;
+}
+
+.collection-item.unlocked:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px #ff294455;
+}
+
+.collection-item img {
+    width: 90px;
+    height: 90px;
     object-fit: contain;
 }
 
-#result h2 { margin: 5px; }
-
-button {
-    background: #a51f3c;
-    color: white;
-    border: none;
-    padding: 14px 30px;
+.collection-item .name {
+    font-size: 13px;
     font-weight: bold;
-    cursor: pointer;
-    border-radius: 7px;
-    margin-top: 20px;
+    margin-top: 7px;
 }
 
-button:hover { background: #dc3153; }
-
-#flashOverlay {
-    position: fixed;
-    inset: 0;
-    background: white;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 10;
+.collection-item .rarity {
+    font-size: 11px;
+    margin-top: 5px;
 }
 
-#flashOverlay.burst {
-    animation: burst .8s;
+.collection-item .quantity {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    background: #a90025;
+    border-radius: 20px;
+    padding: 4px 7px;
+    font-size: 11px;
 }
 
-@keyframes burst {
-    15% { opacity: .9; }
-    100% { opacity: 0; }
+.collection-item.locked {
+    opacity: .35;
+    filter: grayscale(1);
+}
+
+.collection-item.locked img {
+    visibility: hidden;
+}
+
+.collection-item.locked::after {
+    content: "?";
+    position: absolute;
+    top: 35px;
+    left: 0;
+    right: 0;
+    font-size: 40px;
+    color: #aaa;
+}
+
+/* ACHIEVEMENTS */
+
+.achievements {
+    width: min(1000px, 94vw);
+    margin: 50px auto 80px;
+}
+
+.achievements h2 {
+    letter-spacing: 3px;
+}
+
+.achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 25px;
+}
+
+.achievement {
+    padding: 20px 12px;
+    border: 1px solid #40202a;
+    border-radius: 9px;
+    background: #1b0b11;
+    opacity: .4;
+}
+
+.achievement.unlocked {
+    opacity: 1;
+    border-color: #ffb52e;
+    box-shadow: 0 0 18px #ffb52e33;
+}
+
+.achievement .symbol {
+    font-size: 30px;
+}
+
+.achievement h3 {
+    font-size: 14px;
+}
+
+.achievement p {
+    font-size: 12px;
+    color: #c49aa4;
+}
+
+#resetButton {
+    padding: 10px 20px;
+    font-size: 11px;
+    background: #291018;
+    border-color: #713043;
 }
 </style>
 </head>
 
 <body>
 
-<div id="particles"></div>
-<div id="flashOverlay"></div>
+<h1>MYSTERY BOX</h1>
 
-<main id="main">
-    <div id="box" onclick="openBox()">
-        <img id="boxImage" src="index.jpg" alt="Mystery box">
-        <svg id="cracks" viewBox="0 0 1000 700"
-             preserveAspectRatio="none"></svg>
-    </div>
-
-    <div id="openText">CLICK TO OPEN</div>
-</main>
-
-<div id="rouletteScreen">
-    <h2>YOUR REWARD</h2>
-
-    <div id="roulette">
-        <div id="marker"></div>
-        <div id="track"></div>
-    </div>
-
-    <div id="result">
-        <img id="resultImage" src="" alt="Reward">
-        <h2 id="resultName"></h2>
-        <div id="resultRarity"></div>
-    </div>
-
-    <button id="continue" onclick="closeRoulette()" style="display:none">
-        CONTINUE
-    </button>
+<div class="box-area">
+    <div class="aura"></div>
+    <img id="boxImage" src="index.jpg" alt="Mystery Box">
 </div>
 
-<script>
+<button id="openButton" onclick="openBox()">OPEN BOX</button>
+<div id="status">TRY YOUR LUCK</div>
 
-// =======================================
-// CUSTOMIZATION AREA
-// Change everything here!
-// =======================================
+<div class="roulette-container" id="roulette">
+    <div class="pointer"></div>
+    <div class="roulette-track" id="track"></div>
+</div>
+
+<div id="result">
+    <h2 id="resultName"></h2>
+    <img id="resultImage" src="" alt="Prize">
+    <p id="resultRarity"></p>
+</div>
+
+<!-- COLLECTION -->
+<section class="collection">
+    <div class="collection-header">
+        <h2>YOUR COLLECTION</h2>
+        <span id="collectionProgress">0 / 5 COLLECTED</span>
+    </div>
+    <div class="collection-grid" id="collectionGrid"></div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section class="achievements">
+    <h2>ACHIEVEMENTS</h2>
+    <div class="achievement-grid" id="achievementGrid"></div>
+    <button id="resetButton" onclick="resetProgress()">RESET COLLECTION</button>
+</section>
+
+<script>
+// =====================================
+// CUSTOMIZE YOUR REWARDS HERE
+// =====================================
 
 const SETTINGS = {
-
-    // Main box image
     boxImage: "index.jpg",
+    openingImage: "",
 
-    // Images used during the opening stages
-    stages: [
-        "index.jpg",
-        "crack1.png",
-        "crack2.png"
-    ],
-
-    // Your final reward possibilities
     rewards: [
-        {
-            name: "Common Reward",
-            image: "reward1.png",
-            rarity: "Common",
-            chance: 50,
-            color: "#b0b0b0"
-        },
-        {
-            name: "Uncommon Reward",
-            image: "reward2.png",
-            rarity: "Uncommon",
-            chance: 25,
-            color: "#5b9bd5"
-        },
-        {
-            name: "Rare Reward",
-            image: "reward3.png",
-            rarity: "Rare",
-            chance: 15,
-            color: "#7654d6"
-        },
-        {
-            name: "Epic Reward",
-            image: "reward4.png",
-            rarity: "Epic",
-            chance: 7,
-            color: "#d946a6"
-        },
-        {
-            name: "Legendary Reward",
-            image: "reward5.png",
-            rarity: "Legendary",
-            chance: 2.5,
-            color: "#e04444"
-        },
-        {
-            name: "Secret Reward",
-            image: "reward6.png",
-            rarity: "Secret",
-            chance: 0.5,
-            color: "#ff3030"
-        }
-    ],
-
-    // Animation duration in milliseconds
-    rouletteDuration: 6000,
-
-    // Number of clicks before the roulette
-    clicksToOpen: 3
+        { name: "Common Prize", image: "reward1.png", rarity: "COMMON", chance: 60, color: "#aaaaaa" },
+        { name: "Rare Prize", image: "reward2.png", rarity: "RARE", chance: 25, color: "#319cff" },
+        { name: "Epic Prize", image: "reward3.png", rarity: "EPIC", chance: 10, color: "#b34cff" },
+        { name: "Legendary Prize", image: "reward4.png", rarity: "LEGENDARY", chance: 4, color: "#ffae25" },
+        { name: "Secret Prize", image: "reward5.png", rarity: "SECRET", chance: 1, color: "#ff3152" }
+    ]
 };
 
-// =======================================
-// CUSTOM ANIMATION AREA
-// =======================================
+// =====================================
+// SAVED PLAYER PROGRESS
+// =====================================
 
-// Add your own animation behavior here.
-// Each function runs after its matching click.
+const STORAGE_KEY = "mysteryBoxProgress";
 
-function firstClickAnimation() {
-    // Add your own first-click effects here.
+function loadProgress() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+            counts: {},
+            achievements: []
+        };
+    } catch {
+        return { counts: {}, achievements: [] };
+    }
 }
 
-function secondClickAnimation() {
-    // Add your own second-click effects here.
+let progress = loadProgress();
+
+function saveProgress() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
 }
 
-function finalClickAnimation() {
-    // Add your own final-click effects here.
+// =====================================
+// ACHIEVEMENTS
+// =====================================
+
+const ACHIEVEMENTS = [
+    {
+        id: "first",
+        name: "First Opening",
+        description: "Open your first mystery box.",
+        symbol: "🎁",
+        check: () => totalItems() >= 1
+    },
+    {
+        id: "collector3",
+        name: "Getting Started",
+        description: "Collect 3 different items.",
+        symbol: "🏅",
+        check: () => uniqueItems() >= 3
+    },
+    {
+        id: "collectorAll",
+        name: "Completionist",
+        description: "Collect every item.",
+        symbol: "🏆",
+        check: () => uniqueItems() === SETTINGS.rewards.length
+    },
+    {
+        id: "ten",
+        name: "Dedicated",
+        description: "Open 10 boxes.",
+        symbol: "⭐",
+        check: () => totalItems() >= 10
+    },
+    {
+        id: "fifty",
+        name: "Box Addict",
+        description: "Open 50 boxes.",
+        symbol: "💎",
+        check: () => totalItems() >= 50
+    }
+];
+
+function totalItems() {
+    return Object.values(progress.counts).reduce((a, b) => a + b, 0);
 }
 
-// =======================================
-// WEBSITE ENGINE
-// Avoid editing below unless customizing
-// the actual behavior.
-// =======================================
+function uniqueItems() {
+    return SETTINGS.rewards.filter(item => (progress.counts[item.name] || 0) > 0).length;
+}
 
-const box = document.getElementById("box");
+function checkAchievements() {
+    ACHIEVEMENTS.forEach(achievement => {
+        if (achievement.check() && !progress.achievements.includes(achievement.id)) {
+            progress.achievements.push(achievement.id);
+            statusText.textContent = "ACHIEVEMENT UNLOCKED: " + achievement.name;
+        }
+    });
+}
+
+// =====================================
+// RENDER COLLECTION
+// =====================================
+
+function renderCollection() {
+    const grid = document.getElementById("collectionGrid");
+    grid.innerHTML = "";
+
+    SETTINGS.rewards.forEach(item => {
+        const count = progress.counts[item.name] || 0;
+        const unlocked = count > 0;
+
+        const card = document.createElement("div");
+        card.className = "collection-item " + (unlocked ? "unlocked" : "locked");
+
+        if (unlocked) {
+            const quantity = document.createElement("span");
+            quantity.className = "quantity";
+            quantity.textContent = "x" + count;
+            card.appendChild(quantity);
+        }
+
+        const image = document.createElement("img");
+        image.src = item.image;
+        image.alt = item.name;
+
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = unlocked ? item.name : "???";
+
+        const rarity = document.createElement("div");
+        rarity.className = "rarity";
+        rarity.textContent = item.rarity;
+        rarity.style.color = item.color;
+
+        card.append(image, name, rarity);
+        grid.appendChild(card);
+    });
+
+    document.getElementById("collectionProgress").textContent =
+        uniqueItems() + " / " + SETTINGS.rewards.length + " COLLECTED";
+
+    renderAchievements();
+}
+
+function renderAchievements() {
+    const grid = document.getElementById("achievementGrid");
+    grid.innerHTML = "";
+
+    ACHIEVEMENTS.forEach(item => {
+        const unlocked = progress.achievements.includes(item.id);
+
+        const card = document.createElement("div");
+        card.className = "achievement " + (unlocked ? "unlocked" : "");
+
+        card.innerHTML = `
+            <div class="symbol">${item.symbol}</div>
+            <h3>${item.name}</h3>
+            <p>${item.description}</p>
+            <strong>${unlocked ? "UNLOCKED" : "LOCKED"}</strong>
+        `;
+
+        grid.appendChild(card);
+    });
+}
+
+// =====================================
+// BOX AND ROULETTE
+// =====================================
+
 const boxImage = document.getElementById("boxImage");
-const cracks = document.getElementById("cracks");
-const screen = document.getElementById("rouletteScreen");
+const openButton = document.getElementById("openButton");
+const roulette = document.getElementById("roulette");
 const track = document.getElementById("track");
-
-let clicks = 0;
-let busy = false;
+const statusText = document.getElementById("status");
+const result = document.getElementById("result");
 
 boxImage.src = SETTINGS.boxImage;
 
-// Floating particles
-for (let i = 0; i < 45; i++) {
-    const p = document.createElement("div");
-    p.className = "particle";
-    p.style.left = Math.random() * 100 + "%";
-    p.style.animationDuration = (4 + Math.random() * 7) + "s";
-    p.style.animationDelay = Math.random() * 8 + "s";
-    document.getElementById("particles").appendChild(p);
-}
+let opening = false;
 
-function addCrack(path) {
-    const line = document.createElementNS(
-        "http://www.w3.org/2000/svg", "path"
-    );
+function chooseReward() {
+    const total = SETTINGS.rewards.reduce((sum, item) => sum + item.chance, 0);
+    let random = Math.random() * total;
 
-    line.setAttribute("d", path);
-    line.setAttribute("class", "crack");
-    cracks.appendChild(line);
-}
-
-function randomReward() {
-    const total = SETTINGS.rewards.reduce(
-        (sum, r) => sum + r.chance, 0
-    );
-
-    let roll = Math.random() * total;
-
-    for (const reward of SETTINGS.rewards) {
-        roll -= reward.chance;
-        if (roll < 0) return reward;
+    for (const item of SETTINGS.rewards) {
+        random -= item.chance;
+        if (random <= 0) return item;
     }
 
     return SETTINGS.rewards[0];
 }
 
-function clickEffect() {
-    box.classList.remove("shake", "flash");
-    void box.offsetWidth;
-    box.classList.add("shake", "flash");
-}
-
-function openBox() {
-    if (busy || clicks >= SETTINGS.clicksToOpen) return;
-
-    clicks++;
-    clickEffect();
-
-    if (clicks === 1) {
-        boxImage.src = SETTINGS.stages[0];
-        firstClickAnimation();
-
-        addCrack("M520 340 L480 290 L495 245 L450 205 L465 160");
-        addCrack("M480 290 L425 300 L390 270");
-    }
-
-    if (clicks === 2) {
-        boxImage.src = SETTINGS.stages[1] || SETTINGS.boxImage;
-        secondClickAnimation();
-
-        addCrack("M520 340 L580 300 L620 250 L680 230");
-        addCrack("M580 300 L620 330 L675 315 L730 350");
-        addCrack("M520 340 L480 390 L430 420 L400 480");
-        addCrack("M480 390 L510 440 L490 500");
-        addCrack("M520 340 L550 390 L590 430 L610 490");
-
-        document.body.style.background = "#39000d";
-    }
-
-    if (clicks === SETTINGS.clicksToOpen) {
-        finalClickAnimation();
-        boxImage.src = SETTINGS.stages[2] || SETTINGS.boxImage;
-
-        document.getElementById("flashOverlay").classList.add("burst");
-
-        setTimeout(startRoulette, 700);
-    }
-
-    document.getElementById("openText").textContent =
-        clicks >= SETTINGS.clicksToOpen
-            ? "OPENING..."
-            : "CLICK TO OPEN";
-}
-
-// Roulette
-function makeTile(reward) {
+function createTile(item) {
     const tile = document.createElement("div");
-    tile.className = "tile";
-    tile.style.setProperty("--rarity", reward.color);
+    tile.className = "item";
+    tile.style.borderColor = item.color;
 
-    tile.innerHTML = `
-        <img src="${reward.image}" alt="">
-        <strong></strong>
-        <small></small>
-    `;
+    const image = document.createElement("img");
+    image.src = item.image;
 
-    tile.querySelector("strong").textContent = reward.name;
-    tile.querySelector("small").textContent = reward.rarity;
+    const name = document.createElement("span");
+    name.textContent = item.name;
+    name.style.color = item.color;
 
+    tile.append(image, name);
     return tile;
 }
 
-function startRoulette() {
-    busy = true;
-    screen.classList.add("show");
+function createParticles() {
+    for (let i = 0; i < 25; i++) {
+        const particle = document.createElement("div");
+        particle.className = "particle";
+        particle.style.left = Math.random() * 100 + "vw";
+        particle.style.top = (40 + Math.random() * 50) + "vh";
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 2500);
+    }
+}
 
-    track.innerHTML = "";
+function openBox() {
+    if (opening) return;
+
+    opening = true;
+    openButton.disabled = true;
+    result.style.display = "none";
+    roulette.classList.remove("show");
+
+    statusText.textContent = "OPENING BOX...";
+
+    if (SETTINGS.openingImage) {
+        boxImage.src = SETTINGS.openingImage;
+    }
+
+    boxImage.classList.remove("shaking");
+    void boxImage.offsetWidth;
+    boxImage.classList.add("shaking");
+
+    createParticles();
+
+    setTimeout(() => {
+        boxImage.classList.remove("shaking");
+        boxImage.src = SETTINGS.boxImage;
+        startRoulette();
+    }, 900);
+}
+
+function startRoulette() {
+    statusText.textContent = "GOOD LUCK...";
+
+    roulette.classList.add("show");
     track.style.transition = "none";
     track.style.transform = "translateX(0)";
+    track.innerHTML = "";
 
-    const winner = randomReward();
-    const winningIndex = 45;
+    const winningReward = chooseReward();
+    const winningPosition = 45;
 
-    for (let i = 0; i < 60; i++) {
-        track.appendChild(
-            makeTile(i === winningIndex ? winner : randomReward())
-        );
+    for (let i = 0; i < 55; i++) {
+        const reward = i === winningPosition ? winningReward : chooseReward();
+        track.appendChild(createTile(reward));
     }
 
     requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            const tile = track.children[winningIndex];
-            const center = document.getElementById("roulette").clientWidth / 2;
+        const tileWidth = 133;
+        const centerOffset = roulette.clientWidth / 2 - tileWidth / 2;
+        const destination = winningPosition * tileWidth - centerOffset;
 
-            const distance =
-                tile.offsetLeft + tile.offsetWidth / 2 - center;
+        setTimeout(() => {
+            track.style.transition = "transform 7s cubic-bezier(.08,.65,.08,1)";
+            track.style.transform = `translateX(-${destination}px)`;
+        }, 100);
 
-            track.style.transition =
-                `transform ${SETTINGS.rouletteDuration}ms cubic-bezier(.08,.75,.12,1)`;
-
-            track.style.transform = `translateX(-${distance}px)`;
-        });
+        setTimeout(() => {
+            showWinner(winningReward);
+        }, 7300);
     });
-
-    setTimeout(() => {
-        document.getElementById("resultImage").src = winner.image;
-        document.getElementById("resultName").textContent = winner.name;
-
-        const rarity = document.getElementById("resultRarity");
-        rarity.textContent =
-            winner.rarity + " • " + winner.chance + "% chance";
-        rarity.style.color = winner.color;
-
-        document.getElementById("result").style.display = "block";
-        document.getElementById("continue").style.display = "inline-block";
-    }, SETTINGS.rouletteDuration + 300);
 }
 
-function closeRoulette() {
-    screen.classList.remove("show");
+function showWinner(reward) {
+    // Add the won item to the saved collection.
+    progress.counts[reward.name] = (progress.counts[reward.name] || 0) + 1;
 
-    // Reset for another opening
-    clicks = 0;
-    busy = false;
+    checkAchievements();
+    saveProgress();
+    renderCollection();
 
-    boxImage.src = SETTINGS.boxImage;
-    cracks.innerHTML = "";
-    cracks.style.opacity = "1";
+    document.getElementById("resultName").textContent = reward.name;
+    document.getElementById("resultName").style.color = reward.color;
 
-    box.classList.remove("shake", "flash");
-    box.style.animation = "";
+    document.getElementById("resultImage").src = reward.image;
+    document.getElementById("resultImage").style.color = reward.color;
 
-    document.body.style.background =
-        "radial-gradient(circle, #30000d, #080008 75%)";
+    document.getElementById("resultRarity").textContent = reward.rarity;
+    document.getElementById("resultRarity").style.color = reward.color;
 
-    document.getElementById("openText").textContent = "CLICK TO OPEN";
-    document.getElementById("result").style.display = "none";
-    document.getElementById("continue").style.display = "none";
-    document.getElementById("flashOverlay").classList.remove("burst");
+    result.style.display = "block";
+    statusText.textContent = "ITEM ADDED TO YOUR COLLECTION!";
+
+    createParticles();
+
+    openButton.disabled = false;
+    opening = false;
 }
+
+// =====================================
+// RESET PROGRESS
+// =====================================
+
+function resetProgress() {
+    if (!confirm("Are you sure you want to reset your collection and achievements?")) {
+        return;
+    }
+
+    progress = {
+        counts: {},
+        achievements: []
+    };
+
+    saveProgress();
+    renderCollection();
+    statusText.textContent = "COLLECTION RESET";
+    result.style.display = "none";
+}
+
+// Initial display
+renderCollection();
 </script>
 
 </body>
