@@ -425,6 +425,46 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     font-size:17px;
 }
 
+
+.gameControls {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+    margin:12px auto 22px;
+}
+.openedCounter, .fastToggle {
+    min-height:42px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    padding:10px 16px;
+    border:1px solid #8f263b;
+    border-radius:9px;
+    background:linear-gradient(135deg,#281018,#16080d);
+    box-shadow:0 0 18px #ff173b22;
+    color:#ffdce2;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1.5px;
+}
+.openedCounter strong {
+    color:#ff7188;
+    font-size:19px;
+    letter-spacing:0;
+    min-width:22px;
+}
+.fastToggle { cursor:pointer; user-select:none; }
+.fastToggle input {
+    accent-color:#ff3152;
+    width:17px;
+    height:17px;
+    cursor:pointer;
+}
+.fastToggle span { color:#fff; }
+
 /* ROULETTE */
 
 .roulette {
@@ -696,6 +736,10 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 </div>
 
 <div id="status">CLICK THE BOX TO OPEN</div>
+<div class="gameControls">
+    <div class="openedCounter">CRATES OPENED <strong id="openedCount">0</strong></div>
+    <label class="fastToggle"><input type="checkbox" id="fastRollToggle"> <span>FAST ROLL</span></label>
+</div>
 
 <div class="roulette" id="roulette">
     <div class="pointer"></div>
@@ -778,6 +822,10 @@ function loadSave(){
 }
 
 let save=loadSave();
+
+function updateOpenedCount(){
+    document.getElementById("openedCount").textContent=save.opens||0;
+}
 
 function saveProgress(){
     localStorage.setItem(SAVE_KEY,JSON.stringify(save));
@@ -1087,23 +1135,42 @@ function startRoulette(){
     const winner=chooseReward();
     const winningPosition=45;
 
+    // Place a rare prize immediately beside the actual winner for a dramatic
+    // near-miss. The strip briefly stops on it, then slides back to the winner.
+    const rareRewards=SETTINGS.rewards.filter(r=>r.rarity==="RARE");
+    const nearMiss=rareRewards[Math.floor(Math.random()*rareRewards.length)];
+
     for(let i=0;i<55;i++){
-        track.appendChild(createTile(i===winningPosition?winner:chooseReward()));
+        if(i===winningPosition) track.appendChild(createTile(winner));
+        else if(i===winningPosition+1) track.appendChild(createTile(nearMiss));
+        else track.appendChild(createTile(chooseReward()));
     }
 
     requestAnimationFrame(()=>{
-        const tileWidth=178;
+        const tileWidth=178; // 170px tile + 8px gap
         const center=roulette.clientWidth/2-tileWidth/2;
-        const destination=winningPosition*tileWidth-center;
+        const winnerDestination=winningPosition*tileWidth-center;
+        const nearMissDestination=(winningPosition+1)*tileWidth-center;
+        const fast=document.getElementById("fastRollToggle").checked;
+        const firstDuration=fast?1.25:5.8;
+        const settleDuration=fast?0.32:1.05;
+        const totalDelay=(firstDuration+settleDuration)*1000+250;
 
         setTimeout(()=>{
-            track.style.transition="transform 7s cubic-bezier(.08,.65,.08,1)";
-            track.style.transform=`translateX(-${destination}px)`;
+            track.style.transition=`transform ${firstDuration}s cubic-bezier(.08,.72,.12,1)`;
+            track.style.transform=`translateX(-${nearMissDestination}px)`;
+
+            setTimeout(()=>{
+                // Tiny rollback: the rare item slips away and the actual
+                // prize settles under the pointer.
+                track.style.transition=`transform ${settleDuration}s cubic-bezier(.2,.75,.25,1)`;
+                track.style.transform=`translateX(-${winnerDestination}px)`;
+            },firstDuration*1000+80);
         },100);
 
         setTimeout(()=>{
             showWinner(winner);
-        },7300);
+        },totalDelay);
     });
 }
 
