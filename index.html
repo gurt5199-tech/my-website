@@ -474,6 +474,9 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 <button id="achievementButton" onclick="toggleAchievements()">
     🏆 ACHIEVEMENTS
 </button>
+<button id="collectionButton" onclick="toggleCollection()">
+    📚 COLLECTION
+</button>
 
 <div id="flash"></div>
 
@@ -517,6 +520,17 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <p id="resultRarity"></p>
 </div>
 
+<div id="collectionPanel">
+    <div class="collectionPanelInner">
+        <div class="panelTop">
+            <h2>📚 YOUR COLLECTION</h2>
+            <button onclick="toggleCollection()">CLOSE ✕</button>
+        </div>
+        <p id="collectionStats">0 / 10 DISCOVERED</p>
+        <div class="collectionGrid" id="collectionGrid"></div>
+    </div>
+</div>
+
 <div id="achievementPanel">
     <div class="panel">
         <div class="panelTop">
@@ -537,11 +551,16 @@ const SETTINGS = {
     boxImage:"index.jpg",
 
     rewards:[
-        {name:"Common Prize",image:"reward1.png",rarity:"COMMON",chance:60,color:"#aaaaaa"},
-        {name:"Rare Prize",image:"reward2.png",rarity:"RARE",chance:25,color:"#319cff"},
-        {name:"Epic Prize",image:"reward3.png",rarity:"EPIC",chance:10,color:"#b34cff"},
-        {name:"Legendary Prize",image:"reward4.png",rarity:"LEGENDARY",chance:4,color:"#ffae25"},
-        {name:"Secret Prize",image:"reward5.png",rarity:"SECRET",chance:1,color:"#ff3152"}
+        {name:"Rusty Coin",image:"reward1.png",icon:"🪙",rarity:"COMMON",chance:25,color:"#aaaaaa"},
+        {name:"Wooden Crate",image:"reward2.png",icon:"📦",rarity:"COMMON",chance:20,color:"#aaaaaa"},
+        {name:"Lucky Button",image:"reward3.png",icon:"🔘",rarity:"COMMON",chance:15,color:"#aaaaaa"},
+        {name:"Silver Gear",image:"reward4.png",icon:"⚙️",rarity:"RARE",chance:12,color:"#319cff"},
+        {name:"Frost Shard",image:"reward5.png",icon:"❄️",rarity:"RARE",chance:10,color:"#319cff"},
+        {name:"Neon Skull",image:"reward6.png",icon:"💀",rarity:"RARE",chance:7,color:"#319cff"},
+        {name:"Phantom Mask",image:"reward7.png",icon:"🎭",rarity:"EPIC",chance:5,color:"#b34cff"},
+        {name:"Galaxy Orb",image:"reward8.png",icon:"🔮",rarity:"EPIC",chance:3,color:"#b34cff"},
+        {name:"Golden Crown",image:"reward9.png",icon:"👑",rarity:"LEGENDARY",chance:2,color:"#ffae25"},
+        {name:"Crimson Dragon",image:"reward10.png",icon:"🐉",rarity:"SECRET",chance:1,color:"#ff3152"}
     ]
 };
 
@@ -634,6 +653,52 @@ function renderAchievements(){
 function toggleAchievements(){
     document.getElementById("achievementPanel").classList.toggle("open");
     renderAchievements();
+}
+
+function toggleCollection(){
+    document.getElementById("collectionPanel").classList.toggle("open");
+    renderCollection();
+}
+
+function renderCollection(){
+    const grid=document.getElementById("collectionGrid");
+    grid.innerHTML="";
+    let discovered=0, totalOwned=0;
+
+    SETTINGS.rewards.forEach(reward=>{
+        const count=save.items[reward.name]||0;
+        const unlocked=count>0;
+        if(unlocked) discovered++;
+        totalOwned+=count;
+
+        const card=document.createElement("div");
+        card.className="collectionCard"+(unlocked?"":" locked");
+        card.style.borderColor=unlocked?reward.color:"#49303a";
+
+        if(unlocked){
+            const img=document.createElement("img");
+            setRewardImage(img,reward);
+            card.appendChild(img);
+        }else{
+            const icon=document.createElement("div");
+            icon.className="collectionIcon";
+            icon.textContent="❔";
+            card.appendChild(icon);
+        }
+
+        const name=document.createElement("strong");
+        name.textContent=unlocked?reward.name:"Undiscovered";
+        name.style.color=unlocked?reward.color:"#b99da5";
+        const rarity=document.createElement("small");
+        rarity.textContent=unlocked?reward.rarity:"???";
+        const owned=document.createElement("small");
+        owned.textContent=unlocked?"Owned: "+count:"Not found yet";
+        card.append(name,rarity,owned);
+        grid.appendChild(card);
+    });
+
+    document.getElementById("collectionStats").textContent=
+        discovered+" / "+SETTINGS.rewards.length+" DISCOVERED  •  "+totalOwned+" TOTAL PRIZES";
 }
 
 // ========================================
@@ -756,13 +821,26 @@ function chooseReward(){
     return SETTINGS.rewards[0];
 }
 
+function makeIconImage(icon){
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="100%" height="100%" fill="none"/><text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-size="190">${icon}</text></svg>`;
+    return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+}
+
+function setRewardImage(img,reward){
+    img.onerror=()=>{
+        img.onerror=null;
+        img.src=makeIconImage(reward.icon||"🎁");
+    };
+    img.src=reward.image;
+}
+
 function createTile(reward){
     const tile=document.createElement("div");
     tile.className="item";
     tile.style.borderColor=reward.color;
 
     const img=document.createElement("img");
-    img.src=reward.image;
+    setRewardImage(img,reward);
 
     const name=document.createElement("span");
     name.textContent=reward.name;
@@ -822,12 +900,13 @@ function showWinner(reward){
     checkAchievements();
     saveProgress();
     renderAchievements();
+    renderCollection();
 
     // Show the winning prize in the large central spot where the mystery box was.
     // Keep the existing result panel too, so the prize is visible in both places.
     boxImage.classList.remove("disintegrate","shake","prize-display");
     void boxImage.offsetWidth;
-    boxImage.src=reward.image;
+    setRewardImage(boxImage,reward);
     boxImage.style.opacity="1";
     boxImage.style.cursor="default";
     boxImage.style.filter=`drop-shadow(0 0 45px ${reward.color})`;
@@ -838,7 +917,7 @@ function showWinner(reward){
     document.getElementById("resultName").textContent=reward.name;
     document.getElementById("resultName").style.color=reward.color;
 
-    document.getElementById("resultImage").src=reward.image;
+    setRewardImage(document.getElementById("resultImage"),reward);
     document.getElementById("resultImage").style.color=reward.color;
 
     document.getElementById("resultRarity").textContent=reward.rarity;
@@ -875,8 +954,9 @@ function showWinner(reward){
     },4200);
 }
 
-// Initial achievements
+// Initial achievements and collection
 renderAchievements();
+renderCollection();
 </script>
 </body>
 </html>
