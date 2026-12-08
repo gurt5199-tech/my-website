@@ -631,7 +631,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 
 #result.reveal img {
-    animation:rewardGlow 2.6s ease-out forwards;
+    animation:rewardReveal 1s cubic-bezier(.16,1,.3,1) both;
 }
 
 @keyframes rewardReveal {
@@ -846,6 +846,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .variantDetailOdds { color:#bbaab1; font-size:13px; }
 
 </style>
+<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
@@ -1537,8 +1538,8 @@ function showWinner(reward){
     boxImage.style.cursor="default";
     boxImage.style.filter=`drop-shadow(0 0 45px ${reward.color})`;
     boxImage.style.animation=reward.variantType==="rainbow"
-        ? "rewardReveal 1s cubic-bezier(.16,1,.3,1) both, rainbowHue 3.2s linear infinite"
-        : "rewardReveal 1s cubic-bezier(.16,1,.3,1) both";
+        ? "rewardGlow 2.6s ease-out forwards, rainbowHue 3.2s linear infinite"
+        : "rewardGlow 2.6s ease-out forwards";
     boxImage.src=reward.image;
     document.getElementById("cracks").style.display="none";
 
@@ -1550,7 +1551,7 @@ function showWinner(reward){
     document.getElementById("resultImage").classList.toggle("gold-art",reward.variantType==="gold");
     document.getElementById("resultImage").style.color=reward.color;
     document.getElementById("resultImage").style.animation=reward.variantType==="rainbow"
-        ? "rewardGlow 2.6s ease-out forwards, rainbowHue 3.2s linear infinite"
+        ? "rewardReveal 1s cubic-bezier(.16,1,.3,1) both, rainbowHue 3.2s linear infinite"
         : "";
 
     // Show the rarity briefly, then let it fade away. Keep the odds visible.
