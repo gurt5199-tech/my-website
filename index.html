@@ -974,8 +974,10 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 
 #tradingButton {
-    position:fixed; right:18px; top:114px; z-index:20;
-    margin:0; padding:14px 20px; font-size:13px; letter-spacing:1.5px;
+    display:block; width:100%; margin:12px 0 2px; padding:12px 10px;
+    font-size:11px; letter-spacing:1.6px; border:1px solid #a33a55;
+    background:linear-gradient(135deg,#672036,#2a0d18); color:#ffe8ed;
+    border-radius:9px; box-shadow:0 0 18px #ff173b20;
 }
 #soundToggle {
     display:inline-flex; align-items:center; gap:7px; margin-left:12px;
@@ -1025,8 +1027,14 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .tradeCard button { padding:8px 11px; margin-left:5px; }
 .tradeEmpty { padding:16px; color:#c99aa5; border:1px dashed #68414c; border-radius:10px; font-size:12px; }
 #tradeStatus { min-height:18px; color:#ffb0bd; font-size:12px; }
+#tradePlayerSummary { color:#e7c6ce; line-height:1.5; }
+#tradeOfferOwned,#tradeWantOwned { display:block; margin-top:6px; }
+#tradeRecipient { flex:1; width:100%; }
+@media(max-width:520px) {
+  .tradeForm > div[style*="display:flex"] { flex-wrap:wrap; }
+  .tradeForm > div[style*="display:flex"] button { width:100%; }
+}
 @media(max-width:650px) {
-    #tradingButton { top:114px; right:10px; padding:10px 12px; font-size:10px; }
     .tradeForm { grid-template-columns:1fr; }
     .tradeActions { grid-column:auto; }
     .tradeCard { align-items:flex-start; flex-direction:column; }
@@ -1041,7 +1049,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 <button id="collectionButton" onclick="toggleCollection()">COLLECTION</button>
 <button id="achievementButton" onclick="toggleAchievements()">ACHIEVEMENTS</button>
-<button id="tradingButton" onclick="openTrading()">TRADING</button>
 <button id="profileButton" onclick="openProfile()">
     <span class="profileAvatar" id="navProfileAvatar"><span style="display:block;padding-top:13px;font-size:19px">?</span></span>
     <span class="profileButtonText"><strong id="navProfileName">Player</strong><small>PROFILE</small></span>
@@ -1150,6 +1157,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
       <div class="rareFeedTitle">🔥 SUPER RARE PULLS <span>GLOBAL LIVE FEED</span></div>
       <div id="rarePullRows"><div class="rareEmpty">Waiting for a legendary pull...</div></div>
     </div>
+    <button id="tradingButton" onclick="openTrading()">⇄ PLAYER TRADING</button>
   </div>
 </aside>
 
@@ -1160,12 +1168,33 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <p class="tradeNote">Trade any owned character, including Gold, Rainbow, Heavenly and Special items. Share your player code with the person you want to trade with.</p>
     <div class="tradeCode"><div><small class="tradeNote">YOUR PLAYER CODE</small><br><strong id="myTradeCode">CONNECTING...</strong></div><button onclick="copyTradeCode()">COPY CODE</button></div>
     <div class="tradeForm">
-      <div><label for="tradeRecipient">THEIR PLAYER CODE</label><input id="tradeRecipient" maxlength="8" placeholder="8-character code"></div>
-      <div><label for="tradeOfferItem">YOU OFFER</label><select id="tradeOfferItem"></select></div>
-      <div><label for="tradeOfferQty">OFFER QUANTITY</label><input id="tradeOfferQty" type="number" min="1" value="1"></div>
-      <div><label for="tradeWantItem">YOU WANT IN RETURN</label><select id="tradeWantItem"></select></div>
-      <div><label for="tradeWantQty">REQUESTED QUANTITY</label><input id="tradeWantQty" type="number" min="1" value="1"></div>
-      <div class="tradeActions"><button onclick="sendTradeOffer()">SEND TRADE OFFER</button></div>
+      <div style="grid-column:1/-1">
+        <label for="tradeRecipient">OTHER PLAYER'S CODE</label>
+        <div style="display:flex;gap:8px">
+          <input id="tradeRecipient" maxlength="8" placeholder="Enter their 8-character code" autocomplete="off">
+          <button type="button" onclick="loadTradePlayer()" style="white-space:nowrap">VIEW INVENTORY</button>
+        </div>
+      </div>
+      <div id="tradePlayerSummary" class="tradeEmpty" style="grid-column:1/-1">Enter a player code to view the items they own.</div>
+      <div>
+        <label for="tradeOfferItem">ITEM YOU ARE OFFERING</label>
+        <select id="tradeOfferItem"></select>
+        <small id="tradeOfferOwned" class="tradeNote"></small>
+      </div>
+      <div>
+        <label for="tradeOfferQty">HOW MANY YOU OFFER</label>
+        <input id="tradeOfferQty" type="number" min="1" value="1">
+      </div>
+      <div>
+        <label for="tradeWantItem">ITEM YOU WANT FROM THEM</label>
+        <select id="tradeWantItem" disabled><option value="">Load their inventory first</option></select>
+        <small id="tradeWantOwned" class="tradeNote"></small>
+      </div>
+      <div>
+        <label for="tradeWantQty">HOW MANY YOU WANT</label>
+        <input id="tradeWantQty" type="number" min="1" value="1">
+      </div>
+      <div class="tradeActions"><button type="button" onclick="sendTradeOffer()">SEND TRADE OFFER</button></div>
     </div>
     <div id="tradeStatus"></div>
     <h3 class="tradeSectionTitle">INCOMING OFFERS</h3><div id="incomingTrades" class="tradeList"><div class="tradeEmpty">Connect to load offers.</div></div>
@@ -1381,15 +1410,74 @@ async function initTradingBackend() {
     }
 }
 function populateTradeItemSelects() {
-    const owned=SETTINGS.rewards.filter(r=>(save.items[r.name]||0)>0);
-    const options=owned.length?owned:SETTINGS.rewards;
-    ["tradeOfferItem","tradeWantItem"].forEach(id=>{
-        const select=document.getElementById(id); select.innerHTML="";
-        options.forEach(r=>{
-            const opt=document.createElement("option"); opt.value=r.name;
-            opt.textContent=r.name+" · "+r.rarity; select.appendChild(opt);
+    const owned=SETTINGS.rewards.filter(r=>(Number(save.items[r.name])||0)>0);
+    const select=document.getElementById("tradeOfferItem");
+    select.innerHTML="";
+    if(!owned.length){
+        select.innerHTML='<option value="">No items owned</option>';
+    } else {
+        owned.forEach(r=>{
+            const opt=document.createElement("option");
+            opt.value=r.name;
+            opt.textContent=r.name+" · "+r.rarity+" (x"+save.items[r.name]+")";
+            select.appendChild(opt);
         });
+    }
+    updateTradeOfferCount();
+}
+function updateTradeOfferCount(){
+    const name=document.getElementById("tradeOfferItem")?.value;
+    const qty=Number(save.items?.[name]||0);
+    const label=document.getElementById("tradeOfferOwned");
+    if(label) label.textContent=name ? "You own: "+qty : "You have no tradable items yet.";
+}
+let loadedTradePlayerCode="";
+let loadedTradeInventory=[];
+async function loadTradePlayer(){
+    const code=document.getElementById("tradeRecipient").value.trim().toUpperCase();
+    const summary=document.getElementById("tradePlayerSummary");
+    const wantSelect=document.getElementById("tradeWantItem");
+    const status=document.getElementById("tradeStatus");
+    loadedTradePlayerCode="";
+    loadedTradeInventory=[];
+    wantSelect.innerHTML='<option value="">Loading inventory...</option>';
+    wantSelect.disabled=true;
+    if(!tradeBackendReady){ summary.textContent="Trading is not connected. Check that the Supabase trading SQL has been run."; return; }
+    if(!/^[A-F0-9]{8}$/.test(code)){ summary.textContent="Enter a valid 8-character player code."; wantSelect.innerHTML='<option value="">No inventory loaded</option>'; return; }
+    if(code===myTradeCode){ summary.textContent="That's your own player code. Enter someone else's code."; wantSelect.innerHTML='<option value="">Choose another player</option>'; return; }
+    summary.textContent="Looking up player inventory...";
+    status.textContent="";
+    const {data,error}=await supabaseClient.rpc("get_trade_player_inventory",{p_player_code:code});
+    if(error){
+        summary.textContent="Couldn't load that inventory: "+error.message;
+        wantSelect.innerHTML='<option value="">Could not load inventory</option>';
+        status.textContent="If you just added the feature, run the updated trading SQL file in Supabase.";
+        return;
+    }
+    loadedTradePlayerCode=code;
+    loadedTradeInventory=Array.isArray(data)?data.filter(item=>item.item_name && Number(item.quantity)>0):[];
+    if(!loadedTradeInventory.length){
+        summary.textContent="Player found, but their trading inventory is empty (or they haven't enabled trading yet).";
+        wantSelect.innerHTML='<option value="">No items available</option>';
+        return;
+    }
+    const playerName=(Array.isArray(data)?data[0]?.player_name:null) || "Player";
+    const total=loadedTradeInventory.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+    summary.textContent=playerName+" owns "+loadedTradeInventory.length+" different item types ("+total+" items total). Choose what you want below.";
+    wantSelect.innerHTML="";
+    loadedTradeInventory.forEach(item=>{
+        const opt=document.createElement("option");
+        opt.value=item.item_name;
+        opt.textContent=item.item_name+" (x"+item.quantity+")";
+        wantSelect.appendChild(opt);
     });
+    wantSelect.disabled=false;
+    updateTradeWantCount();
+}
+function updateTradeWantCount(){
+    const item=loadedTradeInventory.find(x=>x.item_name===document.getElementById("tradeWantItem")?.value);
+    const label=document.getElementById("tradeWantOwned");
+    if(label) label.textContent=item ? "They own: "+item.quantity : "";
 }
 function openTrading() {
     document.getElementById("tradePanel").classList.add("open");
@@ -1408,19 +1496,24 @@ async function sendTradeOffer(){
     const recipient=document.getElementById("tradeRecipient").value.trim().toUpperCase();
     const offerItem=document.getElementById("tradeOfferItem").value;
     const wantItem=document.getElementById("tradeWantItem").value;
-    const offerQty=Math.max(1,Math.floor(Number(document.getElementById("tradeOfferQty").value)||1));
-    const wantQty=Math.max(1,Math.floor(Number(document.getElementById("tradeWantQty").value)||1));
-    if(!recipient || recipient===myTradeCode){ status.textContent="Enter another player's code."; return; }
-    if((save.items[offerItem]||0)<offerQty){ status.textContent="You don't own enough of that item."; return; }
+    const offerQty=Math.floor(Number(document.getElementById("tradeOfferQty").value)||0);
+    const wantQty=Math.floor(Number(document.getElementById("tradeWantQty").value)||0);
+    if(!loadedTradePlayerCode || recipient!==loadedTradePlayerCode){ status.textContent="View that player's inventory first."; return; }
+    if(!wantItem || !loadedTradeInventory.some(x=>x.item_name===wantItem)){ status.textContent="Choose an item from their loaded inventory."; return; }
+    if(!offerItem || (Number(save.items[offerItem])||0)<offerQty || offerQty<1){ status.textContent="Choose an item you own and a valid quantity."; return; }
+    const requested=loadedTradeInventory.find(x=>x.item_name===wantItem);
+    if(wantQty<1 || wantQty>Number(requested.quantity)){ status.textContent="They don't own that many of the selected item."; return; }
     status.textContent="Sending offer...";
     const {error}=await supabaseClient.rpc("create_trade_offer",{
         p_recipient_code:recipient,p_offer_item:offerItem,p_offer_qty:offerQty,
         p_want_item:wantItem,p_want_qty:wantQty
     });
     if(error){ status.textContent=error.message; return; }
-    status.textContent="Trade offer sent!";
+    status.textContent="Trade offer sent! They'll see it in their incoming offers.";
     await refreshTrades();
 }
+document.getElementById("tradeOfferItem")?.addEventListener("change",updateTradeOfferCount);
+document.getElementById("tradeWantItem")?.addEventListener("change",updateTradeWantCount);
 async function refreshTrades(){
     if(!tradeBackendReady) return;
     const {data,error}=await supabaseClient.rpc("list_my_trades");
