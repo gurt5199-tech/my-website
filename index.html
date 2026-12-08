@@ -174,6 +174,32 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 .collectionCard.owned { border-color:var(--rarity-color); }
 .collectionCard.locked { opacity:.62; background:linear-gradient(155deg,#21151a,#140b0f); }
+@keyframes rainbowHue {
+    0% { filter:hue-rotate(0deg) saturate(1.7) drop-shadow(0 5px 12px #0009); }
+    100% { filter:hue-rotate(360deg) saturate(1.7) drop-shadow(0 5px 12px #0009); }
+}
+.rainbow-art {
+    animation:rainbowHue 3.2s linear infinite;
+}
+.collectionCard.rainbowVariant {
+    border-color:transparent;
+    background:
+      linear-gradient(#1b0b12,#1b0b12) padding-box,
+      conic-gradient(from 0deg,#ff3b3b,#ffb43b,#f5ef42,#4bdb70,#42cfff,#8d5bff,#ff3bba,#ff3b3b) border-box;
+    border:2px solid transparent;
+}
+.collectionCard.rainbowVariant .itemRarity {
+    background:linear-gradient(90deg,#ff5555,#ffc04a,#f5ef42,#4bdb70,#42cfff,#a56bff);
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent !important;
+}
+.item.rainbowVariant {
+    border:2px solid transparent !important;
+    background:
+      linear-gradient(#25151a,#25151a) padding-box,
+      conic-gradient(from 0deg,#ff3b3b,#ffb43b,#f5ef42,#4bdb70,#42cfff,#8d5bff,#ff3bba,#ff3b3b) border-box;
+}
 .collectionCard .itemArt {
     width:116px;
     height:116px;
@@ -766,7 +792,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
         <div class="collectionProgress">
             <div class="collectionProgressTop">
                 <span id="collectionProgressLabel">COLLECTION PROGRESS</span>
-                <span id="collectionProgressCount">0 / 10</span>
+                <span id="collectionProgressCount">0 / 28</span>
             </div>
             <div class="progressTrack"><div class="progressFill" id="collectionProgressFill"></div></div>
         </div>
@@ -797,15 +823,33 @@ const SETTINGS = {
         {name:"Charlie Morningstar",image:"reward1.png",rarity:"COMMON",chance:25,color:"#b9b9c2"},
         {name:"Angel Dust",image:"reward2.png",rarity:"COMMON",chance:20,color:"#b9b9c2"},
         {name:"Sir.Pentious",image:"reward3.png",rarity:"COMMON",chance:15,color:"#b9b9c2"},
+        {name:"Baxter",image:"rewarduncommon1.png",rarity:"UNCOMMON",chance:6,color:"#43c879"},
+        {name:"Valentino",image:"rewarduncommon2.png",rarity:"UNCOMMON",chance:6,color:"#43c879"},
+        {name:"Abel",image:"rewarduncommon3.png",rarity:"UNCOMMON",chance:6,color:"#43c879"},
         {name:"Niffty",image:"reward4.png",rarity:"RARE",chance:12,color:"#319cff"},
         {name:"Husk",image:"reward5.png",rarity:"RARE",chance:10,color:"#319cff"},
         {name:"Vaggie",image:"reward6.png",rarity:"RARE",chance:7,color:"#319cff"},
         {name:"Velvette",image:"reward7.png",rarity:"EPIC",chance:5,color:"#b34cff"},
         {name:"Alastor",image:"reward8.png",rarity:"EPIC",chance:3,color:"#b34cff"},
         {name:"Vox",image:"reward9.png",rarity:"LEGENDARY",chance:2,color:"#ffae25"},
+        {name:"Adam",image:"reward11.png",rarity:"LEGENDARY",chance:1.5,color:"#ffae25"},
         {name:"Lucifer Morningstar",image:"reward10.png",rarity:"SECRET",chance:1,color:"#ff3152"}
     ]
 };
+
+// Rainbow variants share the original artwork, but have a shifting rainbow tint.
+// Together, all rainbow variants make up about 2.5% of the total drop chance.
+const BASE_REWARDS = SETTINGS.rewards.slice();
+const RAINBOW_VARIANT_RATE = 0.025;
+BASE_REWARDS.forEach(reward=>{
+    SETTINGS.rewards.push({
+        ...reward,
+        name:reward.name+" (Rainbow Variant)",
+        chance:reward.chance*RAINBOW_VARIANT_RATE/(1-RAINBOW_VARIANT_RATE),
+        variant:true,
+        baseName:reward.name
+    });
+});
 
 // ========================================
 // SAVED PROGRESS
@@ -922,6 +966,7 @@ function renderCollection(){
 
     const rarities=[
         {name:"COMMON",color:"#b9b9c2"},
+        {name:"UNCOMMON",color:"#43c879"},
         {name:"RARE",color:"#319cff"},
         {name:"EPIC",color:"#b34cff"},
         {name:"LEGENDARY",color:"#ffae25"},
@@ -947,13 +992,13 @@ function renderCollection(){
             const count=save.items[reward.name]||0;
             const owned=count>0;
             const card=document.createElement("article");
-            card.className="collectionCard "+(owned?"owned":"locked");
+            card.className="collectionCard "+(owned?"owned":"locked")+(reward.variant?" rainbowVariant":"");
             card.style.setProperty("--rarity-color",group.color);
             card.style.setProperty("--rarity-glow",group.color+"44");
 
             if(owned){
                 const image=document.createElement("img");
-                image.className="itemArt";
+                image.className="itemArt"+(reward.variant?" rainbow-art":"");
                 image.src=reward.image;
                 image.alt=reward.name;
                 image.onerror=()=>{ image.style.visibility="hidden"; };
@@ -1109,11 +1154,12 @@ function chooseReward(){
 
 function createTile(reward){
     const tile=document.createElement("div");
-    tile.className="item";
+    tile.className="item"+(reward.variant?" rainbowVariant":"");
     tile.style.borderColor=reward.color;
 
     const img=document.createElement("img");
     img.src=reward.image;
+    if(reward.variant)img.classList.add("rainbow-art");
 
     const name=document.createElement("span");
     name.textContent=reward.name;
@@ -1141,7 +1187,7 @@ function startRoulette(){
     const winner=chooseReward();
     const winningPosition=45;
 
-    const rarityRank={COMMON:0,RARE:1,EPIC:2,LEGENDARY:3,SECRET:4};
+    const rarityRank={COMMON:0,UNCOMMON:1,RARE:2,EPIC:3,LEGENDARY:4,SECRET:5};
     const winnerRank=rarityRank[winner.rarity]??0;
 
     // Near-misses are occasional, with a higher chance when the actual
@@ -1225,6 +1271,7 @@ function showWinner(reward){
 
     // Display the winning artwork in the large central mystery-box position.
     boxImage.classList.remove("disintegrate","shake");
+    boxImage.classList.toggle("rainbow-art",!!reward.variant);
     boxImage.style.opacity="1";
     boxImage.style.cursor="default";
     boxImage.style.filter=`drop-shadow(0 0 45px ${reward.color})`;
@@ -1236,9 +1283,10 @@ function showWinner(reward){
     document.getElementById("resultName").style.color=reward.color;
 
     document.getElementById("resultImage").src=reward.image;
+    document.getElementById("resultImage").classList.toggle("rainbow-art",!!reward.variant);
     document.getElementById("resultImage").style.color=reward.color;
 
-    document.getElementById("resultRarity").textContent=reward.rarity;
+    document.getElementById("resultRarity").textContent=reward.variant?reward.rarity+" · RAINBOW VARIANT":reward.rarity;
     document.getElementById("resultRarity").style.color=reward.color;
 
     result.classList.remove("reveal");
