@@ -5,192 +5,399 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mystery Box</title>
-<style>
-* { box-sizing:border-box }
-body {
-    margin:0; min-height:100vh; overflow-x:hidden;
-    background:radial-gradient(circle at center,#351018,#100609 75%);
-    color:white; font-family:Arial,sans-serif; text-align:center;
-}
-h1 { margin-top:55px; letter-spacing:5px; text-shadow:0 0 20px #ff253f }
 
-/* TOP CORNER ACHIEVEMENTS */
-#achievementButton {
-    position:fixed; top:18px; right:18px; z-index:20;
-    margin:0; padding:12px 17px; font-size:12px;
-    letter-spacing:1px;
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: radial-gradient(circle at center, #351018, #100609 75%);
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
 }
+
+h1 {
+    margin-top: 65px;
+    font-size: 38px;
+    letter-spacing: 6px;
+    text-shadow: 0 0 25px #ff253f;
+}
+
 button {
-    border:1px solid #ff5268; border-radius:8px;
-    background:linear-gradient(135deg,#a90025,#580015);
-    color:white; font-weight:bold; cursor:pointer;
-    box-shadow:0 0 20px #ff153b66; transition:.2s;
+    border: 1px solid #ff5268;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #a90025, #580015);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 20px #ff153b66;
+    transition: .2s;
 }
-button:hover { transform:scale(1.06); box-shadow:0 0 25px #ff153b }
-button:disabled { opacity:.5; cursor:not-allowed }
+
+button:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 25px #ff153b;
+}
+
+#achievementButton {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 20;
+    margin: 0;
+    padding: 15px 22px;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+/* BOX */
 
 .box-area {
-    position:relative; width:300px; height:300px;
-    margin:35px auto 10px; display:flex;
-    justify-content:center; align-items:center;
+    position: relative;
+    width: 420px;
+    height: 400px;
+    margin: 45px auto 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
-.aura {
-    position:absolute; width:270px; height:270px;
-    border-radius:50%; background:#ff173b;
-    filter:blur(90px); opacity:.4;
-    animation:aura 3s infinite alternate;
-}
-@keyframes aura {
-    to { transform:scale(1.3); opacity:.65 }
-}
-#boxImage {
-    width:245px; height:245px; object-fit:contain;
-    position:relative; cursor:pointer;
-    filter:drop-shadow(0 0 25px #ff183d);
-    animation:float 3s ease-in-out infinite;
-    transition:filter .3s;
-}
-@keyframes float {
-    0%,100% { transform:translateY(0) }
-    50% { transform:translateY(-13px) }
-}
-#boxImage:hover { filter:drop-shadow(0 0 38px #ff3152) }
 
-/* CRACK OVERLAY */
-#cracks {
-    position:absolute; inset:0; width:100%; height:100%;
-    pointer-events:none; z-index:3;
+.aura {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: #ff173b;
+    filter: blur(100px);
+    opacity: .4;
+    animation: aura 3s infinite alternate;
 }
-.crack-line {
-    fill:none; stroke:#fff; stroke-width:2.3;
-    stroke-linecap:round; stroke-linejoin:round;
-    filter:drop-shadow(0 0 5px white);
+
+@keyframes aura {
+    to { transform: scale(1.3); opacity: .65; }
 }
-.crack-hidden { opacity:0 }
-.crack-visible { opacity:1; transition:opacity .2s }
+
+#boxImage {
+    width: 340px;
+    height: 340px;
+    object-fit: contain;
+    position: relative;
+    cursor: pointer;
+    filter: drop-shadow(0 0 35px #ff183d);
+    animation: float 3s ease-in-out infinite;
+    transition: filter .3s;
+}
+
+#boxImage:hover {
+    filter: drop-shadow(0 0 48px #ff3152);
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
 
 .shake {
-    animation:shake .55s ease-in-out !important;
+    animation: shake .55s ease-in-out !important;
 }
+
 @keyframes shake {
-    0%,100% { transform:translateX(0) rotate(0) scale(1) }
-    15% { transform:translateX(-12px) rotate(-5deg) scale(1.05) }
-    30% { transform:translateX(12px) rotate(5deg) scale(1.05) }
-    45% { transform:translateX(-9px) rotate(-4deg) }
-    60% { transform:translateX(9px) rotate(4deg) }
-    75% { transform:translateX(-4px) }
+    0%, 100% { transform: translateX(0) rotate(0) scale(1); }
+    15% { transform: translateX(-12px) rotate(-5deg) scale(1.05); }
+    30% { transform: translateX(12px) rotate(5deg) scale(1.05); }
+    45% { transform: translateX(-9px) rotate(-4deg); }
+    60% { transform: translateX(9px) rotate(4deg); }
+    75% { transform: translateX(-4px); }
 }
+
+/* CRACKS */
+
+#cracks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.crack-line {
+    fill: none;
+    stroke: white;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 5px white);
+}
+
+.crack-hidden { opacity: 0; }
+.crack-visible { opacity: 1; transition: opacity .2s; }
+
+/* EFFECTS */
+
 #flash {
-    position:fixed; inset:0; z-index:10;
-    background:white; opacity:0; pointer-events:none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
 }
-.flash { animation:flash .45s ease }
+
+.flash { animation: flash .45s ease; }
+
 @keyframes flash {
-    0% { opacity:0 }
-    25% { opacity:.8 }
-    100% { opacity:0 }
+    0% { opacity: 0; }
+    25% { opacity: .8; }
+    100% { opacity: 0; }
 }
+
 #shockwave {
-    position:absolute; width:30px; height:30px;
-    border:3px solid white; border-radius:50%;
-    opacity:0; pointer-events:none;
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 3px solid white;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
 }
-.boom { animation:boom .8s ease-out }
+
+.boom { animation: boom .8s ease-out; }
+
 @keyframes boom {
-    0% { transform:scale(.2); opacity:1 }
-    100% { transform:scale(10); opacity:0 }
+    0% { transform: scale(.2); opacity: 1; }
+    100% { transform: scale(10); opacity: 0; }
 }
+
 .particle {
-    position:fixed; z-index:12; width:5px; height:5px;
-    border-radius:50%; background:#ff4967;
-    pointer-events:none; animation:particle 1.8s linear forwards;
+    position: fixed;
+    z-index: 12;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ff4967;
+    pointer-events: none;
+    animation: particle 1.8s linear forwards;
 }
+
 @keyframes particle {
-    to { transform:translateY(-180px) scale(0); opacity:0 }
+    to {
+        transform: translateY(-180px) scale(0);
+        opacity: 0;
+    }
+}
+
+#status {
+    min-height: 30px;
+    color: #ff9aaa;
+    letter-spacing: 2px;
+    font-size: 17px;
 }
 
 /* ROULETTE */
-#status { min-height:25px; color:#ff9aaa; letter-spacing:2px }
+
 .roulette {
-    display:none; position:relative; overflow:hidden;
-    width:min(900px,94vw); height:165px;
-    margin:40px auto; border:2px solid #a91c37;
-    border-radius:10px; background:#16070c;
-    box-shadow:0 0 35px #ff173b44;
-}
-.roulette.show { display:block }
-.pointer {
-    position:absolute; z-index:5; left:50%; top:0;
-    height:100%; width:3px; background:white;
-    box-shadow:0 0 12px #ff3152;
-}
-.pointer:before {
-    content:""; position:absolute; top:0; left:-7px;
-    border-left:8px solid transparent;
-    border-right:8px solid transparent;
-    border-top:13px solid white;
-}
-.track {
-    height:100%; display:flex; align-items:center;
-    gap:8px; will-change:transform;
-}
-.item {
-    flex:0 0 125px; height:135px; border:1px solid #555;
-    border-radius:7px; background:#25151a;
-    display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:7px;
-    overflow:hidden;
-}
-.item img { width:85px; height:85px; object-fit:contain }
-.item span { font-size:11px; font-weight:bold }
-#result { display:none; margin:30px auto; animation:appear .6s ease }
-#result img {
-    width:150px; height:150px; object-fit:contain;
-    filter:drop-shadow(0 0 20px currentColor);
-}
-@keyframes appear {
-    from { opacity:0; transform:scale(.5) }
-    to { opacity:1; transform:scale(1) }
+    display: none;
+    position: relative;
+    overflow: hidden;
+    width: min(1100px, 96vw);
+    height: 220px;
+    margin: 45px auto;
+    border: 2px solid #a91c37;
+    border-radius: 12px;
+    background: #16070c;
+    box-shadow: 0 0 45px #ff173b66;
 }
 
-/* ACHIEVEMENTS WINDOW */
+.roulette.show { display: block; }
+
+.pointer {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    top: 0;
+    height: 100%;
+    width: 3px;
+    background: white;
+    box-shadow: 0 0 12px #ff3152;
+}
+
+.pointer:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -7px;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 13px solid white;
+}
+
+.track {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    will-change: transform;
+}
+
+.item {
+    flex: 0 0 170px;
+    height: 185px;
+    border: 1px solid #555;
+    border-radius: 9px;
+    background: #25151a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.item img {
+    width: 125px;
+    height: 125px;
+    object-fit: contain;
+}
+
+.item span {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+/* WINNER REVEAL */
+
+#result {
+    display: none;
+    margin: 45px auto;
+    opacity: 0;
+    transform: scale(.65);
+}
+
+#result.reveal {
+    display: block;
+    animation: rewardReveal 2s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+#result img {
+    width: 260px;
+    height: 260px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 35px currentColor);
+}
+
+#result h2 {
+    font-size: 32px;
+    letter-spacing: 3px;
+}
+
+#result p {
+    font-size: 19px;
+    letter-spacing: 4px;
+}
+
+@keyframes rewardReveal {
+    0% {
+        opacity: 0;
+        transform: scale(.5);
+        filter: brightness(3);
+    }
+    45% {
+        opacity: .5;
+        transform: scale(1.12);
+    }
+    75% {
+        opacity: .85;
+        transform: scale(.96);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}
+
+/* ACHIEVEMENTS */
+
 #achievementPanel {
-    display:none; position:fixed; inset:0; z-index:30;
-    background:#050207dd; backdrop-filter:blur(9px);
-    align-items:center; justify-content:center; padding:18px;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: #050207dd;
+    backdrop-filter: blur(9px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
 }
-#achievementPanel.open { display:flex }
+
+#achievementPanel.open { display: flex; }
+
 .panel {
-    width:min(750px,96vw); max-height:85vh; overflow:auto;
-    padding:25px; border:1px solid #9c2941;
-    border-radius:14px; background:#190a10;
-    box-shadow:0 0 45px #ff153b44;
+    width: min(850px, 96vw);
+    max-height: 85vh;
+    overflow: auto;
+    padding: 30px;
+    border: 1px solid #9c2941;
+    border-radius: 14px;
+    background: #190a10;
+    box-shadow: 0 0 45px #ff153b44;
 }
+
 .panelTop {
-    display:flex; justify-content:space-between;
-    align-items:center; gap:10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
 }
-.panelTop h2 { letter-spacing:3px }
-#closeAchievements { margin:0; padding:10px 15px }
+
+.panelTop h2 { letter-spacing: 3px; }
+
+#closeAchievements {
+    margin: 0;
+    padding: 12px 18px;
+}
+
 .achievementGrid {
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    gap:12px; margin-top:20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 25px;
 }
+
 .achievement {
-    border:1px solid #49303a; background:#24131b;
-    border-radius:9px; padding:17px 10px;
-    opacity:.4;
+    border: 1px solid #49303a;
+    background: #24131b;
+    border-radius: 9px;
+    padding: 22px 12px;
+    opacity: .4;
 }
+
 .achievement.unlocked {
-    opacity:1; border-color:#ffb52e;
-    box-shadow:0 0 17px #ffb52e33;
+    opacity: 1;
+    border-color: #ffb52e;
+    box-shadow: 0 0 17px #ffb52e33;
 }
-.achievement .symbol { font-size:32px }
-.achievement h3 { font-size:14px }
-.achievement p { font-size:12px; color:#c49aa4 }
-.achievement small { color:#ffca65; font-weight:bold }
+
+.achievement .symbol { font-size: 38px; }
+.achievement h3 { font-size: 16px; }
+.achievement p { font-size: 13px; color: #c49aa4; }
+.achievement small { color: #ffca65; font-weight: bold; }
+
+@media(max-width:600px) {
+    h1 { font-size: 27px; }
+    .box-area { width: 100%; height: 320px; }
+    #boxImage { width: 280px; height: 280px; }
+    #achievementButton { top: 10px; right: 10px; }
+    .item { flex-basis: 145px; }
+    .item img { width: 105px; height: 105px; }
+}
 </style>
 </head>
+
 <body>
 
 <button id="achievementButton" onclick="toggleAchievements()">
@@ -239,7 +446,6 @@ button:disabled { opacity:.5; cursor:not-allowed }
     <p id="resultRarity"></p>
 </div>
 
-<!-- ACHIEVEMENTS PANEL -->
 <div id="achievementPanel">
     <div class="panel">
         <div class="panelTop">
@@ -258,7 +464,6 @@ button:disabled { opacity:.5; cursor:not-allowed }
 
 const SETTINGS = {
     boxImage: "index.jpg",
-    openingImage: "reveal.png",
 
     rewards: [
         { name:"Common Prize", image:"reward1.png", rarity:"COMMON", chance:60, color:"#aaaaaa" },
@@ -278,12 +483,12 @@ const SAVE_KEY = "mysteryBoxSavedProgress";
 function loadSave() {
     try {
         return JSON.parse(localStorage.getItem(SAVE_KEY)) || {
-            opens:0,
-            items:{},
-            achievements:[]
+            opens: 0,
+            items: {},
+            achievements: []
         };
     } catch {
-        return { opens:0, items:{}, achievements:[] };
+        return { opens: 0, items: {}, achievements: [] };
     }
 }
 
@@ -298,7 +503,7 @@ function uniqueItems() {
 }
 
 function totalItems() {
-    return Object.values(save.items).reduce((a,b) => a+b,0);
+    return Object.values(save.items).reduce((a,b) => a+b, 0);
 }
 
 // ========================================
@@ -353,7 +558,7 @@ function renderAchievements() {
         const state = document.createElement("small");
         state.textContent = unlocked ? "UNLOCKED" : "LOCKED";
 
-        card.append(symbol,title,description,state);
+        card.append(symbol, title, description, state);
         grid.appendChild(card);
     });
 
@@ -362,8 +567,7 @@ function renderAchievements() {
 }
 
 function toggleAchievements() {
-    const panel = document.getElementById("achievementPanel");
-    panel.classList.toggle("open");
+    document.getElementById("achievementPanel").classList.toggle("open");
     renderAchievements();
 }
 
@@ -394,7 +598,6 @@ boxImage.addEventListener("click", () => {
 
     if (clicks === 1) {
         document.getElementById("crack1").classList.add("crack-visible");
-        status.textContent = " ";
         createParticles(12);
     }
 
@@ -422,7 +625,6 @@ boxImage.addEventListener("click", () => {
         createParticles(45);
 
         setTimeout(() => {
-            boxImage.src = SETTINGS.openingImage;
             document.getElementById("cracks").style.display = "none";
             startRoulette();
         }, 400);
@@ -430,14 +632,14 @@ boxImage.addEventListener("click", () => {
 });
 
 function createParticles(amount) {
-    for (let i=0;i<amount;i++) {
+    for (let i=0; i<amount; i++) {
         const p = document.createElement("div");
         p.className = "particle";
         p.style.left = Math.random()*100+"vw";
         p.style.top = (35+Math.random()*55)+"vh";
         p.style.animationDuration = (1+Math.random()*1.5)+"s";
         document.body.appendChild(p);
-        setTimeout(()=>p.remove(),2500);
+        setTimeout(() => p.remove(), 2500);
     }
 }
 
@@ -446,13 +648,14 @@ function createParticles(amount) {
 // ========================================
 
 function chooseReward() {
-    const total = SETTINGS.rewards.reduce((sum,r)=>sum+r.chance,0);
+    const total = SETTINGS.rewards.reduce((sum,r) => sum+r.chance, 0);
     let random = Math.random()*total;
 
     for (const reward of SETTINGS.rewards) {
         random -= reward.chance;
         if (random <= 0) return reward;
     }
+
     return SETTINGS.rewards[0];
 }
 
@@ -468,14 +671,15 @@ function createTile(reward) {
     name.textContent = reward.name;
     name.style.color = reward.color;
 
-    tile.append(img,name);
+    tile.append(img, name);
     return tile;
 }
 
 function startRoulette() {
-    status.textContent = " ";
+    status.textContent = "GOOD LUCK...";
 
     roulette.classList.add("show");
+    result.classList.remove("reveal");
     result.style.display = "none";
     track.style.transition = "none";
     track.style.transform = "translateX(0)";
@@ -484,27 +688,31 @@ function startRoulette() {
     const winner = chooseReward();
     const winningPosition = 45;
 
-    for (let i=0;i<55;i++) {
+    for (let i=0; i<55; i++) {
         track.appendChild(createTile(i===winningPosition ? winner : chooseReward()));
     }
 
     requestAnimationFrame(() => {
-        const tileWidth = 133;
+        const tileWidth = 178;
         const center = roulette.clientWidth/2-tileWidth/2;
         const destination = winningPosition*tileWidth-center;
 
         setTimeout(() => {
             track.style.transition = "transform 7s cubic-bezier(.08,.65,.08,1)";
             track.style.transform = `translateX(-${destination}px)`;
-        },100);
+        }, 100);
 
-        setTimeout(() => showWinner(winner),7300);
+        setTimeout(() => showWinner(winner), 7300);
     });
 }
 
+// ========================================
+// SLOW WINNER REVEAL + SAVE COLLECTION
+// ========================================
+
 function showWinner(reward) {
     save.opens++;
-    save.items[reward.name] = (save.items[reward.name] || 0)+1;
+    save.items[reward.name] = (save.items[reward.name] || 0) + 1;
 
     checkAchievements();
     saveProgress();
@@ -519,16 +727,30 @@ function showWinner(reward) {
     document.getElementById("resultRarity").textContent = reward.rarity;
     document.getElementById("resultRarity").style.color = reward.color;
 
+    result.classList.remove("reveal");
     result.style.display = "block";
-    createParticles(35);
+    void result.offsetWidth;
+    result.classList.add("reveal");
 
-    opening = false;
-    boxImage.style.cursor = "pointer";
-    status.textContent = " ";
+    createParticles(45);
+
+    status.textContent = "YOU WON!";
+
+    // Reset box so it can be opened again.
+    setTimeout(() => {
+        clicks = 0;
+        opening = false;
+        boxImage.style.cursor = "pointer";
+        boxImage.src = SETTINGS.boxImage;
+        document.getElementById("cracks").style.display = "block";
+        document.getElementById("crack1").classList.remove("crack-visible");
+        document.getElementById("crack2").classList.remove("crack-visible");
+    }, 2200);
 }
 
-// Show saved achievements immediately
+// Initial achievement display
 renderAchievements();
 </script>
+
 </body>
 </html>
