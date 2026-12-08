@@ -185,27 +185,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     filter:sepia(1) saturate(2.4) hue-rotate(350deg) brightness(1.12)
            drop-shadow(0 0 12px #ffd34f);
 }
-.collectionVersions { width:100%; margin-top:3px; text-align:left; }
-.collectionVersions summary {
-    width:max-content; max-width:100%; margin:0 auto; padding:6px 10px;
-    border:1px solid #795b32; border-radius:7px; color:#f3d58b;
-    background:#2a1c12; cursor:pointer; text-align:center; font-size:9px;
-    font-weight:900; letter-spacing:1px; list-style:none;
-}
-.collectionVersions summary::-webkit-details-marker { display:none; }
-.collectionVersionList {
-    display:grid; gap:5px; margin-top:7px; padding:8px;
-    border:1px solid #49303a; border-radius:8px; background:#10080d;
-}
-.collectionVersionRow {
-    display:flex; justify-content:space-between; gap:8px;
-    color:#d9c3c9; font-size:10px;
-}
-.collectionVersionRow.gold { color:#ffd34f; }
-.collectionVersionRow.rainbow {
-    background:linear-gradient(90deg,#ff6969,#ffc45b,#f3ef67,#65e58b,#66d9ff,#bd8aff);
-    background-clip:text; -webkit-background-clip:text; color:transparent;
-}
 .collectionCard.rainbowVariant {
     border-color:transparent;
     background:
@@ -780,6 +759,92 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     .collectionHeader h2 { font-size:18px; }
     .collectionHeader button { padding:9px 10px; font-size:10px; }
 }
+
+#variantDetailPanel {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:120;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:#050307dd;
+    backdrop-filter:blur(7px);
+}
+#variantDetailPanel.open { display:flex; }
+.variantDetailWindow {
+    width:min(440px,100%);
+    max-height:85vh;
+    overflow:auto;
+    padding:22px;
+    border:1px solid #744052;
+    border-radius:16px;
+    background:linear-gradient(155deg,#2a111d,#10070c);
+    box-shadow:0 18px 65px #000b,0 0 28px #e34c7833;
+    text-align:center;
+}
+.variantDetailTop {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:15px;
+}
+.variantDetailTop h3 { margin:0; color:#fff; }
+.variantDetailTop button, .variantTabs button {
+    border:1px solid #754052;
+    border-radius:8px;
+    padding:8px 12px;
+    color:#f6e9ee;
+    background:#321522;
+    cursor:pointer;
+    font-weight:800;
+}
+.variantTabs {
+    display:flex;
+    gap:7px;
+    margin:12px 0 18px;
+}
+.variantTabs button { flex:1; }
+.variantTabs button.active {
+    background:#8e3152;
+    border-color:#ff8ab1;
+    box-shadow:0 0 14px #ff4d8a55;
+}
+.variantTabs button[data-type="gold"].active {
+    color:#ffe18a; background:#5c4217; border-color:#ffd34f;
+}
+.variantTabs button[data-type="rainbow"].active {
+    color:#fff; border-color:#e7a4ff;
+    background:linear-gradient(100deg,#873c43,#8a6730,#477b54,#3b668a,#68478c);
+}
+.variantDetailArt {
+    width:180px;
+    height:180px;
+    object-fit:contain;
+    margin:5px auto 12px;
+}
+.variantDetailLocked {
+    width:180px;
+    height:180px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:5px auto 12px;
+    border:1px dashed #765b67;
+    border-radius:14px;
+    color:#9b8790;
+    background:#170e13;
+    font-size:58px;
+    font-weight:900;
+}
+.variantDetailStatus {
+    margin:8px 0 4px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+.variantDetailOdds { color:#bbaab1; font-size:13px; }
+
 </style>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
@@ -856,6 +921,21 @@ button:disabled { opacity:.5; cursor:not-allowed; }
             <div class="progressTrack"><div class="progressFill" id="collectionProgressFill"></div></div>
         </div>
         <div id="collectionSections"></div>
+    </div>
+</div>
+
+<div id="variantDetailPanel" onclick="if(event.target===this)closeVariantDetail()">
+    <div class="variantDetailWindow">
+        <div class="variantDetailTop">
+            <h3 id="variantDetailTitle">CHARACTER</h3>
+            <button onclick="closeVariantDetail()">CLOSE ✕</button>
+        </div>
+        <div class="variantTabs">
+            <button data-type="normal" onclick="selectVariantTab('normal')">NORMAL</button>
+            <button data-type="gold" onclick="selectVariantTab('gold')">GOLD</button>
+            <button data-type="rainbow" onclick="selectVariantTab('rainbow')">RAINBOW</button>
+        </div>
+        <div id="variantDetailContent"></div>
     </div>
 </div>
 
@@ -1042,11 +1122,21 @@ function toggleCollection(){
     renderCollection();
 }
 
+let selectedVariantBase=null;
+let selectedVariantType="normal";
+
 function renderCollection(){
     const root=document.getElementById("collectionSections");
     root.innerHTML="";
 
-    const discovered=uniqueItems();
+    const discovered=BASE_REWARDS.filter(base=>{
+        const gold=getVariantReward(base,"gold");
+        const rainbow=getVariantReward(base,"rainbow");
+        return (save.items[base.name]||0)>0 ||
+            (gold && (save.items[gold.name]||0)>0) ||
+            (rainbow && (save.items[rainbow.name]||0)>0);
+    }).length;
+
     document.getElementById("collectionProgressCount").textContent=
         discovered+" / "+BASE_REWARDS.length;
     document.getElementById("collectionProgressLabel").textContent=
@@ -1070,18 +1160,17 @@ function renderCollection(){
         const section=document.createElement("section");
         section.className="raritySection";
 
-        const isDiscovered=base=>{
-            const gold=getVariantReward(base,"gold");
-            const rainbow=getVariantReward(base,"rainbow");
-            return (save.items[base.name]||0)>0 ||
-                (gold && (save.items[gold.name]||0)>0) ||
-                (rainbow && (save.items[rainbow.name]||0)>0);
-        };
-
         const heading=document.createElement("h3");
         heading.className="rarityHeading";
         heading.style.color=group.color;
-        heading.textContent=group.name+"  ·  "+rewards.filter(isDiscovered).length+"/"+rewards.length;
+        heading.textContent=group.name+"  ·  "+
+            rewards.filter(base=>{
+                const gold=getVariantReward(base,"gold");
+                const rainbow=getVariantReward(base,"rainbow");
+                return (save.items[base.name]||0)>0 ||
+                    (gold && (save.items[gold.name]||0)>0) ||
+                    (rainbow && (save.items[rainbow.name]||0)>0);
+            }).length+"/"+rewards.length;
 
         const grid=document.createElement("div");
         grid.className="collectionGrid";
@@ -1089,31 +1178,25 @@ function renderCollection(){
         rewards.forEach(base=>{
             const gold=getVariantReward(base,"gold");
             const rainbow=getVariantReward(base,"rainbow");
-            const versions=[
-                {reward:base,label:"NORMAL",type:"normal"},
-                {reward:gold,label:"GOLD",type:"gold"},
-                {reward:rainbow,label:"RAINBOW",type:"rainbow"}
-            ];
-            const ownedVersions=versions.filter(v=>v.reward && (save.items[v.reward.name]||0)>0);
-            const owned=ownedVersions.length>0;
+            const normalCount=save.items[base.name]||0;
+            const goldCount=gold?(save.items[gold.name]||0):0;
+            const rainbowCount=rainbow?(save.items[rainbow.name]||0):0;
+            const owned=normalCount+goldCount+rainbowCount>0;
 
             const card=document.createElement("article");
             card.className="collectionCard "+(owned?"owned":"locked");
             card.style.setProperty("--rarity-color",group.color);
             card.style.setProperty("--rarity-glow",group.color+"44");
-
-            const featured=ownedVersions.find(v=>v.type==="normal") ||
-                ownedVersions.find(v=>v.type==="gold") ||
-                ownedVersions.find(v=>v.type==="rainbow");
+            card.style.cursor="pointer";
+            card.title="Click to view character versions";
+            card.onclick=()=>openVariantDetail(base.name);
 
             if(owned){
                 const image=document.createElement("img");
                 image.className="itemArt";
-                if(featured.type==="gold")image.classList.add("gold-art");
-                if(featured.type==="rainbow")image.classList.add("rainbow-art");
-                image.src=featured.reward.image;
+                image.src=base.image;
                 image.alt=base.name;
-                image.onerror=()=>{ image.style.visibility="hidden"; };
+                image.onerror=()=>{image.style.visibility="hidden";};
                 card.appendChild(image);
             }else{
                 const placeholder=document.createElement("div");
@@ -1128,45 +1211,84 @@ function renderCollection(){
 
             const rarity=document.createElement("div");
             rarity.className="itemRarity";
-            rarity.style.color=group.color;
-            rarity.textContent=owned
-                ? base.rarity+" · "+getRewardOdds(base)
-                : "??? · "+getRewardOdds(base);
+            rarity.style.color=owned?group.color:"#82727a";
+            rarity.textContent=owned?base.rarity:"LOCKED";
 
             const amount=document.createElement("div");
             amount.className="itemCount";
-            const totalCount=ownedVersions.reduce((sum,v)=>sum+(save.items[v.reward.name]||0),0);
-            amount.textContent=owned?"OWNED  ×"+totalCount:"NOT DISCOVERED";
-            card.append(name,rarity,amount);
+            amount.textContent=owned?"OWNED  ×"+(normalCount+goldCount+rainbowCount):"NOT DISCOVERED";
 
-            const details=document.createElement("details");
-            details.className="collectionVersions";
-            const summary=document.createElement("summary");
-            summary.textContent="VERSIONS  ▾";
-            details.appendChild(summary);
-
-            const list=document.createElement("div");
-            list.className="collectionVersionList";
-            versions.forEach(version=>{
-                const row=document.createElement("div");
-                row.className="collectionVersionRow"+(version.type==="gold"?" gold":version.type==="rainbow"?" rainbow":"");
-                const label=document.createElement("span");
-                label.textContent=version.label;
-                const count=document.createElement("span");
-                const versionCount=version.reward?(save.items[version.reward.name]||0):0;
-                count.textContent=versionCount>0?"×"+versionCount:"NOT FOUND";
-                if(!versionCount)row.style.opacity=".48";
-                row.append(label,count);
-                list.appendChild(row);
-            });
-            details.appendChild(list);
-            card.appendChild(details);
+            const hint=document.createElement("div");
+            hint.className="itemCount";
+            hint.textContent="CLICK TO VIEW VERSIONS";
+            card.append(name,rarity,amount,hint);
             grid.appendChild(card);
         });
 
         section.append(heading,grid);
         root.appendChild(section);
     });
+}
+
+function openVariantDetail(baseName){
+    selectedVariantBase=BASE_REWARDS.find(reward=>reward.name===baseName);
+    if(!selectedVariantBase)return;
+    selectedVariantType="normal";
+    document.getElementById("variantDetailTitle").textContent=baseName;
+    document.getElementById("variantDetailPanel").classList.add("open");
+    renderVariantDetail();
+}
+
+function selectVariantTab(type){
+    selectedVariantType=type;
+    renderVariantDetail();
+}
+
+function closeVariantDetail(){
+    document.getElementById("variantDetailPanel").classList.remove("open");
+}
+
+function renderVariantDetail(){
+    if(!selectedVariantBase)return;
+    const base=selectedVariantBase;
+    const type=selectedVariantType;
+    const reward=type==="normal"?base:getVariantReward(base,type);
+    const count=reward?(save.items[reward.name]||0):0;
+
+    document.querySelectorAll(".variantTabs button").forEach(button=>{
+        button.classList.toggle("active",button.dataset.type===type);
+    });
+
+    const content=document.getElementById("variantDetailContent");
+    content.innerHTML="";
+
+    if(count>0 && reward){
+        const image=document.createElement("img");
+        image.className="variantDetailArt";
+        image.src=reward.image;
+        image.alt=reward.name;
+        if(type==="gold")image.classList.add("gold-art");
+        if(type==="rainbow")image.classList.add("rainbow-art");
+        content.appendChild(image);
+    }else{
+        const locked=document.createElement("div");
+        locked.className="variantDetailLocked";
+        locked.textContent="?";
+        content.appendChild(locked);
+    }
+
+    const status=document.createElement("div");
+    status.className="variantDetailStatus";
+    status.textContent=count>0?"UNLOCKED  ·  ×"+count:"LOCKED";
+    status.style.color=count>0?(type==="gold"?"#ffd34f":type==="rainbow"?"#e3a0ff":"#f0dce4"):"#a28e97";
+
+    const odds=document.createElement("div");
+    odds.className="variantDetailOdds";
+    odds.textContent=reward
+        ? base.rarity+" · "+getRewardOdds(reward)
+        : "Variant unavailable";
+
+    content.append(status,odds);
 }
 
 // ========================================
