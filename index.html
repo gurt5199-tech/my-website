@@ -907,16 +907,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .profileEmpty { padding:24px 12px; border:1px dashed #68414c; border-radius:12px; color:#c99aa5; text-align:center; font-size:13px; line-height:1.5; }
 .profileActions { display:flex; justify-content:flex-end; margin-top:18px; }
 .profileActions button { padding:12px 20px; }
-.playerCodeCard { margin-top:16px; padding:14px; border:1px solid #713044; border-radius:12px; background:#170910; }
-.playerCodeLabel { display:block; margin-bottom:8px; color:#d6a8b3; font-size:11px; font-weight:bold; letter-spacing:1.5px; }
-.playerCodeControls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-#myPlayerCode { flex:1; min-width:150px; padding:11px 12px; border:1px solid #713044; border-radius:8px; background:#0c0609; color:#fff; font:700 16px monospace; letter-spacing:2px; }
-.playerCodeControls button { padding:11px 14px; }
-.playerCodeHint { margin:8px 0 0; color:#bd929e; font-size:11px; line-height:1.4; }
-.adminCodePasteRow { display:flex; gap:8px; align-items:end; }
-.adminCodePasteRow .adminWide { flex:1; }
-@media(max-width:520px){.adminCodePasteRow{align-items:stretch;flex-direction:column}.adminCodePasteRow button{width:100%}}
-
 @media(max-width:600px) {
     #profileButton .profileAvatar { width:34px; height:34px; flex-basis:34px; }
     #profileButton .profileButtonText strong { font-size:10px; }
@@ -982,43 +972,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   .rarePull strong,.rarePull small { font-size:8px; }
 }
 
-
-#adminButton {
-    display:block; width:100%; margin:12px 0 2px; padding:12px 10px;
-    font-size:11px; letter-spacing:1.6px; border:1px solid #a33a55;
-    background:linear-gradient(135deg,#672036,#2a0d18); color:#ffe8ed;
-    border-radius:9px; box-shadow:0 0 18px #ff173b20; cursor:pointer;
-}
-#soundToggle {
-    display:inline-flex; align-items:center; gap:7px; margin-left:12px;
-    color:#f0cbd3; font-size:11px; letter-spacing:1px; cursor:pointer;
-}
-#soundToggle input { accent-color:#ff5268; }
-#adminPanel {
-    display:none; position:fixed; inset:0; z-index:46; padding:18px;
-    align-items:center; justify-content:center; background:rgba(5,2,7,.9);
-    backdrop-filter:blur(12px);
-}
-#adminPanel.open { display:flex; }
-.adminWindow {
-    width:min(760px,96vw); max-height:90vh; overflow:auto; padding:24px;
-    border:1px solid #8e263c; border-radius:18px; text-align:left;
-    background:radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),linear-gradient(145deg,#1d0b12,#10070b 75%);
-    box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;
-}
-.adminTop { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.adminTop h2 { margin:0; letter-spacing:3px; }
-.adminNote { color:#c99aa5; font-size:12px; line-height:1.5; }
-.adminGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; }
-.adminGrid label { display:block; margin-bottom:7px; color:#d6a8b3; font-size:10px; font-weight:bold; letter-spacing:1px; }
-.adminGrid input,.adminGrid select { width:100%; min-width:0; padding:11px; border:1px solid #713044; border-radius:8px; background:#10070b; color:#fff; }
-.adminWide { grid-column:1/-1; }
-.adminActions { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
-.adminActions button { padding:11px 14px; }
-#adminStatus { min-height:22px; margin-top:12px; color:#ffb0bd; font-size:12px; }
-#adminPlayerInventory { margin-top:12px; padding:12px; border:1px solid #53303b; border-radius:10px; background:#1c0b12; color:#e7c6ce; font-size:12px; white-space:pre-wrap; }
-@media(max-width:650px) { .adminGrid { grid-template-columns:1fr; } .adminWide { grid-column:auto; } .adminWindow { padding:17px; } }
-
 </style>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 </head>
@@ -1071,7 +1024,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 <div class="gameControls">
     <div class="openedCounter">CRATES OPENED <strong id="openedCount">0</strong></div>
     <label class="fastToggle"><input type="checkbox" id="fastRollToggle"> <span>FAST ROLL</span></label>
-    <label id="soundToggle"><input type="checkbox" id="soundEnabled" checked> <span>SOUND ON</span></label>
 </div>
 
 <div class="roulette" id="roulette">
@@ -1115,14 +1067,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
                 <input id="profileNameInput" maxlength="20" placeholder="Enter your name" autocomplete="off">
             </div>
         </div>
-        <div class="playerCodeCard">
-            <label class="playerCodeLabel" for="myPlayerCode">YOUR PLAYER CODE · SHARE THIS WITH FRIENDS</label>
-            <div class="playerCodeControls">
-                <input id="myPlayerCode" value="CONNECTING..." readonly aria-label="Your player code">
-                <button type="button" onclick="copyMyPlayerCode()">COPY CODE</button>
-            </div>
-            <p class="playerCodeHint" id="playerCodeHint">Your unique 8-character code will appear here when connected.</p>
-        </div>
         <h3 class="profileSectionTitle">CHOOSE A PROFILE PICTURE · OWNED ITEMS ONLY</h3>
         <div id="profileChoices" class="profileChoices"></div>
         <div class="profileActions"><button onclick="saveProfile()">SAVE PROFILE</button></div>
@@ -1143,45 +1087,9 @@ button:disabled { opacity:.5; cursor:not-allowed; }
       <div class="rareFeedTitle">🔥 SUPER RARE PULLS <span>GLOBAL LIVE FEED</span></div>
       <div id="rarePullRows"><div class="rareEmpty">Waiting for a legendary pull...</div></div>
     </div>
-    <button id="adminButton" onclick="openAdminPanel()">⚙ ADMIN SETUP</button>
   </div>
 </aside>
 
-
-<div id="adminPanel" onclick="if(event.target===this)closeAdminPanel()">
-  <div class="adminWindow">
-    <div class="adminTop"><h2>ADMIN CONTROL PANEL</h2><button onclick="closeAdminPanel()">CLOSE ✕</button></div>
-    <p class="adminNote">Private controls for the site owner. Admin actions are checked by Supabase, not just by this page.</p>
-    <section id="adminClaimSection">
-      <h3 class="tradeSectionTitle">OWNER ACCESS SETUP</h3>
-      <p class="adminNote">Paste the one-time setup code from the separate SQL file. This permanently links admin access to your current browser account.</p>
-      <div class="adminGrid"><div class="adminWide"><label for="adminSetupCode">ONE-TIME SETUP CODE</label><input id="adminSetupCode" type="password" autocomplete="off" placeholder="Paste private setup code"></div></div>
-      <div class="adminActions"><button onclick="claimAdminAccess()">CLAIM ADMIN ACCESS</button></div>
-    </section>
-    <section id="adminToolsSection" style="display:none">
-      <h3 class="tradeSectionTitle">FIND PLAYER</h3>
-      <div class="adminGrid">
-        <div class="adminCodePasteRow">
-          <div class="adminWide"><label for="adminPlayerCode">PLAYER CODE (8 CHARACTERS)</label><input id="adminPlayerCode" maxlength="8" placeholder="Enter player code" autocomplete="off"></div>
-          <button type="button" onclick="pastePlayerCode()">PASTE CODE</button>
-        </div>
-        <div class="adminWide"><button onclick="adminLookupPlayer()">LOOK UP PLAYER + INVENTORY</button></div>
-      </div>
-      <div id="adminPlayerInventory">Look up a player to see their current inventory.</div>
-      <h3 class="tradeSectionTitle">CHOOSE ITEM</h3>
-      <div class="adminGrid">
-        <div class="adminWide"><label for="adminItemSelect">ITEM TO GIVE / FORCE ROLL</label><select id="adminItemSelect"></select></div>
-      </div>
-      <div class="adminActions">
-        <button onclick="adminGiveItem()">GIFT ITEM</button>
-        <button onclick="adminForceRoll()">FORCE ROLL ITEM</button>
-        <button onclick="adminGiveToSelf()">GIVE TO MYSELF</button>
-        <button onclick="adminRollForSelf()">FORCE MY ROLL</button>
-      </div>
-    </section>
-    <div id="adminStatus">Connecting to secure admin service...</div>
-  </div>
-</div>
 <div id="variantDetailPanel" onclick="if(event.target===this)closeVariantDetail()">
     <div class="variantDetailWindow">
         <div class="variantDetailTop">
@@ -1236,7 +1144,6 @@ async function initGlobalLeaderboard() {
         leaderboardUser=data.user;
         leaderboardReady=true;
         await Promise.all([refreshLeaderboard(),refreshRarePulls()]);
-        await initPlayerAdminBackend();
     } catch(error) {
         document.getElementById("leaderboardStatus").textContent="Connection error: "+error.message;
         console.error("Leaderboard connection failed:",error);
@@ -1321,157 +1228,6 @@ async function refreshRarePulls() {
         card.append(title,detail); container.appendChild(card);
     });
 }
-
-// ========================================
-// SOUND EFFECTS (generated locally with Web Audio)
-// ========================================
-let soundContext = null;
-function playTone(frequency=440, duration=0.12, type="sine", volume=0.045, slide=0) {
-    if(!document.getElementById("soundEnabled")?.checked) return;
-    try {
-        soundContext ||= new (window.AudioContext || window.webkitAudioContext)();
-        if(soundContext.state==="suspended") soundContext.resume();
-        const osc=soundContext.createOscillator();
-        const gain=soundContext.createGain();
-        osc.type=type; osc.frequency.setValueAtTime(frequency,soundContext.currentTime);
-        if(slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30,frequency+slide),soundContext.currentTime+duration);
-        gain.gain.setValueAtTime(volume,soundContext.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001,soundContext.currentTime+duration);
-        osc.connect(gain); gain.connect(soundContext.destination);
-        osc.start(); osc.stop(soundContext.currentTime+duration);
-    } catch(e) { console.warn("Sound unavailable:",e); }
-}
-function playSound(kind) {
-    if(kind==="click") playTone(520,.045,"square",.018,90);
-    if(kind==="crack") { playTone(180,.13,"triangle",.055,-90); setTimeout(()=>playTone(110,.18,"sawtooth",.025,-45),70); }
-    if(kind==="spin") { playTone(260,.25,"sawtooth",.018,420); }
-    if(kind==="win") { [523,659,784,1047].forEach((n,i)=>setTimeout(()=>playTone(n,.22,"sine",.045,80),i*115)); }
-    if(kind==="rare") { [440,554,659,880,1109].forEach((n,i)=>setTimeout(()=>playTone(n,.28,"triangle",.05,100),i*100)); }
-}
-document.addEventListener("click",e=>{
-    if(e.target.closest("button")) playSound("click");
-});
-document.getElementById("soundEnabled")?.addEventListener("change",e=>{
-    document.querySelector("#soundToggle span").textContent=e.target.checked?"SOUND ON":"SOUND OFF";
-});
-
-// ========================================
-// PRIVATE ADMIN PANEL + SERVER-SYNCED INVENTORY
-// ========================================
-let myTradeCode = "";
-let adminBackendReady = false;
-let isSiteAdmin = false;
-let selectedAdminPlayerCode = "";
-const LEGACY_IMPORT_KEY = "mysteryBoxTradeInventoryImported_v1";
-
-async function initPlayerAdminBackend() {
-    if(!supabaseClient || !leaderboardUser) return;
-    try {
-        const {data:code,error:profileError}=await supabaseClient.rpc("ensure_trade_profile",{p_player_name:(save.profileName||"Player").slice(0,20)});
-        if(profileError) throw profileError;
-        myTradeCode=code;
-        updatePlayerCodeDisplay();
-        if(localStorage.getItem(LEGACY_IMPORT_KEY)!=="yes") {
-            const inventory={};
-            Object.entries(save.items||{}).forEach(([name,qty])=>{
-                if(SETTINGS.rewards.some(r=>r.name===name) && Number(qty)>0) inventory[name]=Math.floor(Number(qty));
-            });
-            const {error}=await supabaseClient.rpc("import_trade_inventory_once",{p_inventory:inventory});
-            if(error) throw error;
-            localStorage.setItem(LEGACY_IMPORT_KEY,"yes");
-        }
-        const {data:serverInventory,error:inventoryError}=await supabaseClient.rpc("get_my_trade_inventory");
-        if(inventoryError) throw inventoryError;
-        if(serverInventory && typeof serverInventory==="object") {
-            save.items=serverInventory;
-            saveProgress(); renderCollection(); updateProfileDisplay();
-        }
-        const {data:adminFlag,error:adminError}=await supabaseClient.rpc("is_site_admin");
-        if(adminError) throw adminError;
-        isSiteAdmin=adminFlag===true;
-        adminBackendReady=true;
-        const button=document.getElementById("adminButton");
-        if(button) button.textContent=isSiteAdmin?"⚙ ADMIN PANEL":"⚙ ADMIN SETUP";
-        document.getElementById("adminClaimSection").style.display=isSiteAdmin?"none":"block";
-        document.getElementById("adminToolsSection").style.display=isSiteAdmin?"block":"none";
-        if(isSiteAdmin) populateAdminItems();
-        document.getElementById("adminStatus").textContent=isSiteAdmin?"Admin verified. You have full item controls.":"Connected. Owner setup is required to unlock admin controls.";
-    } catch(error) {
-        document.getElementById("adminStatus").textContent="Admin setup needed: run the new admin SQL file. "+error.message;
-        console.error("Admin connection error:",error);
-    }
-}
-function openAdminPanel(){
-    document.getElementById("adminPanel").classList.add("open");
-    if(isSiteAdmin) populateAdminItems();
-}
-function closeAdminPanel(){ document.getElementById("adminPanel").classList.remove("open"); }
-function populateAdminItems(){
-    const select=document.getElementById("adminItemSelect");
-    if(!select || !SETTINGS?.rewards) return;
-    select.innerHTML="";
-    SETTINGS.rewards.forEach(item=>{
-        const option=document.createElement("option");
-        option.value=item.name;
-        option.textContent=item.name+" · "+item.rarity+(item.variantType?" · "+item.variantType.toUpperCase():"");
-        select.appendChild(option);
-    });
-}
-async function claimAdminAccess(){
-    const code=document.getElementById("adminSetupCode").value.trim();
-    const status=document.getElementById("adminStatus");
-    if(!adminBackendReady){ status.textContent="Not connected yet. Reload after the SQL setup has been run."; return; }
-    if(!code){ status.textContent="Paste the one-time setup code from the SQL file."; return; }
-    status.textContent="Verifying owner setup code...";
-    const {error}=await supabaseClient.rpc("claim_site_admin",{p_setup_code:code});
-    if(error){ status.textContent="Could not claim admin access: "+error.message; return; }
-    document.getElementById("adminSetupCode").value="";
-    const {data,error:checkError}=await supabaseClient.rpc("is_site_admin");
-    if(checkError || data!==true){ status.textContent="Access claim was not confirmed. Contact support / check SQL."; return; }
-    isSiteAdmin=true;
-    document.getElementById("adminClaimSection").style.display="none";
-    document.getElementById("adminToolsSection").style.display="block";
-    document.getElementById("adminButton").textContent="⚙ ADMIN PANEL";
-    populateAdminItems();
-    status.textContent="Admin access claimed successfully on this account.";
-}
-async function adminLookupPlayer(){
-    const code=document.getElementById("adminPlayerCode").value.trim().toUpperCase();
-    const box=document.getElementById("adminPlayerInventory");
-    selectedAdminPlayerCode="";
-    if(!isSiteAdmin){ box.textContent="Admin permission required."; return; }
-    if(!/^[A-F0-9]{8}$/.test(code)){ box.textContent="Enter a valid 8-character player code."; return; }
-    box.textContent="Searching...";
-    const {data,error}=await supabaseClient.rpc("admin_lookup_player",{p_player_code:code});
-    if(error){ box.textContent="Lookup failed: "+error.message; return; }
-    if(!data || !data.player_code){ box.textContent="Player not found."; return; }
-    selectedAdminPlayerCode=data.player_code;
-    const items=data.items||{};
-    const lines=Object.entries(items).filter(([,qty])=>Number(qty)>0).map(([name,qty])=>"• "+name+" × "+qty);
-    box.textContent=(data.player_name||"Player")+" · "+data.player_code+"\n"+(lines.length?lines.join("\n"):"Inventory is empty.");
-}
-async function runAdminItemAction(action,targetCode){
-    const status=document.getElementById("adminStatus");
-    if(!isSiteAdmin){ status.textContent="Admin permission required."; return; }
-    const item=document.getElementById("adminItemSelect").value;
-    if(!item || !SETTINGS.rewards.some(r=>r.name===item)){ status.textContent="Choose a valid item."; return; }
-    status.textContent=action==="gift"?"Sending gift...":"Applying forced roll...";
-    const rpc=action==="gift"?"admin_gift_item":"admin_force_roll_item";
-    const {error}=await supabaseClient.rpc(rpc,{p_player_code:targetCode,p_item_name:item});
-    if(error){ status.textContent="Action failed: "+error.message; return; }
-    status.textContent=(action==="gift"?"Gift sent: ":"Forced roll completed: ")+item+" → "+targetCode+". They will see it when their game syncs.";
-    if(targetCode===myTradeCode){
-        const {data:inventory}=await supabaseClient.rpc("get_my_trade_inventory");
-        if(inventory){ save.items=inventory; saveProgress(); renderCollection(); updateProfileDisplay(); }
-    }
-    if(targetCode===selectedAdminPlayerCode) await adminLookupPlayer();
-}
-async function adminGiveItem(){ if(!selectedAdminPlayerCode){document.getElementById("adminStatus").textContent="Look up a player first.";return;} await runAdminItemAction("gift",selectedAdminPlayerCode); }
-async function adminForceRoll(){ if(!selectedAdminPlayerCode){document.getElementById("adminStatus").textContent="Look up a player first.";return;} await runAdminItemAction("roll",selectedAdminPlayerCode); }
-async function adminGiveToSelf(){ await runAdminItemAction("gift",myTradeCode); }
-async function adminRollForSelf(){ await runAdminItemAction("roll",myTradeCode); }
-
-
 function updateLeaderboardCountdown() {
     const now=new Date();
     const next=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1));
@@ -1570,7 +1326,7 @@ function loadSave(){
         const data=stored && typeof stored==="object" ? stored : {};
         return {
             opens:Number.isFinite(Number(data.opens)) ? Number(data.opens) : 0,
-            items:data.items && typeof data.items==="object" ? Object.fromEntries(Object.entries(data.items).filter(([name,qty])=>SETTINGS.rewards.some(r=>r.name===name) && Number.isFinite(Number(qty)) && Number(qty)>0).map(([name,qty])=>[name,Math.floor(Number(qty))])) : {},
+            items:data.items && typeof data.items==="object" ? data.items : {},
             achievements:Array.isArray(data.achievements) ? data.achievements : [],
             profileName:typeof data.profileName==="string" ? data.profileName : "Player",
             profileItem:typeof data.profileItem==="string" ? data.profileItem : ""
@@ -1872,49 +1628,8 @@ function updateProfileDisplay(){
     makeProfileAvatar(document.getElementById("navProfileAvatar"),reward);
 }
 
-function updatePlayerCodeDisplay(){
-    const field=document.getElementById("myPlayerCode");
-    const hint=document.getElementById("playerCodeHint");
-    if(field) field.value=myTradeCode||"CONNECTING...";
-    if(hint) hint.textContent=myTradeCode?"Share this code so friends can identify your account.":"Your code will appear here once the game connects to the server.";
-}
-
-async function copyMyPlayerCode(){
-    if(!myTradeCode){
-        const hint=document.getElementById("playerCodeHint");
-        if(hint) hint.textContent="Still connecting. Try again in a moment.";
-        return;
-    }
-    try{
-        await navigator.clipboard.writeText(myTradeCode);
-        const hint=document.getElementById("playerCodeHint");
-        if(hint) hint.textContent="Copied! Send this code to your friend.";
-    }catch(error){
-        const field=document.getElementById("myPlayerCode");
-        field.focus(); field.select();
-        const hint=document.getElementById("playerCodeHint");
-        if(hint) hint.textContent="Press Ctrl+C to copy your selected player code.";
-    }
-}
-
-async function pastePlayerCode(){
-    const field=document.getElementById("adminPlayerCode");
-    const status=document.getElementById("adminStatus");
-    try{
-        const pasted=(await navigator.clipboard.readText()).trim().toUpperCase();
-        if(!pasted){ status.textContent="Clipboard is empty."; return; }
-        field.value=pasted.slice(0,8);
-        status.textContent="Player code pasted. Click LOOK UP PLAYER.";
-        field.focus();
-    }catch(error){
-        status.textContent="Clipboard access was blocked. Click the player code box and press Ctrl+V.";
-        field.focus();
-    }
-}
-
 function openProfile(){
     document.getElementById("profileNameInput").value=save.profileName||"Player";
-    updatePlayerCodeDisplay();
     document.getElementById("profilePanel").classList.add("open");
     renderProfileChoices();
     updateProfileDisplay();
@@ -2038,13 +1753,11 @@ boxImage.addEventListener("click",()=>{
     boxImage.classList.add("shake");
 
     if(clicks===1){
-        playSound("crack");
         document.getElementById("crack1").classList.add("crack-visible");
         createParticles(12);
     }
 
     if(clicks===2){
-        playSound("crack");
         document.getElementById("crack2").classList.add("crack-visible");
         createParticles(25);
     }
@@ -2100,7 +1813,6 @@ function createTile(reward){
 }
 
 function startRoulette(){
-    playSound("spin");
     status.textContent="GOOD LUCK...";
 
     // The box and its cracks disappear as the opening finishes,
@@ -2190,12 +1902,10 @@ function startRoulette(){
 // ========================================
 
 function showWinner(reward){
-    playSound((reward.rarity==="LEGENDARY" || reward.rarity==="SECRET" || reward.rarity==="HEAVENLY" || reward.rarity==="SPECIAL" || reward.variantType==="gold" || reward.variantType==="rainbow")?"rare":"win");
     // Save reward and progress
     save.opens++;
     updateOpenedCount();
     save.items[reward.name]=(save.items[reward.name]||0)+1;
-    if(adminBackendReady) supabaseClient.rpc("grant_trade_item",{p_item_name:reward.name}).then(({error})=>{if(error)console.error("Inventory sync failed:",error.message);});
     submitDailyOpening();
     recordRarePull(reward);
 
