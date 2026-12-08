@@ -792,16 +792,16 @@ const SETTINGS = {
     boxImage:"index.jpg",
 
     rewards:[
-        {name:"Rusty Coin",image:"reward1.png",rarity:"COMMON",chance:25,color:"#b9b9c2"},
-        {name:"Wooden Crate",image:"reward2.png",rarity:"COMMON",chance:20,color:"#b9b9c2"},
-        {name:"Lucky Button",image:"reward3.png",rarity:"COMMON",chance:15,color:"#b9b9c2"},
-        {name:"Silver Gear",image:"reward4.png",rarity:"RARE",chance:12,color:"#319cff"},
-        {name:"Frost Shard",image:"reward5.png",rarity:"RARE",chance:10,color:"#319cff"},
-        {name:"Neon Skull",image:"reward6.png",rarity:"RARE",chance:7,color:"#319cff"},
-        {name:"Phantom Mask",image:"reward7.png",rarity:"EPIC",chance:5,color:"#b34cff"},
-        {name:"Galaxy Orb",image:"reward8.png",rarity:"EPIC",chance:3,color:"#b34cff"},
-        {name:"Golden Crown",image:"reward9.png",rarity:"LEGENDARY",chance:2,color:"#ffae25"},
-        {name:"Crimson Dragon",image:"reward10.png",rarity:"SECRET",chance:1,color:"#ff3152"}
+        {name:"Charlie Morningstar",image:"reward1.png",rarity:"COMMON",chance:25,color:"#b9b9c2"},
+        {name:"Angel Dust",image:"reward2.png",rarity:"COMMON",chance:20,color:"#b9b9c2"},
+        {name:"Sir.Pentious",image:"reward3.png",rarity:"COMMON",chance:15,color:"#b9b9c2"},
+        {name:"Niffty",image:"reward4.png",rarity:"RARE",chance:12,color:"#319cff"},
+        {name:"Husk",image:"reward5.png",rarity:"RARE",chance:10,color:"#319cff"},
+        {name:"Vaggie",image:"reward6.png",rarity:"RARE",chance:7,color:"#319cff"},
+        {name:"Velvette",image:"reward7.png",rarity:"EPIC",chance:5,color:"#b34cff"},
+        {name:"Alastor",image:"reward8.png",rarity:"EPIC",chance:3,color:"#b34cff"},
+        {name:"Vox",image:"reward9.png",rarity:"LEGENDARY",chance:2,color:"#ffae25"},
+        {name:"Lucifer Morningstar",image:"reward10.png",rarity:"SECRET",chance:1,color:"#ff3152"}
     ]
 };
 
@@ -1135,14 +1135,38 @@ function startRoulette(){
     const winner=chooseReward();
     const winningPosition=45;
 
-    // Place a rare prize immediately beside the actual winner for a dramatic
-    // near-miss. The strip briefly stops on it, then slides back to the winner.
-    const rareRewards=SETTINGS.rewards.filter(r=>r.rarity==="RARE");
-    const nearMiss=rareRewards[Math.floor(Math.random()*rareRewards.length)];
+    const rarityRank={COMMON:0,RARE:1,EPIC:2,LEGENDARY:3,SECRET:4};
+    const winnerRank=rarityRank[winner.rarity]??0;
+
+    // Near-misses are occasional, with a higher chance when the actual
+    // prize is especially rare. The near-miss is always a different item.
+    const doNearMiss =
+        Math.random()<0.10 ||
+        (winnerRank>=2 && Math.random()<0.55);
+
+    let nearMiss=null;
+    if(doNearMiss){
+        let candidates=SETTINGS.rewards.filter(r=>
+            r.name!==winner.name &&
+            (rarityRank[r.rarity]??0)>winnerRank
+        );
+
+        // If the actual prize is already the top rarity, show a lower-tier
+        // prize briefly before the strip rolls back to the real winner.
+        if(candidates.length===0){
+            candidates=SETTINGS.rewards.filter(r=>
+                r.name!==winner.name &&
+                (rarityRank[r.rarity]??0)<winnerRank
+            );
+        }
+        if(candidates.length){
+            nearMiss=candidates[Math.floor(Math.random()*candidates.length)];
+        }
+    }
 
     for(let i=0;i<55;i++){
         if(i===winningPosition) track.appendChild(createTile(winner));
-        else if(i===winningPosition+1) track.appendChild(createTile(nearMiss));
+        else if(nearMiss && i===winningPosition+1) track.appendChild(createTile(nearMiss));
         else track.appendChild(createTile(chooseReward()));
     }
 
@@ -1152,25 +1176,29 @@ function startRoulette(){
         const winnerDestination=winningPosition*tileWidth-center;
         const nearMissDestination=(winningPosition+1)*tileWidth-center;
         const fast=document.getElementById("fastRollToggle").checked;
-        const firstDuration=fast?1.25:5.8;
-        const settleDuration=fast?0.32:1.05;
-        const totalDelay=(firstDuration+settleDuration)*1000+250;
+        const rollDuration=fast?1.25:5.8;
 
         setTimeout(()=>{
-            track.style.transition=`transform ${firstDuration}s cubic-bezier(.08,.72,.12,1)`;
-            track.style.transform=`translateX(-${nearMissDestination}px)`;
+            if(nearMiss){
+                const settleDuration=fast?0.32:1.05;
+                track.style.transition=`transform ${rollDuration}s cubic-bezier(.08,.72,.12,1)`;
+                track.style.transform=`translateX(-${nearMissDestination}px)`;
 
-            setTimeout(()=>{
-                // Tiny rollback: the rare item slips away and the actual
-                // prize settles under the pointer.
-                track.style.transition=`transform ${settleDuration}s cubic-bezier(.2,.75,.25,1)`;
+                setTimeout(()=>{
+                    track.style.transition=`transform ${settleDuration}s cubic-bezier(.2,.75,.25,1)`;
+                    track.style.transform=`translateX(-${winnerDestination}px)`;
+                },rollDuration*1000+80);
+
+                setTimeout(()=>{
+                    showWinner(winner);
+                },(rollDuration+settleDuration)*1000+330);
+            }else{
+                // Most rolls go straight to the actual prize without a fake-out.
+                track.style.transition=`transform ${rollDuration}s cubic-bezier(.08,.72,.12,1)`;
                 track.style.transform=`translateX(-${winnerDestination}px)`;
-            },firstDuration*1000+80);
+                setTimeout(()=>showWinner(winner),rollDuration*1000+250);
+            }
         },100);
-
-        setTimeout(()=>{
-            showWinner(winner);
-        },totalDelay);
     });
 }
 
