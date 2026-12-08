@@ -1245,13 +1245,27 @@ async function initGlobalLeaderboard() {
         return;
     }
     try {
-        supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-        const {data,error}=await supabaseClient.auth.signInAnonymously();
-        if(error) throw error;
-        leaderboardUser=data.user;
+        // Reuse the saved anonymous session. Creating a fresh anonymous user
+        // on every page load was causing new player IDs, empty inventories,
+        // and duplicate leaderboard entries.
+        supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+            auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+        });
+        const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+        if(sessionError) throw sessionError;
+        let activeSession=sessionData.session;
+        if(!activeSession){
+            const {data:signInData,error:signInError}=await supabaseClient.auth.signInAnonymously();
+            if(signInError) throw signInError;
+            activeSession=signInData.session;
+        }
+        if(!activeSession?.user) throw new Error("Could not restore your player session. Please reload.");
+        leaderboardUser=activeSession.user;
         leaderboardReady=true;
-        await Promise.all([refreshLeaderboard(),refreshRarePulls()]);
+        // Finish restoring the player's profile and inventory before allowing
+        // a case opening, so no reward can be written only to local storage.
         await initPlayerAdminBackend();
+        await Promise.all([refreshLeaderboard(),refreshRarePulls()]);
     } catch(error) {
         document.getElementById("leaderboardStatus").textContent="Connection error: "+error.message;
         console.error("Leaderboard connection failed:",error);
@@ -1377,23 +1391,22 @@ let myTradeCode = "";
 let adminBackendReady = false;
 let isSiteAdmin = false;
 let selectedAdminPlayerCode = "";
-const LEGACY_IMPORT_KEY = "mysteryBoxTradeInventoryImported_v1";
-
 async function initPlayerAdminBackend() {
     if(!supabaseClient || !leaderboardUser) return;
     try {
         const {data:code,error:profileError}=await supabaseClient.rpc("ensure_trade_profile",{p_player_name:(save.profileName||"Player").slice(0,20)});
         if(profileError) throw profileError;
         myTradeCode=code;
-        if(localStorage.getItem(LEGACY_IMPORT_KEY)!=="yes") {
-            const inventory={};
-            Object.entries(save.items||{}).forEach(([name,qty])=>{
-                if(SETTINGS.rewards.some(r=>r.name===name) && Number(qty)>0) inventory[name]=Math.floor(Number(qty));
-            });
-            const {error}=await supabaseClient.rpc("import_trade_inventory_once",{p_inventory:inventory});
-            if(error) throw error;
-            localStorage.setItem(LEGACY_IMPORT_KEY,"yes");
-        }
+        // Safe recovery sync: the SQL function merges quantities using GREATEST,
+        // never adds them. This also recovers local items if a previous anonymous
+        // session was accidentally replaced. The database function is idempotent.
+        const localInventory={};
+        Object.entries(save.items||{}).forEach(([name,qty])=>{
+            if(SETTINGS.rewards.some(r=>r.name===name) && Number(qty)>0)
+                localInventory[name]=Math.floor(Number(qty));
+        });
+        const {error:importError}=await supabaseClient.rpc("import_trade_inventory_once",{p_inventory:localInventory});
+        if(importError) throw importError;
         const {data:serverInventory,error:inventoryError}=await supabaseClient.rpc("get_my_trade_inventory");
         if(inventoryError) throw inventoryError;
         if(serverInventory && typeof serverInventory==="object") {
@@ -2002,6 +2015,10 @@ let clicks=0;
 let opening=false;
 
 boxImage.addEventListener("click",()=>{
+    if(!adminBackendReady){
+        status.textContent="CONNECTING TO YOUR SAVE... PLEASE WAIT";
+        return;
+    }
     if(opening)return;
 
     clicks++;
