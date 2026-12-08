@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -773,6 +774,10 @@ function createTile(reward){
 function startRoulette(){
     status.textContent="GOOD LUCK...";
 
+    // The box and its cracks disappear as the opening finishes,
+    // while the roulette continues spinning.
+    disintegrateBox();
+
     roulette.classList.add("show");
     result.classList.remove("reveal");
     result.style.display="none";
@@ -817,10 +822,9 @@ function showWinner(reward){
     saveProgress();
     renderAchievements();
 
-    // Disintegrate the box
-    disintegrateBox();
+    // The prize appears when the roulette lands. The box has already
+    // disintegrated at the start of the roulette.
 
-    // The prize appears immediately when the roulette lands.
     // Its reveal animation runs at the same time as the box and cracks disintegrate.
     document.getElementById("resultName").textContent=reward.name;
     document.getElementById("resultName").style.color=reward.color;
@@ -850,6 +854,7 @@ function showWinner(reward){
 
         boxImage.classList.remove("disintegrate");
         document.getElementById("cracks").classList.remove("disintegrate");
+        document.getElementById("cracks").style.display="block";
         boxImage.style.opacity="1";
         boxImage.style.cursor="pointer";
         boxImage.src=SETTINGS.boxImage;
