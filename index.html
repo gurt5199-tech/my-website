@@ -50,8 +50,14 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     letter-spacing:1.5px;
     backdrop-filter:blur(8px);
 }
-#achievementButton { right:18px; }
-#collectionButton { left:18px; }
+#achievementButton { right:18px; top:18px; }
+#leaderboardButton {
+    position:fixed; right:18px; top:66px; z-index:20;
+    margin:0; padding:14px 20px; font-size:13px; letter-spacing:1.5px;
+}
+#collectionButton { left:18px; top:66px; }
+#profileButton { top:18px; left:18px; transform:none; }
+#profileButton:hover { transform:scale(1.04); }
 
 #collectionPanel {
     display:none;
@@ -745,7 +751,10 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     #result h2 { font-size:20px; }
     #result p { font-size:13px; }
     #achievementButton { top:10px; right:10px; padding:11px 12px; font-size:11px; }
-    #collectionButton { top:10px; left:10px; padding:11px 12px; font-size:11px; }
+    #leaderboardButton { top:58px; right:10px; padding:11px 12px; font-size:10px; }
+    #profileButton { top:10px; left:10px; transform:none; }
+    #profileButton:hover { transform:scale(1.03); }
+    #collectionButton { top:58px; left:10px; padding:11px 12px; font-size:11px; }
     .item { flex-basis:145px; }
     .item img { width:105px; height:105px; }
     #collectionPanel { padding:8px; }
@@ -899,7 +908,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .profileActions { display:flex; justify-content:flex-end; margin-top:18px; }
 .profileActions button { padding:12px 20px; }
 @media(max-width:600px) {
-    #profileButton { top:8px; padding:4px 9px 4px 5px; }
     #profileButton .profileAvatar { width:34px; height:34px; flex-basis:34px; }
     #profileButton .profileButtonText strong { font-size:10px; }
     .profileWindow { padding:16px; }
@@ -907,7 +915,36 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     .profileEdit .profileAvatar { width:68px; height:68px; flex-basis:68px; }
 }
 
+
+#leaderboardPanel {
+  display:none; position:fixed; inset:0; z-index:150; padding:16px;
+  align-items:center; justify-content:center; background:#080307e8; backdrop-filter:blur(12px);
+}
+#leaderboardPanel.open { display:flex; }
+.leaderboardWindow {
+  width:min(680px,96vw); max-height:90vh; overflow:auto; padding:24px;
+  border:1px solid #8e263c; border-radius:18px; text-align:left;
+  background:radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),linear-gradient(145deg,#1d0b12,#10070b 75%);
+  box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;
+}
+.leaderboardHeader { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.leaderboardHeader h2 { margin:0; font-size:clamp(17px,3vw,23px); letter-spacing:2px; }
+.leaderboardHeader p,.leaderboardNote { color:#c99aa5; font-size:12px; line-height:1.5; }
+.leaderboardHeader button { padding:10px 13px; white-space:nowrap; }
+.leaderboardCountdown { margin:18px 0; padding:13px; border:1px solid #51202e; border-radius:10px; background:#240d16b8; color:#e7c6ce; font-size:11px; letter-spacing:1.5px; }
+.leaderboardCountdown strong { float:right; color:#ff9aaa; font-size:15px; letter-spacing:1px; }
+#leaderboardStatus { padding:14px 4px; color:#d7a2af; font-size:12px; }
+.leaderboardRow { display:flex; align-items:center; gap:12px; padding:11px 12px; margin:8px 0; border:1px solid #51202e; border-radius:11px; background:#210c15b8; }
+.leaderboardRank { width:27px; color:#ffb5c2; font-weight:900; text-align:center; }
+.leaderboardRow .profileAvatar { width:43px; height:43px; flex-basis:43px; }
+.leaderboardPlayer { flex:1; min-width:0; }
+.leaderboardPlayer strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.leaderboardPlayer small { color:#c99aa5; font-size:10px; }
+.leaderboardScore { color:#ff8297; font-weight:900; font-size:18px; white-space:nowrap; }
+@media(max-width:600px) { .leaderboardWindow { padding:15px; } .leaderboardHeader p { max-width:210px; } }
+
 </style>
+<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
@@ -919,6 +956,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 <button id="collectionButton" onclick="toggleCollection()">COLLECTION</button>
 <button id="achievementButton" onclick="toggleAchievements()">ACHIEVEMENTS</button>
+<button id="leaderboardButton" onclick="openLeaderboard()">DAILY LEADERBOARD</button>
 <button id="profileButton" onclick="openProfile()">
     <span class="profileAvatar" id="navProfileAvatar"><span style="display:block;padding-top:13px;font-size:19px">?</span></span>
     <span class="profileButtonText"><strong id="navProfileName">Player</strong><small>PROFILE</small></span>
@@ -1012,6 +1050,20 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     </div>
 </div>
 
+
+<div id="leaderboardPanel" onclick="if(event.target===this)closeLeaderboard()">
+  <div class="leaderboardWindow">
+    <div class="leaderboardHeader">
+      <div><h2>DAILY LEADERBOARD</h2><p>Most mystery cases opened today · resets at 00:00 UTC</p></div>
+      <button onclick="closeLeaderboard()">CLOSE ✕</button>
+    </div>
+    <div class="leaderboardCountdown">DAILY RESET IN <strong id="leaderboardCountdown">--:--:--</strong></div>
+    <div id="leaderboardStatus">CONNECTING TO LEADERBOARD...</div>
+    <div id="leaderboardRows"></div>
+    <p class="leaderboardNote">Only today's openings count. Your profile name and equipped avatar appear here.</p>
+  </div>
+</div>
+
 <div id="variantDetailPanel" onclick="if(event.target===this)closeVariantDetail()">
     <div class="variantDetailWindow">
         <div class="variantDetailTop">
@@ -1038,7 +1090,111 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ========================================
+// GLOBAL LEADERBOARD CONNECTION
+// ========================================
+// Create a Supabase project, run the supplied SQL setup file, then paste
+// your Project URL and anon/public key here. Never use a service_role key.
+const SUPABASE_URL = https://nkdsyoecczayckujmcwt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Kqxv3nOCO7QLUrU60BFynw_h3uiArQm";
+let supabaseClient = null;
+let leaderboardUser = null;
+let leaderboardReady = false;
+
+function utcDayKey(date=new Date()) {
+    return date.getUTCFullYear()+"-"+String(date.getUTCMonth()+1).padStart(2,"0")+"-"+String(date.getUTCDate()).padStart(2,"0");
+}
+async function initGlobalLeaderboard() {
+    if(!window.supabase || SUPABASE_URL.startsWith("PASTE_") || SUPABASE_ANON_KEY.startsWith("PASTE_")) {
+        document.getElementById("leaderboardStatus").textContent="Leaderboard setup required: connect a Supabase project to enable global rankings.";
+        return;
+    }
+    try {
+        supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+        const {data,error}=await supabaseClient.auth.signInAnonymously();
+        if(error) throw error;
+        leaderboardUser=data.user;
+        leaderboardReady=true;
+        await refreshLeaderboard();
+    } catch(error) {
+        document.getElementById("leaderboardStatus").textContent="Couldn't connect: "+error.message;
+    }
+}
+async function submitDailyOpening() {
+    if(!leaderboardReady || !leaderboardUser) return;
+    const reward=getProfileReward();
+    const avatar=reward ? {image:reward.image,variant:reward.variantType||"normal"} : null;
+    const {error}=await supabaseClient.rpc("record_daily_case_open",{
+        p_player_name:(save.profileName||"Player").slice(0,20),
+        p_avatar:avatar
+    });
+    if(error) console.error("Leaderboard update failed:",error.message);
+    else refreshLeaderboard();
+}
+async function refreshLeaderboard() {
+    const status=document.getElementById("leaderboardStatus");
+    const rows=document.getElementById("leaderboardRows");
+    if(!leaderboardReady) return;
+    status.textContent="LOADING TODAY'S PLAYERS...";
+    const {data,error}=await supabaseClient.from("daily_case_leaderboard")
+        .select("user_id,player_name,avatar,cases_opened")
+        .eq("day_key",utcDayKey())
+        .order("cases_opened",{ascending:false})
+        .order("updated_at",{ascending:true})
+        .limit(50);
+    if(error) { status.textContent="Leaderboard unavailable: "+error.message; return; }
+    rows.innerHTML="";
+    if(!data.length) { status.textContent="No cases opened today yet. Be the first!"; return; }
+    status.textContent="TOP "+data.length+" PLAYERS TODAY";
+    data.forEach((player,index)=>{
+        const row=document.createElement("div");
+        row.className="leaderboardRow";
+        const rank=document.createElement("div");
+        rank.className="leaderboardRank";
+        rank.textContent="#"+(index+1);
+        const avatar=document.createElement("div");
+        avatar.className="profileAvatar";
+        if(player.avatar && player.avatar.image) {
+            const img=document.createElement("img");
+            img.src=player.avatar.image; img.alt="";
+            if(player.avatar.variant==="gold") { avatar.classList.add("gold"); img.classList.add("gold-art"); }
+            if(player.avatar.variant==="rainbow") { avatar.classList.add("rainbow"); img.classList.add("rainbow-art"); }
+            avatar.appendChild(img);
+        } else avatar.textContent="?";
+        const identity=document.createElement("div");
+        identity.className="leaderboardPlayer";
+        const name=document.createElement("strong");
+        name.textContent=player.player_name||"Player";
+        const you=document.createElement("small");
+        you.textContent=player.user_id===leaderboardUser.id?"YOU":"TODAY'S PLAYER";
+        identity.append(name,you);
+        const score=document.createElement("div");
+        score.className="leaderboardScore";
+        score.textContent=player.cases_opened+" CASES";
+        row.append(rank,avatar,identity,score);
+        rows.appendChild(row);
+    });
+}
+function openLeaderboard() {
+    document.getElementById("leaderboardPanel").classList.add("open");
+    refreshLeaderboard();
+}
+function closeLeaderboard() { document.getElementById("leaderboardPanel").classList.remove("open"); }
+function updateLeaderboardCountdown() {
+    const now=new Date();
+    const next=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1));
+    let seconds=Math.max(0,Math.floor((next-now)/1000));
+    const hours=String(Math.floor(seconds/3600)).padStart(2,"0");
+    seconds%=3600;
+    const minutes=String(Math.floor(seconds/60)).padStart(2,"0");
+    const secs=String(seconds%60).padStart(2,"0");
+    document.getElementById("leaderboardCountdown").textContent=hours+":"+minutes+":"+secs;
+}
+setInterval(updateLeaderboardCountdown,1000);
+window.addEventListener("load",()=>{ updateLeaderboardCountdown(); initGlobalLeaderboard(); });
+
 // ========================================
 // CUSTOM SETTINGS
 // ========================================
@@ -1063,7 +1219,7 @@ const SETTINGS = {
         {name:"Lucifer Morningstar",image:"reward10.png",rarity:"SECRET",chance:1,color:"#ff3152"},
         {name:"Emily",image:"heavenly1.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
         {name:"Lute",image:"heavenly2.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
-        {name:"Emily",image:"heavenly3.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
+        {name:"Sera",image:"heavenly3.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
         {name:"Speaker of God",image:"heavenly4.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"}
     ]
 };
@@ -1699,6 +1855,7 @@ function showWinner(reward){
     save.opens++;
     updateOpenedCount();
     save.items[reward.name]=(save.items[reward.name]||0)+1;
+    submitDailyOpening();
 
     checkAchievements();
     saveProgress();
