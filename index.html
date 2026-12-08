@@ -3,8 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mystery Cases</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mystery Box</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -12,160 +12,166 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background: #101014;
+    background: radial-gradient(circle, #30000d, #080008 75%);
     color: white;
     font-family: Arial, sans-serif;
-}
-
-header {
-    padding: 25px 6%;
-    background: #17171e;
-    border-bottom: 1px solid #30303a;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.logo {
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 3px;
-}
-
-#inventoryCount {
-    color: #aaa;
-}
-
-main {
-    max-width: 1200px;
-    margin: auto;
-    padding: 35px 20px;
-}
-
-h2 {
-    margin-bottom: 8px;
-}
-
-.subtitle {
-    color: #888;
-    margin-bottom: 30px;
-}
-
-.case-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 18px;
-}
-
-.case {
-    background: #1c1c25;
-    border: 1px solid #30303b;
-    border-radius: 12px;
-    padding: 18px;
-    text-align: center;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.case:hover, .case.selected {
-    transform: translateY(-5px);
-    border-color: #a52b42;
-    background: #28202a;
-}
-
-.case-art {
-    height: 110px;
-    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 55px;
-    background: linear-gradient(135deg, #29202c, #121219);
-    border-radius: 9px;
-    margin-bottom: 15px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: background 1s;
 }
 
-.case h3 {
-    margin: 5px 0;
+body::before {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: #a00030;
+    filter: blur(160px);
+    opacity: .2;
+    border-radius: 50%;
+    animation: aura 5s infinite alternate;
+    pointer-events: none;
 }
 
-.case p {
-    color: #888;
-    font-size: 13px;
+@keyframes aura {
+    to { transform: scale(1.4); opacity: .35; }
 }
 
-.open-button {
-    background: #a51f3c;
-    border: none;
-    padding: 14px 35px;
-    color: white;
-    font-weight: bold;
-    font-size: 15px;
-    border-radius: 7px;
-    cursor: pointer;
-    transition: .2s;
+#particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
 }
 
-.open-button:hover {
-    background: #d52c50;
-    transform: scale(1.04);
+.particle {
+    position: absolute;
+    bottom: -20px;
+    width: 4px;
+    height: 4px;
+    background: #ff304f;
+    border-radius: 50%;
+    box-shadow: 0 0 12px red;
+    animation: floatUp linear infinite;
 }
 
-.open-button:disabled {
-    opacity: .4;
-    cursor: not-allowed;
-    transform: none;
+@keyframes floatUp {
+    to { transform: translateY(-110vh); opacity: 0; }
 }
 
-#selectedCase {
-    margin-top: 35px;
+#main {
+    z-index: 2;
+    width: 100%;
     text-align: center;
-    display: none;
+    padding: 25px 15px;
 }
 
-#selectedArtwork {
-    font-size: 65px;
-    margin: 20px;
+#box {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    animation: hover 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 25px #a00030);
 }
 
-#caseTitle {
-    margin-bottom: 20px;
+#box img {
+    width: min(350px, 75vw);
+    max-height: 50vh;
+    object-fit: contain;
+    display: block;
+}
+
+@keyframes hover {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+#box.shake {
+    animation: shake .4s !important;
+}
+
+@keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-10px,4px) rotate(-2deg); }
+    40% { transform: translate(10px,-4px) rotate(2deg); }
+    60% { transform: translate(-7px,3px); }
+    80% { transform: translate(5px,-2px); }
+}
+
+#box.flash img {
+    animation: flash .5s;
+}
+
+@keyframes flash {
+    30% { filter: brightness(3) saturate(3); }
+}
+
+#cracks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.crack {
+    fill: none;
+    stroke: white;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1500;
+    stroke-dashoffset: 1500;
+    filter: drop-shadow(0 0 6px red);
+    animation: crackIn .8s forwards;
+}
+
+@keyframes crackIn {
+    to { stroke-dashoffset: 0; }
+}
+
+#openText {
+    color: #aaa;
+    font-size: 13px;
+    letter-spacing: 4px;
+    margin-top: 30px;
 }
 
 #rouletteScreen {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 10;
-    background: rgba(5,5,9,.97);
+    background: rgba(5,0,8,.97);
+    z-index: 5;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    padding: 20px;
+    padding: 15px;
 }
 
-#rouletteScreen.show {
-    display: flex;
-}
+#rouletteScreen.show { display: flex; }
 
 #roulette {
     width: min(900px, 95vw);
-    height: 180px;
+    height: 170px;
     overflow: hidden;
     position: relative;
-    border: 1px solid #444;
     background: #17171e;
+    border: 1px solid #444;
     border-radius: 10px;
 }
 
 #marker {
     position: absolute;
-    z-index: 2;
     left: 50%;
     top: 0;
     bottom: 0;
     width: 3px;
-    background: #fff;
+    background: white;
     box-shadow: 0 0 12px white;
+    z-index: 2;
 }
 
 #track {
@@ -177,40 +183,28 @@ h2 {
     transform: translateX(0);
 }
 
-.roulette-item {
+.tile {
     flex: 0 0 145px;
-    height: 135px;
+    height: 130px;
     border: 2px solid var(--rarity);
-    background: linear-gradient(145deg, #292933, #15151c);
-    border-radius: 7px;
+    background: #20202a;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
+    border-radius: 8px;
     padding: 8px;
-    overflow: hidden;
 }
 
-.roulette-item .item-art {
-    font-size: 38px;
-    margin-bottom: 8px;
+.tile img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
 }
 
-.roulette-item strong {
-    font-size: 12px;
-}
-
-.roulette-item small {
-    color: var(--rarity);
-    font-size: 10px;
-    margin-top: 5px;
-}
-
-#rollingText {
-    color: #aaa;
-    margin: 25px;
-}
+.tile strong { font-size: 12px; }
+.tile small { color: var(--rarity); margin-top: 5px; }
 
 #result {
     display: none;
@@ -218,468 +212,359 @@ h2 {
     margin-top: 25px;
 }
 
-#resultArt {
-    font-size: 90px;
-    margin: 15px;
+#result img {
+    width: 180px;
+    height: 150px;
+    object-fit: contain;
 }
 
-#resultName {
-    font-size: 25px;
-    margin: 8px;
-}
+#result h2 { margin: 5px; }
 
-#resultRarity {
+button {
+    background: #a51f3c;
+    color: white;
+    border: none;
+    padding: 14px 30px;
     font-weight: bold;
-    font-size: 14px;
-    letter-spacing: 2px;
-}
-
-.inventory {
-    margin-top: 55px;
-}
-
-.inventory-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
-}
-
-.inventory-item {
-    background: #1c1c25;
-    border: 1px solid var(--rarity);
-    border-radius: 8px;
-    padding: 14px;
-    text-align: center;
-}
-
-.inventory-item .item-art {
-    font-size: 38px;
-}
-
-.inventory-item small {
-    color: var(--rarity);
-}
-
-#closeButton {
+    cursor: pointer;
+    border-radius: 7px;
     margin-top: 20px;
-    display: none;
 }
 
-@media(max-width: 600px) {
-    header { padding: 20px; }
-    .logo { font-size: 19px; }
+button:hover { background: #dc3153; }
+
+#flashOverlay {
+    position: fixed;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#flashOverlay.burst {
+    animation: burst .8s;
+}
+
+@keyframes burst {
+    15% { opacity: .9; }
+    100% { opacity: 0; }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-    <div class="logo">MYSTERY CASES</div>
-    <div id="inventoryCount">Items: 0</div>
-</header>
+<div id="particles"></div>
+<div id="flashOverlay"></div>
 
-<main>
-    <h2>CASE COLLECTION</h2>
-    <p class="subtitle">Choose a case and see what you discover.</p>
+<main id="main">
+    <div id="box" onclick="openBox()">
+        <img id="boxImage" src="index.jpg" alt="Mystery box">
+        <svg id="cracks" viewBox="0 0 1000 700"
+             preserveAspectRatio="none"></svg>
+    </div>
 
-    <div class="case-grid" id="caseGrid"></div>
-
-    <section id="selectedCase">
-        <div id="selectedArtwork">📦</div>
-        <h2 id="caseTitle"></h2>
-        <button class="open-button" id="openButton" onclick="openCase()">
-            OPEN CASE
-        </button>
-    </section>
-
-    <section class="inventory">
-        <h2>YOUR COLLECTION</h2>
-        <p class="subtitle">Your discovered items appear here.</p>
-        <div class="inventory-grid" id="inventory"></div>
-    </section>
+    <div id="openText">CLICK TO OPEN</div>
 </main>
 
 <div id="rouletteScreen">
-    <h2 id="rollingCaseName">OPENING CASE</h2>
+    <h2>YOUR REWARD</h2>
 
     <div id="roulette">
         <div id="marker"></div>
         <div id="track"></div>
     </div>
 
-    <div id="rollingText">Rolling...</div>
-
     <div id="result">
-        <div id="resultArt"></div>
-        <div id="resultName"></div>
+        <img id="resultImage" src="" alt="Reward">
+        <h2 id="resultName"></h2>
         <div id="resultRarity"></div>
     </div>
 
-    <button class="open-button" id="closeButton" onclick="closeResult()">
+    <button id="continue" onclick="closeRoulette()" style="display:none">
         CONTINUE
     </button>
 </div>
 
 <script>
 
-// ======================================
-// CUSTOMIZE YOUR CASES AND ITEMS HERE
-// ======================================
+// =======================================
+// CUSTOMIZATION AREA
+// Change everything here!
+// =======================================
 
-const rarities = [
-    { name: "Consumer", chance: 50, color: "#b0b0b0" },
-    { name: "Industrial", chance: 25, color: "#5b9bd5" },
-    { name: "Mil-Spec", chance: 15, color: "#7654d6" },
-    { name: "Restricted", chance: 7, color: "#d946a6" },
-    { name: "Classified", chance: 2.5, color: "#e04444" },
-    { name: "Covert", chance: 0.5, color: "#ff3030" }
-];
+const SETTINGS = {
 
-const cases = [
-    {
-        name: "Crimson Case",
-        icon: "🧰",
-        items: [
-            ["Red Sticker", "Consumer", "🔴"],
-            ["Steel Knife", "Industrial", "🔪"],
-            ["Crimson Rifle", "Mil-Spec", "🔫"],
-            ["Blood Blade", "Restricted", "🗡️"],
-            ["Ruby Dragon", "Classified", "🐉"],
-            ["Inferno", "Covert", "🔥"]
-        ]
-    },
-    {
-        name: "Shadow Case",
-        icon: "📦",
-        items: [
-            ["Dark Patch", "Consumer", "⬛"],
-            ["Night Gloves", "Industrial", "🧤"],
-            ["Shadow Rifle", "Mil-Spec", "🔫"],
-            ["Phantom Blade", "Restricted", "⚔️"],
-            ["Ghost Dragon", "Classified", "🐲"],
-            ["Blackout", "Covert", "🌑"]
-        ]
-    },
-    {
-        name: "Golden Case",
-        icon: "🟨",
-        items: [
-            ["Gold Coin", "Consumer", "🪙"],
-            ["Golden Charm", "Industrial", "✨"],
-            ["Gold Rifle", "Mil-Spec", "🔫"],
-            ["Royal Blade", "Restricted", "👑"],
-            ["Golden Dragon", "Classified", "🐉"],
-            ["Midas Touch", "Covert", "💛"]
-        ]
-    },
-    {
-        name: "Frozen Case",
-        icon: "❄️",
-        items: [
-            ["Ice Sticker", "Consumer", "❄️"],
-            ["Frost Gloves", "Industrial", "🧤"],
-            ["Ice Rifle", "Mil-Spec", "🔫"],
-            ["Frozen Blade", "Restricted", "🧊"],
-            ["Arctic Dragon", "Classified", "🐉"],
-            ["Absolute Zero", "Covert", "🥶"]
-        ]
-    },
-    {
-        name: "Toxic Case",
-        icon: "☢️",
-        items: [
-            ["Green Tag", "Consumer", "🟢"],
-            ["Toxic Charm", "Industrial", "☣️"],
-            ["Venom Rifle", "Mil-Spec", "🔫"],
-            ["Poison Blade", "Restricted", "🗡️"],
-            ["Toxic Dragon", "Classified", "🐲"],
-            ["Radioactive", "Covert", "☢️"]
-        ]
-    },
-    {
-        name: "Neon Case",
-        icon: "💜",
-        items: [
-            ["Neon Sticker", "Consumer", "💜"],
-            ["Glow Charm", "Industrial", "💡"],
-            ["Neon Rifle", "Mil-Spec", "🔫"],
-            ["Electric Blade", "Restricted", "⚡"],
-            ["Cyber Dragon", "Classified", "🐉"],
-            ["Overdrive", "Covert", "🌈"]
-        ]
-    },
-    {
-        name: "Ocean Case",
-        icon: "🌊",
-        items: [
-            ["Blue Sticker", "Consumer", "🔵"],
-            ["Wave Charm", "Industrial", "🌊"],
-            ["Ocean Rifle", "Mil-Spec", "🔫"],
-            ["Tidal Blade", "Restricted", "🗡️"],
-            ["Sea Dragon", "Classified", "🐉"],
-            ["Deep Abyss", "Covert", "🌌"]
-        ]
-    },
-    {
-        name: "Royal Case",
-        icon: "👑",
-        items: [
-            ["Royal Sticker", "Consumer", "👑"],
-            ["Silver Charm", "Industrial", "✨"],
-            ["Royal Rifle", "Mil-Spec", "🔫"],
-            ["King's Blade", "Restricted", "⚔️"],
-            ["Emperor Dragon", "Classified", "🐉"],
-            ["Sovereign", "Covert", "💎"]
-        ]
-    },
-    {
-        name: "Demon Case",
-        icon: "😈",
-        items: [
-            ["Demon Sticker", "Consumer", "😈"],
-            ["Hell Charm", "Industrial", "🔥"],
-            ["Demon Rifle", "Mil-Spec", "🔫"],
-            ["Devil Blade", "Restricted", "🗡️"],
-            ["Hell Dragon", "Classified", "🐲"],
-            ["Lucifer", "Covert", "👹"]
-        ]
-    },
-    {
-        name: "Mystery Case",
-        icon: "❓",
-        items: [
-            ["Unknown Tag", "Consumer", "❔"],
-            ["Mystery Charm", "Industrial", "🔮"],
-            ["Secret Rifle", "Mil-Spec", "🔫"],
-            ["Hidden Blade", "Restricted", "⚔️"],
-            ["Ancient Dragon", "Classified", "🐉"],
-            ["The Unknown", "Covert", "🌟"]
-        ]
-    }
-];
+    // Main box image
+    boxImage: "index.jpg",
 
-// ======================================
-// CASE SYSTEM
-// ======================================
+    // Images used during the opening stages
+    stages: [
+        "index.jpg",
+        "crack1.png",
+        "crack2.png"
+    ],
 
-let selected = 0;
-let inventory = [];
-let rolling = false;
-
-const caseGrid = document.getElementById("caseGrid");
-const selectedSection = document.getElementById("selectedCase");
-
-function renderCases() {
-    caseGrid.innerHTML = "";
-
-    cases.forEach((c, i) => {
-        const card = document.createElement("div");
-        card.className = "case";
-        card.innerHTML = `
-            <div class="case-art">${c.icon}</div>
-            <h3>${c.name}</h3>
-            <p>Click to select</p>
-        `;
-
-        card.onclick = () => selectCase(i);
-        caseGrid.appendChild(card);
-    });
-}
-
-function selectCase(index) {
-    if (rolling) return;
-
-    selected = index;
-
-    document.querySelectorAll(".case").forEach((c, i) => {
-        c.classList.toggle("selected", i === index);
-    });
-
-    selectedSection.style.display = "block";
-    document.getElementById("selectedArtwork").textContent =
-        cases[index].icon;
-    document.getElementById("caseTitle").textContent =
-        cases[index].name;
-
-    selectedSection.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
-}
-
-// ======================================
-// WEIGHTED RANDOM RARITY
-// ======================================
-
-function randomItem(caseData) {
-    const roll = Math.random() * 100;
-    let total = 0;
-
-    for (const rarity of rarities) {
-        total += rarity.chance;
-
-        if (roll < total) {
-            const item = caseData.items.find(
-                x => x[1] === rarity.name
-            );
-
-            return {
-                name: item[0],
-                rarity: rarity.name,
-                color: rarity.color,
-                icon: item[2],
-                chance: rarity.chance
-            };
+    // Your final reward possibilities
+    rewards: [
+        {
+            name: "Common Reward",
+            image: "reward1.png",
+            rarity: "Common",
+            chance: 50,
+            color: "#b0b0b0"
+        },
+        {
+            name: "Uncommon Reward",
+            image: "reward2.png",
+            rarity: "Uncommon",
+            chance: 25,
+            color: "#5b9bd5"
+        },
+        {
+            name: "Rare Reward",
+            image: "reward3.png",
+            rarity: "Rare",
+            chance: 15,
+            color: "#7654d6"
+        },
+        {
+            name: "Epic Reward",
+            image: "reward4.png",
+            rarity: "Epic",
+            chance: 7,
+            color: "#d946a6"
+        },
+        {
+            name: "Legendary Reward",
+            image: "reward5.png",
+            rarity: "Legendary",
+            chance: 2.5,
+            color: "#e04444"
+        },
+        {
+            name: "Secret Reward",
+            image: "reward6.png",
+            rarity: "Secret",
+            chance: 0.5,
+            color: "#ff3030"
         }
-    }
+    ],
 
-    return null;
+    // Animation duration in milliseconds
+    rouletteDuration: 6000,
+
+    // Number of clicks before the roulette
+    clicksToOpen: 3
+};
+
+// =======================================
+// CUSTOM ANIMATION AREA
+// =======================================
+
+// Add your own animation behavior here.
+// Each function runs after its matching click.
+
+function firstClickAnimation() {
+    // Add your own first-click effects here.
 }
 
-// ======================================
-// ROULETTE ANIMATION
-// ======================================
+function secondClickAnimation() {
+    // Add your own second-click effects here.
+}
 
-function makeTile(item) {
+function finalClickAnimation() {
+    // Add your own final-click effects here.
+}
+
+// =======================================
+// WEBSITE ENGINE
+// Avoid editing below unless customizing
+// the actual behavior.
+// =======================================
+
+const box = document.getElementById("box");
+const boxImage = document.getElementById("boxImage");
+const cracks = document.getElementById("cracks");
+const screen = document.getElementById("rouletteScreen");
+const track = document.getElementById("track");
+
+let clicks = 0;
+let busy = false;
+
+boxImage.src = SETTINGS.boxImage;
+
+// Floating particles
+for (let i = 0; i < 45; i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.style.left = Math.random() * 100 + "%";
+    p.style.animationDuration = (4 + Math.random() * 7) + "s";
+    p.style.animationDelay = Math.random() * 8 + "s";
+    document.getElementById("particles").appendChild(p);
+}
+
+function addCrack(path) {
+    const line = document.createElementNS(
+        "http://www.w3.org/2000/svg", "path"
+    );
+
+    line.setAttribute("d", path);
+    line.setAttribute("class", "crack");
+    cracks.appendChild(line);
+}
+
+function randomReward() {
+    const total = SETTINGS.rewards.reduce(
+        (sum, r) => sum + r.chance, 0
+    );
+
+    let roll = Math.random() * total;
+
+    for (const reward of SETTINGS.rewards) {
+        roll -= reward.chance;
+        if (roll < 0) return reward;
+    }
+
+    return SETTINGS.rewards[0];
+}
+
+function clickEffect() {
+    box.classList.remove("shake", "flash");
+    void box.offsetWidth;
+    box.classList.add("shake", "flash");
+}
+
+function openBox() {
+    if (busy || clicks >= SETTINGS.clicksToOpen) return;
+
+    clicks++;
+    clickEffect();
+
+    if (clicks === 1) {
+        boxImage.src = SETTINGS.stages[0];
+        firstClickAnimation();
+
+        addCrack("M520 340 L480 290 L495 245 L450 205 L465 160");
+        addCrack("M480 290 L425 300 L390 270");
+    }
+
+    if (clicks === 2) {
+        boxImage.src = SETTINGS.stages[1] || SETTINGS.boxImage;
+        secondClickAnimation();
+
+        addCrack("M520 340 L580 300 L620 250 L680 230");
+        addCrack("M580 300 L620 330 L675 315 L730 350");
+        addCrack("M520 340 L480 390 L430 420 L400 480");
+        addCrack("M480 390 L510 440 L490 500");
+        addCrack("M520 340 L550 390 L590 430 L610 490");
+
+        document.body.style.background = "#39000d";
+    }
+
+    if (clicks === SETTINGS.clicksToOpen) {
+        finalClickAnimation();
+        boxImage.src = SETTINGS.stages[2] || SETTINGS.boxImage;
+
+        document.getElementById("flashOverlay").classList.add("burst");
+
+        setTimeout(startRoulette, 700);
+    }
+
+    document.getElementById("openText").textContent =
+        clicks >= SETTINGS.clicksToOpen
+            ? "OPENING..."
+            : "CLICK TO OPEN";
+}
+
+// Roulette
+function makeTile(reward) {
     const tile = document.createElement("div");
-    tile.className = "roulette-item";
-    tile.style.setProperty("--rarity", item.color);
+    tile.className = "tile";
+    tile.style.setProperty("--rarity", reward.color);
 
     tile.innerHTML = `
-        <div class="item-art">${item.icon}</div>
-        <strong>${item.name}</strong>
-        <small>${item.rarity}</small>
+        <img src="${reward.image}" alt="">
+        <strong></strong>
+        <small></small>
     `;
+
+    tile.querySelector("strong").textContent = reward.name;
+    tile.querySelector("small").textContent = reward.rarity;
 
     return tile;
 }
 
-function openCase() {
-    if (rolling) return;
-
-    rolling = true;
-
-    const caseData = cases[selected];
-    const screen = document.getElementById("rouletteScreen");
-    const track = document.getElementById("track");
-    const result = document.getElementById("result");
-    const closeButton = document.getElementById("closeButton");
-    const openButton = document.getElementById("openButton");
-
-    openButton.disabled = true;
+function startRoulette() {
+    busy = true;
     screen.classList.add("show");
-    result.style.display = "none";
-    closeButton.style.display = "none";
 
-    document.getElementById("rollingCaseName").textContent =
-        caseData.name.toUpperCase();
-
-    document.getElementById("rollingText").textContent =
-        "Good luck...";
-
+    track.innerHTML = "";
     track.style.transition = "none";
     track.style.transform = "translateX(0)";
-    track.innerHTML = "";
 
-    // Choose the actual winning item using the percentages
-    const winner = randomItem(caseData);
-
-    // Build the roulette with the winner at position 45
-    const winnerPosition = 45;
+    const winner = randomReward();
+    const winningIndex = 45;
 
     for (let i = 0; i < 60; i++) {
-        const item = i === winnerPosition
-            ? winner
-            : randomItem(caseData);
-
-        track.appendChild(makeTile(item));
+        track.appendChild(
+            makeTile(i === winningIndex ? winner : randomReward())
+        );
     }
 
-    // Measure and animate to the winning item
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-            const winningTile = track.children[winnerPosition];
-            const center = screen.querySelector("#roulette").clientWidth / 2;
+            const tile = track.children[winningIndex];
+            const center = document.getElementById("roulette").clientWidth / 2;
 
-            const destination =
-                winningTile.offsetLeft +
-                winningTile.offsetWidth / 2 -
-                center;
+            const distance =
+                tile.offsetLeft + tile.offsetWidth / 2 - center;
 
             track.style.transition =
-                "transform 6s cubic-bezier(.08,.75,.12,1)";
+                `transform ${SETTINGS.rouletteDuration}ms cubic-bezier(.08,.75,.12,1)`;
 
-            track.style.transform =
-                `translateX(-${destination}px)`;
+            track.style.transform = `translateX(-${distance}px)`;
         });
     });
 
     setTimeout(() => {
-        showResult(winner);
-    }, 6300);
+        document.getElementById("resultImage").src = winner.image;
+        document.getElementById("resultName").textContent = winner.name;
+
+        const rarity = document.getElementById("resultRarity");
+        rarity.textContent =
+            winner.rarity + " • " + winner.chance + "% chance";
+        rarity.style.color = winner.color;
+
+        document.getElementById("result").style.display = "block";
+        document.getElementById("continue").style.display = "inline-block";
+    }, SETTINGS.rouletteDuration + 300);
 }
 
-function showResult(item) {
-    document.getElementById("rollingText").textContent =
-        "YOU UNBOXED:";
+function closeRoulette() {
+    screen.classList.remove("show");
 
-    document.getElementById("resultArt").textContent = item.icon;
-    document.getElementById("resultName").textContent = item.name;
+    // Reset for another opening
+    clicks = 0;
+    busy = false;
 
-    const rarity = document.getElementById("resultRarity");
-    rarity.textContent =
-        item.rarity.toUpperCase() + " • " + item.chance + "% DROP CHANCE";
+    boxImage.src = SETTINGS.boxImage;
+    cracks.innerHTML = "";
+    cracks.style.opacity = "1";
 
-    rarity.style.color = item.color;
+    box.classList.remove("shake", "flash");
+    box.style.animation = "";
 
-    document.getElementById("result").style.display = "block";
-    document.getElementById("closeButton").style.display = "inline-block";
+    document.body.style.background =
+        "radial-gradient(circle, #30000d, #080008 75%)";
 
-    inventory.push({
-        ...item,
-        caseName: cases[selected].name
-    });
-
-    renderInventory();
+    document.getElementById("openText").textContent = "CLICK TO OPEN";
+    document.getElementById("result").style.display = "none";
+    document.getElementById("continue").style.display = "none";
+    document.getElementById("flashOverlay").classList.remove("burst");
 }
-
-function closeResult() {
-    document.getElementById("rouletteScreen").classList.remove("show");
-    document.getElementById("openButton").disabled = false;
-    rolling = false;
-}
-
-// ======================================
-// INVENTORY
-// ======================================
-
-function renderInventory() {
-    const inventoryElement = document.getElementById("inventory");
-
-    inventoryElement.innerHTML = "";
-
-    inventory.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "inventory-item";
-        card.style.setProperty("--rarity", item.color);
-
-        card.innerHTML = `
-            <div class="item-art">${item.icon}</div>
-            <strong>${item.name}</strong>
-            <p><small>${item.rarity}</small></p>
-            <small>${item.caseName}</small>
-        `;
-
-        inventoryElement.appendChild(card);
-    });
-
-    document.getElementById("inventoryCount").textContent =
-        "Items: " + inventory.length;
-}
-
-renderCases();
-
 </script>
+
 </body>
 </html>
