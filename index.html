@@ -181,6 +181,31 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .rainbow-art {
     animation:rainbowHue 3.2s linear infinite;
 }
+.gold-art {
+    filter:sepia(1) saturate(2.4) hue-rotate(350deg) brightness(1.12)
+           drop-shadow(0 0 12px #ffd34f);
+}
+.collectionVersions { width:100%; margin-top:3px; text-align:left; }
+.collectionVersions summary {
+    width:max-content; max-width:100%; margin:0 auto; padding:6px 10px;
+    border:1px solid #795b32; border-radius:7px; color:#f3d58b;
+    background:#2a1c12; cursor:pointer; text-align:center; font-size:9px;
+    font-weight:900; letter-spacing:1px; list-style:none;
+}
+.collectionVersions summary::-webkit-details-marker { display:none; }
+.collectionVersionList {
+    display:grid; gap:5px; margin-top:7px; padding:8px;
+    border:1px solid #49303a; border-radius:8px; background:#10080d;
+}
+.collectionVersionRow {
+    display:flex; justify-content:space-between; gap:8px;
+    color:#d9c3c9; font-size:10px;
+}
+.collectionVersionRow.gold { color:#ffd34f; }
+.collectionVersionRow.rainbow {
+    background:linear-gradient(90deg,#ff6969,#ffc45b,#f3ef67,#65e58b,#66d9ff,#bd8aff);
+    background-clip:text; -webkit-background-clip:text; color:transparent;
+}
 .collectionCard.rainbowVariant {
     border-color:transparent;
     background:
@@ -193,6 +218,10 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     background-clip:text;
     -webkit-background-clip:text;
     color:transparent !important;
+}
+.item.goldVariant {
+    border:2px solid #ffd34f !important;
+    box-shadow:0 0 14px #ffd34f66;
 }
 .item.rainbowVariant {
     border:2px solid transparent !important;
@@ -567,9 +596,37 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 #result {
     display:none;
+    position:relative;
     margin:45px auto;
     opacity:0;
     transform:scale(.65);
+}
+
+#rarityFlash {
+    display:inline-block;
+    margin:0 auto 12px;
+    padding:9px 20px;
+    border:2px solid currentColor;
+    border-radius:999px;
+    font-size:19px;
+    font-weight:900;
+    letter-spacing:3px;
+    text-shadow:0 0 12px currentColor;
+    box-shadow:0 0 18px currentColor;
+    opacity:0;
+    transform:translateY(8px) scale(.85);
+    pointer-events:none;
+}
+
+#rarityFlash.show {
+    animation:rarityFlashFade 1.8s ease-out forwards;
+}
+
+@keyframes rarityFlashFade {
+    0% { opacity:0; transform:translateY(8px) scale(.85); }
+    15% { opacity:1; transform:translateY(0) scale(1.08); }
+    28% { opacity:1; transform:translateY(0) scale(1); }
+    100% { opacity:0; transform:translateY(-10px) scale(.96); }
 }
 
 #result.reveal {
@@ -776,6 +833,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 </div>
 
 <div id="result">
+    <div id="rarityFlash"></div>
     <h2 id="resultName"></h2>
     <img id="resultImage" src="" alt="Prize">
     <p id="resultRarity"></p>
@@ -838,19 +896,37 @@ const SETTINGS = {
     ]
 };
 
-// Rainbow variants share the original artwork, but have a shifting rainbow tint.
-// Together, all rainbow variants make up about 2.5% of the total drop chance.
+// Special versions share the original artwork and keep the character's normal rarity.
+// Gold versions make up about 8% of all drops; Rainbow versions about 2.5%.
 const BASE_REWARDS = SETTINGS.rewards.slice();
+const GOLD_VARIANT_RATE = 0.08;
 const RAINBOW_VARIANT_RATE = 0.025;
+const BASE_VARIANT_RATE = 1-GOLD_VARIANT_RATE-RAINBOW_VARIANT_RATE;
+
 BASE_REWARDS.forEach(reward=>{
     SETTINGS.rewards.push({
         ...reward,
-        name:reward.name+" (Rainbow Variant)",
-        chance:reward.chance*RAINBOW_VARIANT_RATE/(1-RAINBOW_VARIANT_RATE),
+        name:reward.name+" (Gold Variant)",
+        chance:reward.chance*GOLD_VARIANT_RATE/BASE_VARIANT_RATE,
         variant:true,
+        variantType:"gold",
+        baseName:reward.name
+    });
+    SETTINGS.rewards.push({
+        ...reward,
+        name:reward.name+" (Rainbow Variant)",
+        chance:reward.chance*RAINBOW_VARIANT_RATE/BASE_VARIANT_RATE,
+        variant:true,
+        variantType:"rainbow",
         baseName:reward.name
     });
 });
+
+function getVariantReward(baseReward,type){
+    return SETTINGS.rewards.find(reward=>
+        reward.baseName===baseReward.name && reward.variantType===type
+    );
+}
 
 // Calculate each reward's actual odds from the same weights used by the roll.
 // Rainbow variants keep their normal rarity tier, but have much lower odds.
@@ -891,7 +967,13 @@ function saveProgress(){
 }
 
 function uniqueItems(){
-    return SETTINGS.rewards.filter(r=>(save.items[r.name]||0)>0).length;
+    return BASE_REWARDS.filter(base=>{
+        const gold=getVariantReward(base,"gold");
+        const rainbow=getVariantReward(base,"rainbow");
+        return (save.items[base.name]||0)>0 ||
+            (gold && (save.items[gold.name]||0)>0) ||
+            (rainbow && (save.items[rainbow.name]||0)>0);
+    }).length;
 }
 
 // ========================================
@@ -903,7 +985,7 @@ const ACHIEVEMENTS=[
     {id:"five",name:"Getting Started",description:"Open 5 mystery boxes.",check:()=>save.opens>=5},
     {id:"ten",name:"Dedicated",description:"Open 10 mystery boxes.",check:()=>save.opens>=10},
     {id:"collector",name:"Collector",description:"Discover 3 different prizes.",check:()=>uniqueItems()>=3},
-    {id:"complete",name:"Completionist",description:"Discover every prize in the collection.",check:()=>uniqueItems()===SETTINGS.rewards.length},
+    {id:"complete",name:"Completionist",description:"Discover every character in the collection.",check:()=>uniqueItems()===BASE_REWARDS.length},
     {id:"fifty",name:"Box Addict",description:"Open 50 mystery boxes.",check:()=>save.opens>=50}
 ];
 
@@ -965,13 +1047,12 @@ function renderCollection(){
     root.innerHTML="";
 
     const discovered=uniqueItems();
-    const totalOwned=SETTINGS.rewards.reduce((sum,reward)=>sum+(save.items[reward.name]||0),0);
     document.getElementById("collectionProgressCount").textContent=
-        discovered+" / "+SETTINGS.rewards.length;
+        discovered+" / "+BASE_REWARDS.length;
     document.getElementById("collectionProgressLabel").textContent=
-        discovered===SETTINGS.rewards.length ? "COLLECTION COMPLETED" : "PRIZES DISCOVERED";
+        discovered===BASE_REWARDS.length ? "COLLECTION COMPLETED" : "CHARACTERS DISCOVERED";
     document.getElementById("collectionProgressFill").style.width=
-        (discovered/SETTINGS.rewards.length*100)+"%";
+        (discovered/BASE_REWARDS.length*100)+"%";
 
     const rarities=[
         {name:"COMMON",color:"#b9b9c2"},
@@ -983,33 +1064,55 @@ function renderCollection(){
     ];
 
     rarities.forEach(group=>{
-        const rewards=SETTINGS.rewards.filter(reward=>reward.rarity===group.name);
+        const rewards=BASE_REWARDS.filter(reward=>reward.rarity===group.name);
         if(!rewards.length)return;
 
         const section=document.createElement("section");
         section.className="raritySection";
 
+        const isDiscovered=base=>{
+            const gold=getVariantReward(base,"gold");
+            const rainbow=getVariantReward(base,"rainbow");
+            return (save.items[base.name]||0)>0 ||
+                (gold && (save.items[gold.name]||0)>0) ||
+                (rainbow && (save.items[rainbow.name]||0)>0);
+        };
+
         const heading=document.createElement("h3");
         heading.className="rarityHeading";
         heading.style.color=group.color;
-        heading.textContent=group.name+"  ·  "+rewards.filter(r=>(save.items[r.name]||0)>0).length+"/"+rewards.length;
+        heading.textContent=group.name+"  ·  "+rewards.filter(isDiscovered).length+"/"+rewards.length;
 
         const grid=document.createElement("div");
         grid.className="collectionGrid";
 
-        rewards.forEach(reward=>{
-            const count=save.items[reward.name]||0;
-            const owned=count>0;
+        rewards.forEach(base=>{
+            const gold=getVariantReward(base,"gold");
+            const rainbow=getVariantReward(base,"rainbow");
+            const versions=[
+                {reward:base,label:"NORMAL",type:"normal"},
+                {reward:gold,label:"GOLD",type:"gold"},
+                {reward:rainbow,label:"RAINBOW",type:"rainbow"}
+            ];
+            const ownedVersions=versions.filter(v=>v.reward && (save.items[v.reward.name]||0)>0);
+            const owned=ownedVersions.length>0;
+
             const card=document.createElement("article");
-            card.className="collectionCard "+(owned?"owned":"locked")+(reward.variant?" rainbowVariant":"");
+            card.className="collectionCard "+(owned?"owned":"locked");
             card.style.setProperty("--rarity-color",group.color);
             card.style.setProperty("--rarity-glow",group.color+"44");
 
+            const featured=ownedVersions.find(v=>v.type==="normal") ||
+                ownedVersions.find(v=>v.type==="gold") ||
+                ownedVersions.find(v=>v.type==="rainbow");
+
             if(owned){
                 const image=document.createElement("img");
-                image.className="itemArt"+(reward.variant?" rainbow-art":"");
-                image.src=reward.image;
-                image.alt=reward.name;
+                image.className="itemArt";
+                if(featured.type==="gold")image.classList.add("gold-art");
+                if(featured.type==="rainbow")image.classList.add("rainbow-art");
+                image.src=featured.reward.image;
+                image.alt=base.name;
                 image.onerror=()=>{ image.style.visibility="hidden"; };
                 card.appendChild(image);
             }else{
@@ -1021,20 +1124,43 @@ function renderCollection(){
 
             const name=document.createElement("div");
             name.className="itemName";
-            name.textContent=owned?reward.name:"Undiscovered";
+            name.textContent=owned?base.name:"Undiscovered";
 
             const rarity=document.createElement("div");
             rarity.className="itemRarity";
             rarity.style.color=group.color;
             rarity.textContent=owned
-                ? reward.rarity+(reward.variant?" · RAINBOW":"")+" · "+getRewardOdds(reward)
-                : "??? · "+getRewardOdds(reward);
+                ? base.rarity+" · "+getRewardOdds(base)
+                : "??? · "+getRewardOdds(base);
 
             const amount=document.createElement("div");
             amount.className="itemCount";
-            amount.textContent=owned?"OWNED  ×"+count:"NOT DISCOVERED";
-
+            const totalCount=ownedVersions.reduce((sum,v)=>sum+(save.items[v.reward.name]||0),0);
+            amount.textContent=owned?"OWNED  ×"+totalCount:"NOT DISCOVERED";
             card.append(name,rarity,amount);
+
+            const details=document.createElement("details");
+            details.className="collectionVersions";
+            const summary=document.createElement("summary");
+            summary.textContent="VERSIONS  ▾";
+            details.appendChild(summary);
+
+            const list=document.createElement("div");
+            list.className="collectionVersionList";
+            versions.forEach(version=>{
+                const row=document.createElement("div");
+                row.className="collectionVersionRow"+(version.type==="gold"?" gold":version.type==="rainbow"?" rainbow":"");
+                const label=document.createElement("span");
+                label.textContent=version.label;
+                const count=document.createElement("span");
+                const versionCount=version.reward?(save.items[version.reward.name]||0):0;
+                count.textContent=versionCount>0?"×"+versionCount:"NOT FOUND";
+                if(!versionCount)row.style.opacity=".48";
+                row.append(label,count);
+                list.appendChild(row);
+            });
+            details.appendChild(list);
+            card.appendChild(details);
             grid.appendChild(card);
         });
 
@@ -1165,12 +1291,13 @@ function chooseReward(){
 
 function createTile(reward){
     const tile=document.createElement("div");
-    tile.className="item"+(reward.variant?" rainbowVariant":"");
+    tile.className="item"+(reward.variantType==="rainbow"?" rainbowVariant":reward.variantType==="gold"?" goldVariant":"");
     tile.style.borderColor=reward.color;
 
     const img=document.createElement("img");
     img.src=reward.image;
-    if(reward.variant)img.classList.add("rainbow-art");
+    if(reward.variantType==="rainbow")img.classList.add("rainbow-art");
+    if(reward.variantType==="gold")img.classList.add("gold-art");
 
     const name=document.createElement("span");
     name.textContent=reward.name;
@@ -1282,11 +1409,12 @@ function showWinner(reward){
 
     // Display the winning artwork in the large central mystery-box position.
     boxImage.classList.remove("disintegrate","shake");
-    boxImage.classList.toggle("rainbow-art",!!reward.variant);
+    boxImage.classList.toggle("rainbow-art",reward.variantType==="rainbow");
+    boxImage.classList.toggle("gold-art",reward.variantType==="gold");
     boxImage.style.opacity="1";
     boxImage.style.cursor="default";
     boxImage.style.filter=`drop-shadow(0 0 45px ${reward.color})`;
-    boxImage.style.animation=reward.variant
+    boxImage.style.animation=reward.variantType==="rainbow"
         ? "rewardReveal 1s cubic-bezier(.16,1,.3,1) both, rainbowHue 3.2s linear infinite"
         : "rewardReveal 1s cubic-bezier(.16,1,.3,1) both";
     boxImage.src=reward.image;
@@ -1296,15 +1424,22 @@ function showWinner(reward){
     document.getElementById("resultName").style.color=reward.color;
 
     document.getElementById("resultImage").src=reward.image;
-    document.getElementById("resultImage").classList.toggle("rainbow-art",!!reward.variant);
+    document.getElementById("resultImage").classList.toggle("rainbow-art",reward.variantType==="rainbow");
+    document.getElementById("resultImage").classList.toggle("gold-art",reward.variantType==="gold");
     document.getElementById("resultImage").style.color=reward.color;
-    document.getElementById("resultImage").style.animation=reward.variant
+    document.getElementById("resultImage").style.animation=reward.variantType==="rainbow"
         ? "rewardGlow 2.6s ease-out forwards, rainbowHue 3.2s linear infinite"
         : "";
 
-    document.getElementById("resultRarity").textContent=reward.rarity
-        +(reward.variant?" · RAINBOW VARIANT":"")
-        +" · "+getRewardOdds(reward);
+    // Show the rarity briefly, then let it fade away. Keep the odds visible.
+    const rarityFlash=document.getElementById("rarityFlash");
+    rarityFlash.textContent=reward.rarity+(reward.variantType==="gold"?" · GOLD":reward.variantType==="rainbow"?" · RAINBOW":"");
+    rarityFlash.style.color=reward.color;
+    rarityFlash.classList.remove("show");
+    void rarityFlash.offsetWidth;
+    rarityFlash.classList.add("show");
+
+    document.getElementById("resultRarity").textContent=getRewardOdds(reward);
     document.getElementById("resultRarity").style.color=reward.color;
 
     result.classList.remove("reveal");
@@ -1329,7 +1464,7 @@ function showWinner(reward){
         document.getElementById("cracks").style.display="block";
         boxImage.style.opacity="1";
         boxImage.style.cursor="pointer";
-        boxImage.classList.remove("rainbow-art");
+        boxImage.classList.remove("rainbow-art","gold-art");
         boxImage.style.animation="float 3s ease-in-out infinite";
         boxImage.style.filter="drop-shadow(0 0 35px #ff183d)";
         boxImage.src=SETTINGS.boxImage;
