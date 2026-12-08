@@ -843,6 +843,70 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 .variantDetailOdds { color:#bbaab1; font-size:13px; }
 
+
+/* PLAYER PROFILE */
+#profileButton {
+    position:fixed; top:7px; left:50%; transform:translateX(-50%);
+    z-index:25; display:flex; align-items:center; gap:9px;
+    padding:4px 12px 4px 5px; border-radius:30px;
+    background:linear-gradient(135deg,#3a1420,#190910);
+    border:1px solid #9b3a50; color:#fff;
+    box-shadow:0 0 22px #ff153b33; cursor:pointer;
+}
+#profileButton:hover { transform:translateX(-50%) scale(1.04); }
+.profileAvatar {
+    position:relative; width:36px; height:36px; flex:0 0 36px;
+    overflow:hidden; border-radius:50%; background:radial-gradient(circle,#57202d,#17080d);
+    border:2px solid #b75a70; box-shadow:0 0 13px #ff315244;
+}
+.profileAvatar img {
+    position:absolute; width:100%; height:220%; left:0; top:0;
+    object-fit:contain; object-position:top center;
+}
+.profileAvatar.gold { border-color:#ffd34f; box-shadow:0 0 14px #ffd34f88; }
+.profileAvatar.rainbow { border:2px solid transparent; background:linear-gradient(#220e16,#220e16) padding-box,conic-gradient(#ff3b3b,#ffb43b,#f5ef42,#4bdb70,#42cfff,#8d5bff,#ff3bba,#ff3b3b) border-box; }
+.profileButtonText { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
+.profileButtonText strong { max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; letter-spacing:1px; }
+.profileButtonText small { color:#d49aa8; font-size:9px; letter-spacing:1.5px; }
+#profilePanel {
+    display:none; position:fixed; inset:0; z-index:140; padding:16px;
+    align-items:center; justify-content:center; background:#080307dd; backdrop-filter:blur(12px);
+}
+#profilePanel.open { display:flex; }
+.profileWindow {
+    width:min(650px,96vw); max-height:90vh; overflow:auto; padding:24px;
+    border:1px solid #8e263c; border-radius:18px; text-align:left;
+    background:radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),linear-gradient(145deg,#1d0b12,#10070b 75%);
+    box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;
+}
+.profileHeader { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.profileHeader h2 { margin:0; font-size:22px; letter-spacing:3px; }
+.profileHeader button { padding:9px 13px; }
+.profileEdit { display:flex; align-items:center; gap:17px; padding:16px; border:1px solid #572331; border-radius:14px; background:#210c15b8; }
+.profileEdit .profileAvatar { width:86px; height:86px; flex-basis:86px; }
+.profileEditFields { flex:1; min-width:0; }
+.profileEditFields label { display:block; margin-bottom:7px; color:#d6a8b3; font-size:11px; font-weight:bold; letter-spacing:1.5px; }
+.profileEditFields input { width:100%; padding:12px; border:1px solid #713044; border-radius:8px; outline:none; background:#10070b; color:#fff; font-size:15px; }
+.profileEditFields input:focus { border-color:#ff5268; box-shadow:0 0 12px #ff315233; }
+.profileSectionTitle { margin:22px 0 10px; color:#f3dce2; font-size:12px; letter-spacing:2px; }
+.profileChoices { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+.profileChoice { min-width:0; padding:11px 7px; display:flex; flex-direction:column; align-items:center; gap:7px; border:1px solid #53303b; border-radius:12px; background:#1c0b12; color:#fff; cursor:pointer; }
+.profileChoice.selected { border-color:#ff7b91; box-shadow:0 0 16px #ff315244; background:#35101d; }
+.profileChoice .profileAvatar { width:66px; height:66px; flex-basis:66px; }
+.profileChoice span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+.profileChoice small { color:#c99aa5; font-size:9px; letter-spacing:1px; }
+.profileEmpty { padding:24px 12px; border:1px dashed #68414c; border-radius:12px; color:#c99aa5; text-align:center; font-size:13px; line-height:1.5; }
+.profileActions { display:flex; justify-content:flex-end; margin-top:18px; }
+.profileActions button { padding:12px 20px; }
+@media(max-width:600px) {
+    #profileButton { top:8px; padding:4px 9px 4px 5px; }
+    #profileButton .profileAvatar { width:34px; height:34px; flex-basis:34px; }
+    #profileButton .profileButtonText strong { font-size:10px; }
+    .profileWindow { padding:16px; }
+    .profileEdit { gap:12px; padding:12px; }
+    .profileEdit .profileAvatar { width:68px; height:68px; flex-basis:68px; }
+}
+
 </style>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
@@ -855,6 +919,10 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 <button id="collectionButton" onclick="toggleCollection()">COLLECTION</button>
 <button id="achievementButton" onclick="toggleAchievements()">ACHIEVEMENTS</button>
+<button id="profileButton" onclick="openProfile()">
+    <span class="profileAvatar" id="navProfileAvatar"><span style="display:block;padding-top:13px;font-size:19px">?</span></span>
+    <span class="profileButtonText"><strong id="navProfileName">Player</strong><small>PROFILE</small></span>
+</button>
 
 
 <h1>hazbinhotel.xyz</h1>
@@ -924,6 +992,26 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     </div>
 </div>
 
+
+<div id="profilePanel" onclick="if(event.target===this)closeProfile()">
+    <div class="profileWindow">
+        <div class="profileHeader">
+            <h2>YOUR PROFILE</h2>
+            <button onclick="closeProfile()">CLOSE ✕</button>
+        </div>
+        <div class="profileEdit">
+            <div class="profileAvatar" id="profilePreview"><span style="display:block;padding-top:25px;text-align:center;font-size:30px">?</span></div>
+            <div class="profileEditFields">
+                <label for="profileNameInput">DISPLAY NAME</label>
+                <input id="profileNameInput" maxlength="20" placeholder="Enter your name" autocomplete="off">
+            </div>
+        </div>
+        <h3 class="profileSectionTitle">CHOOSE A PROFILE PICTURE · OWNED ITEMS ONLY</h3>
+        <div id="profileChoices" class="profileChoices"></div>
+        <div class="profileActions"><button onclick="saveProfile()">SAVE PROFILE</button></div>
+    </div>
+</div>
+
 <div id="variantDetailPanel" onclick="if(event.target===this)closeVariantDetail()">
     <div class="variantDetailWindow">
         <div class="variantDetailTop">
@@ -973,10 +1061,10 @@ const SETTINGS = {
         {name:"Vox",image:"reward9.png",rarity:"LEGENDARY",chance:2,color:"#ffae25"},
         {name:"Adam",image:"reward11.png",rarity:"LEGENDARY",chance:1.5,color:"#ffae25"},
         {name:"Lucifer Morningstar",image:"reward10.png",rarity:"SECRET",chance:1,color:"#ff3152"},
-        {name:"Emily",image:"heavenly1.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
-        {name:"Lute",image:"heavenly2.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
-        {name:"Sera",image:"heavenly3.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
-        {name:"Speaker of God",image:"heavenly4.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"}
+        {name:"Heavenly 1",image:"heavenly1.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
+        {name:"Heavenly 2",image:"heavenly2.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
+        {name:"Heavenly 3",image:"heavenly3.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"},
+        {name:"Heavenly 4",image:"heavenly4.png",rarity:"HEAVENLY",chance:0.15,color:"#b9eaff"}
     ]
 };
 
@@ -1033,10 +1121,12 @@ function loadSave(){
         return {
             opens:Number.isFinite(Number(data.opens)) ? Number(data.opens) : 0,
             items:data.items && typeof data.items==="object" ? data.items : {},
-            achievements:Array.isArray(data.achievements) ? data.achievements : []
+            achievements:Array.isArray(data.achievements) ? data.achievements : [],
+            profileName:typeof data.profileName==="string" ? data.profileName : "Player",
+            profileItem:typeof data.profileItem==="string" ? data.profileItem : ""
         };
     }catch{
-        return {opens:0,items:{},achievements:[]};
+        return {opens:0,items:{},achievements:[],profileName:"Player",profileItem:""};
     }
 }
 
@@ -1296,6 +1386,94 @@ function renderVariantDetail(){
     content.append(status,odds);
 }
 
+
+// ========================================
+// PLAYER PROFILE
+// ========================================
+
+function makeProfileAvatar(container,reward){
+    container.innerHTML="";
+    container.classList.remove("gold","rainbow");
+    if(!reward){
+        const mark=document.createElement("span");
+        mark.textContent="?";
+        mark.style.cssText="display:block;padding-top:13px;text-align:center;font-size:22px;color:#d7a2af";
+        container.appendChild(mark);
+        return;
+    }
+    const image=document.createElement("img");
+    image.src=reward.image;
+    image.alt=reward.name+" profile picture";
+    if(reward.variantType==="gold")container.classList.add("gold");
+    if(reward.variantType==="rainbow")container.classList.add("rainbow");
+    if(reward.variantType==="gold")image.classList.add("gold-art");
+    if(reward.variantType==="rainbow")image.classList.add("rainbow-art");
+    container.appendChild(image);
+}
+
+function getProfileReward(){
+    return SETTINGS.rewards.find(reward=>reward.name===save.profileItem && (save.items[reward.name]||0)>0) || null;
+}
+
+function updateProfileDisplay(){
+    const reward=getProfileReward();
+    document.getElementById("navProfileName").textContent=save.profileName||"Player";
+    makeProfileAvatar(document.getElementById("navProfileAvatar"),reward);
+}
+
+function openProfile(){
+    document.getElementById("profileNameInput").value=save.profileName||"Player";
+    document.getElementById("profilePanel").classList.add("open");
+    renderProfileChoices();
+    updateProfileDisplay();
+}
+
+function closeProfile(){
+    document.getElementById("profilePanel").classList.remove("open");
+}
+
+function renderProfileChoices(){
+    const root=document.getElementById("profileChoices");
+    root.innerHTML="";
+    const owned=SETTINGS.rewards.filter(reward=>(save.items[reward.name]||0)>0);
+    if(!owned.length){
+        const empty=document.createElement("div");
+        empty.className="profileEmpty";
+        empty.textContent="You haven't collected any characters yet. Open some boxes to unlock profile pictures!";
+        root.appendChild(empty);
+        return;
+    }
+    owned.forEach(reward=>{
+        const choice=document.createElement("button");
+        choice.type="button";
+        choice.className="profileChoice"+(save.profileItem===reward.name?" selected":"");
+        const avatar=document.createElement("div");
+        avatar.className="profileAvatar";
+        makeProfileAvatar(avatar,reward);
+        const name=document.createElement("span");
+        name.textContent=reward.baseName||reward.name;
+        const type=document.createElement("small");
+        type.textContent=reward.variantType==="gold"?"GOLD":reward.variantType==="rainbow"?"RAINBOW":reward.rarity;
+        choice.append(avatar,name,type);
+        choice.onclick=()=>{
+            save.profileItem=reward.name;
+            renderProfileChoices();
+            makeProfileAvatar(document.getElementById("profilePreview"),reward);
+        };
+        root.appendChild(choice);
+    });
+}
+
+function saveProfile(){
+    const input=document.getElementById("profileNameInput");
+    const name=input.value.trim().slice(0,20);
+    save.profileName=name||"Player";
+    if(save.profileItem && !(save.items[save.profileItem]>0))save.profileItem="";
+    saveProgress();
+    updateProfileDisplay();
+    closeProfile();
+}
+
 // ========================================
 // EFFECTS
 // ========================================
@@ -1526,6 +1704,7 @@ function showWinner(reward){
     saveProgress();
     renderAchievements();
     renderCollection();
+    updateProfileDisplay();
 
     // Display the winning artwork in the large central mystery-box position.
     boxImage.classList.remove("disintegrate","shake");
@@ -1597,6 +1776,7 @@ function showWinner(reward){
 updateOpenedCount();
 renderAchievements();
 renderCollection();
+updateProfileDisplay();
 </script>
 </body>
 </html>
