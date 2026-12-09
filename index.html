@@ -1266,7 +1266,8 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .bpCard{padding:14px;background:linear-gradient(155deg,#2a111c,#13080d);box-shadow:0 8px 24px #0005}
 .bpArt{position:relative;aspect-ratio:1;max-height:230px;border-radius:15px;background:radial-gradient(circle at 50% 42%,#542033 0%,#1a0b12 66%);border-color:#704052;overflow:hidden}
 .bpArt:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,#ff315222,transparent 68%);pointer-events:none}
-.bpArt img{position:relative;z-index:1;width:96%;height:96%;filter:drop-shadow(0 10px 18px #000b)}
+.bpArt img{position:relative;z-index:1;width:96%;height:96%;object-fit:contain;opacity:0;transform:scale(.72);filter:blur(5px) drop-shadow(0 10px 18px #000b);transition:opacity .65s ease,transform .8s cubic-bezier(.16,1,.3,1),filter .8s ease}
+.bpArt.revealed img{opacity:1;transform:scale(1);filter:blur(0) drop-shadow(0 10px 22px #000b)}
 .bpArt.spinning img{filter:blur(2px) brightness(1.3)}
 .bpArt.revealed{animation:battleRevealCard .8s cubic-bezier(.16,1,.3,1);box-shadow:0 0 34px var(--reveal-glow,#ff5268),inset 0 0 28px #ffffff12}
 @keyframes battleRevealCard{0%{transform:scale(.72) rotate(-9deg);filter:brightness(3) blur(8px)}45%{transform:scale(1.12) rotate(4deg);filter:brightness(1.8) blur(0)}72%{transform:scale(.96) rotate(-2deg)}100%{transform:scale(1);filter:brightness(1)}}
@@ -1283,19 +1284,28 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .bhRow{padding:10px;border-color:#603043}
 .bhCell img{width:42px;height:42px;flex-basis:42px}
 #battleMessage{font-size:11px}
-#battleRevealOverlay{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:18px;background:#080208df;backdrop-filter:blur(13px);opacity:0;pointer-events:none;transition:opacity .22s ease}
-#battleRevealOverlay.show{opacity:1;pointer-events:auto}
-.battleRevealWindow{position:relative;width:min(440px,94vw);padding:26px 22px 22px;text-align:center;border:1px solid var(--reveal-color,#ff5268);border-radius:22px;background:radial-gradient(ellipse at 50% 30%,#ff315222,transparent 60%),linear-gradient(155deg,#32101f,#10070c 78%);box-shadow:0 0 70px #ff526855,0 24px 90px #000c;transform:translateY(28px) scale(.78);transition:transform .55s cubic-bezier(.16,1,.3,1);overflow:hidden}
-#battleRevealOverlay.show .battleRevealWindow{transform:none}
-.battleRevealWindow:before{content:"";position:absolute;inset:-40%;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--reveal-color,#ff5268) 0 4deg,transparent 4deg 13deg);opacity:.12;animation:battleRays 18s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 12%,transparent 67%);mask-image:radial-gradient(circle,#000 12%,transparent 67%)}
+#battleRevealOverlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,2,8,.94);backdrop-filter:blur(0);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s ease,backdrop-filter .7s ease,visibility 0s linear .6s}
+#battleRevealOverlay.show{opacity:1;visibility:visible;pointer-events:auto;backdrop-filter:blur(15px);transition:opacity .55s ease,backdrop-filter .7s ease,visibility 0s}
+.battleRevealWindow{position:relative;isolation:isolate;width:min(490px,94vw);padding:30px 24px 26px;text-align:center;border:1px solid var(--reveal-color,#ff5268);border-radius:24px;background:radial-gradient(ellipse at 50% 38%,var(--reveal-halo,#ff315233),transparent 58%),linear-gradient(155deg,#32101f,#10070c 78%);box-shadow:0 0 90px var(--reveal-halo,#ff526855),0 24px 90px #000c;transform:translateY(48px) scale(.72);opacity:0;transition:transform .72s cubic-bezier(.16,1,.3,1),opacity .45s ease;overflow:hidden}
+#battleRevealOverlay.show .battleRevealWindow{transform:translateY(0) scale(1);opacity:1}
+.battleRevealWindow:before{content:"";position:absolute;z-index:-1;inset:-45%;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--reveal-color,#ff5268) 0 3deg,transparent 3deg 12deg);opacity:0;animation:battleRays 14s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 10%,transparent 68%);mask-image:radial-gradient(circle,#000 10%,transparent 68%);transition:opacity .8s ease}
+#battleRevealOverlay.show .battleRevealWindow:before{opacity:.2}
 @keyframes battleRays{to{transform:rotate(360deg)}}
-.battleRevealLabel{position:relative;color:var(--reveal-color,#ff8297);font-size:11px;font-weight:900;letter-spacing:4px}
-.battleRevealArt{position:relative;width:min(270px,70vw);height:min(270px,70vw);object-fit:contain;margin:10px auto 5px;filter:drop-shadow(0 0 30px var(--reveal-color,#ff5268));animation:battleArtEntrance .9s cubic-bezier(.16,1,.3,1) both}
-@keyframes battleArtEntrance{0%{opacity:0;transform:scale(.25) rotate(-18deg);filter:brightness(4) blur(12px)}55%{opacity:1;transform:scale(1.13) rotate(5deg)}100%{transform:scale(1);filter:drop-shadow(0 0 30px var(--reveal-color,#ff5268))}}
-.battleRevealName{position:relative;margin:8px 0 4px;font-size:clamp(20px,5vw,28px);letter-spacing:2px}
-.battleRevealRarity{position:relative;display:inline-block;margin-top:5px;padding:7px 14px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:2px}
-.battleRevealValue{position:relative;margin-top:12px;color:#f6d9e1;font-size:13px}
-.battleRevealValue strong{color:#ffd34f;font-size:22px}
+.battleRevealLabel{position:relative;color:var(--reveal-color,#ff8297);font-size:11px;font-weight:900;letter-spacing:5px;opacity:0;transform:translateY(12px);transition:opacity .45s ease .2s,transform .45s ease .2s}
+#battleRevealOverlay.show .battleRevealLabel{opacity:1;transform:none}
+.battleRevealArt{position:relative;display:block;width:min(290px,70vw);height:min(290px,70vw);object-fit:contain;margin:14px auto 8px;opacity:0;transform:translateY(24px) scale(.35) rotate(-12deg);filter:brightness(2.8) blur(14px) drop-shadow(0 0 0 transparent)}
+#battleRevealOverlay.show .battleRevealArt{animation:battleArtEntrance 1.25s cubic-bezier(.16,1,.3,1) .12s both}
+@keyframes battleArtEntrance{0%{opacity:0;transform:translateY(24px) scale(.35) rotate(-12deg);filter:brightness(3) blur(14px) drop-shadow(0 0 0 transparent)}48%{opacity:1;transform:translateY(-8px) scale(1.13) rotate(4deg);filter:brightness(1.8) blur(0) drop-shadow(0 0 45px var(--reveal-color,#ff5268))}72%{transform:translateY(0) scale(.96) rotate(-1deg)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1) blur(0) drop-shadow(0 0 34px var(--reveal-color,#ff5268))}}
+.battleRevealName{position:relative;margin:8px 0 4px;font-size:clamp(22px,5vw,30px);letter-spacing:2px;opacity:0;transform:translateY(16px);transition:opacity .5s ease .55s,transform .5s cubic-bezier(.16,1,.3,1) .55s}
+#battleRevealOverlay.show .battleRevealName{opacity:1;transform:none}
+.battleRevealRarity{position:relative;display:inline-block;margin-top:7px;padding:8px 16px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:2px;opacity:0;transform:scale(.7);transition:opacity .45s ease .78s,transform .45s cubic-bezier(.16,1,.3,1) .78s}
+#battleRevealOverlay.show .battleRevealRarity{opacity:1;transform:scale(1)}
+.battleRevealValue{position:relative;margin-top:14px;color:#f6d9e1;font-size:13px;opacity:0;transform:translateY(10px);transition:opacity .45s ease .95s,transform .45s ease .95s}
+#battleRevealOverlay.show .battleRevealValue{opacity:1;transform:none}
+.battleRevealValue strong{color:#ffd34f;font-size:23px}
+#battleRevealOverlay:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,#fff8 0,transparent 35%);opacity:0}
+#battleRevealOverlay.show.flash:after{animation:battleRevealFlash .65s ease-out}
+@keyframes battleRevealFlash{0%{opacity:.75}100%{opacity:0}}
 @media(max-width:700px){#battleSection{width:calc(100vw - 18px);margin:45px auto 210px;padding:13px}.battleGrid{grid-template-columns:1fr}.battleWide{grid-column:auto}.battleTitle{margin-bottom:14px}#battlePlayers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bpCard{padding:9px}.bpTop{gap:6px}.bpWho strong{font-size:10px}.bpArt{max-height:none}.bpItem{font-size:11px}.bpMeta{font-size:8px}.battleRoomTop{align-items:flex-start}}
 
 </style>
@@ -3219,40 +3229,63 @@ function spinBattleCard(c,reward,p,done){
 // Sound and screen flash when your own pull is revealed
 let battleRevealTimer=null;
 function battleReveal(reward,p){
-    if(!battle.data || p.user_id!==battle.data.me || !reward) return;
+    // Compare IDs as strings: API responses can return UUIDs in different JS types.
+    const me=battle.data && battle.data.me;
+    if(!me || String(p.user_id)!==String(me)) return;
+
+    const shownName=reward ? reward.name : (p.item_name || "Mystery Character");
+    const image=reward ? reward.image : "";
     const rank=RARITY_RANK[p.rarity]??0;
     const special=p.variant!=="normal";
-    const color=p.variant==="gold"?"#ffd34f":reward.color||"#ff5268";
+    const color=p.variant==="gold"?"#ffd34f":(reward && reward.color)||"#ff5268";
     playSound((rank>=4||special)?"rare":"win");
     if(rank>=2||special) triggerBurst(color,rank+(special?2:0));
 
-    // Dramatic character reveal, matching the original case-opening presentation.
     const overlay=document.getElementById("battleRevealOverlay");
     const art=document.getElementById("battleRevealArt");
     const name=document.getElementById("battleRevealName");
     const rarity=document.getElementById("battleRevealRarity");
     const value=document.getElementById("battleRevealValue");
-    overlay.style.setProperty("--reveal-color",color);
-    art.src=reward.image;
-    art.alt=reward.name;
-    art.className="battleRevealArt"+(p.variant==="gold"?" gold-art":p.variant==="rainbow"?" rainbow-art":"");
-    name.textContent=reward.name;
+
+    clearTimeout(battleRevealTimer);
+    overlay.classList.remove("show","flash");
+    overlay.setAttribute("aria-hidden","true");
+
+    // Reset the artwork animation before revealing the overlay, so it cannot
+    // finish while hidden.
+    art.className="battleRevealArt";
+    art.removeAttribute("src");
+    art.alt=shownName;
+    name.textContent=shownName;
     name.style.color=color;
-    rarity.textContent=p.rarity+(p.variant==="gold"?" · GOLD":p.variant==="rainbow"?" · RAINBOW":"");
+    rarity.textContent=(p.rarity||"CHARACTER")+(p.variant==="gold"?" · GOLD":p.variant==="rainbow"?" · RAINBOW":"");
     rarity.style.color=color;
     value.textContent=fmt(p.value);
-    overlay.classList.remove("show");
-    void overlay.offsetWidth;
-    overlay.classList.add("show");
-    overlay.setAttribute("aria-hidden","false");
-    createParticles(rank>=4||special?100:45,color);
-    clearTimeout(battleRevealTimer);
-    battleRevealTimer=setTimeout(()=>{
-        overlay.classList.remove("show");
-        overlay.setAttribute("aria-hidden","true");
-    },2600);
-}
+    overlay.style.setProperty("--reveal-color",color);
+    overlay.style.setProperty("--reveal-halo",color+"55");
 
+    const revealNow=()=>{
+        void overlay.offsetWidth;
+        overlay.classList.add("show","flash");
+        overlay.setAttribute("aria-hidden","false");
+        if(image){
+            art.src=image;
+            art.className="battleRevealArt"+(p.variant==="gold"?" gold-art":p.variant==="rainbow"?" rainbow-art":"");
+            art.style.visibility="visible";
+            art.onerror=()=>{ art.style.visibility="hidden"; };
+        }else{
+            art.style.visibility="hidden";
+        }
+        createParticles(rank>=4||special?110:60,color);
+        battleRevealTimer=setTimeout(()=>{
+            overlay.classList.remove("show","flash");
+            overlay.setAttribute("aria-hidden","true");
+            art.style.visibility="";
+        },3600);
+    };
+
+    requestAnimationFrame(()=>requestAnimationFrame(revealNow));
+}
 function updateBattleTotals(){
     const d=battle.data;
     if(!d) return;
