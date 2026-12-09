@@ -692,7 +692,60 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 
 #result.reveal img {
-    animation:rewardGlow 2.6s ease-out forwards;
+    animation:rewardPop 1.1s cubic-bezier(.16,1,.3,1) both,
+              rewardIdle 3.2s ease-in-out 1.1s infinite;
+}
+#result.reveal img.rainbow-art {
+    animation:rewardPop 1.1s cubic-bezier(.16,1,.3,1) both,
+              rewardIdle 3.2s ease-in-out 1.1s infinite,
+              rainbowHue 3.2s linear infinite;
+}
+#result.reveal img.gold-art {
+    filter:sepia(1) saturate(2.4) hue-rotate(350deg) brightness(1.12) drop-shadow(0 0 25px #ffd34f);
+}
+@keyframes rewardPop {
+    0%   { opacity:0; transform:translateY(-140px) scale(2.8) rotate(-28deg); }
+    55%  { opacity:1; transform:translateY(10px) scale(.88) rotate(7deg); }
+    78%  { transform:translateY(-6px) scale(1.1) rotate(-3deg); }
+    100% { opacity:1; transform:none; }
+}
+@keyframes rewardIdle {
+    0%,100% { transform:translateY(0) rotate(0deg) scale(1); }
+    25%     { transform:translateY(-8px) rotate(-2.5deg) scale(1.03); }
+    50%     { transform:translateY(-16px) rotate(0deg) scale(1.05); }
+    75%     { transform:translateY(-8px) rotate(2.5deg) scale(1.03); }
+}
+/* PRIZE EFFECTS */
+.fx { position:absolute; left:50%; top:52%; pointer-events:none; z-index:-1; }
+.fxGlow {
+    width:380px; height:380px; margin:-190px 0 0 -190px; border-radius:50%;
+    background:radial-gradient(circle,currentColor 0%,transparent 65%);
+    animation:fxPulse 1.8s ease-in-out infinite alternate;
+}
+@keyframes fxPulse { from{transform:scale(.85);opacity:.25} to{transform:scale(1.15);opacity:.55} }
+.fxRing {
+    width:40px; height:40px; margin:-20px 0 0 -20px; border:3px solid currentColor;
+    border-radius:50%; box-shadow:0 0 18px currentColor; opacity:0;
+    animation:fxRing 2.6s ease-out infinite;
+}
+@keyframes fxRing { 0%{transform:scale(.3);opacity:.9} 100%{transform:scale(11);opacity:0} }
+.fxOrbit { width:0; height:0; animation:fxSpin 9s linear infinite; }
+.fxOrbit.rev { animation-duration:14s; animation-direction:reverse; }
+@keyframes fxSpin { to{transform:rotate(360deg)} }
+.fxStar {
+    position:absolute; width:12px; height:12px; margin:-6px; background:currentColor;
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    filter:drop-shadow(0 0 6px currentColor);
+    animation:fxTwinkle 1.1s ease-in-out infinite alternate;
+}
+@keyframes fxTwinkle { from{opacity:.3;scale:.5} to{opacity:1;scale:1.5} }
+.nameLetter {
+    display:inline-block; opacity:0;
+    animation:letterIn .55s cubic-bezier(.2,1.5,.4,1) forwards;
+}
+@keyframes letterIn {
+    from { opacity:0; transform:translateY(34px) scale(.3) rotate(10deg); }
+    to   { opacity:1; transform:none; }
 }
 
 @keyframes rewardReveal {
@@ -2751,6 +2804,37 @@ function startRoulette(){
 // WINNER AND DISINTEGRATION
 // ========================================
 
+function buildRewardFx(reward,rank,special){
+    result.querySelectorAll(".fx").forEach(e=>e.remove());
+    const color=reward.variantType==="gold"?"#ffd34f":reward.color;
+    const mk=(cls)=>{
+        const d=document.createElement("div");
+        d.className="fx "+cls;
+        d.style.color=color;
+        result.appendChild(d);
+        return d;
+    };
+    mk("fxGlow");
+    const rings=rank>=4||special?3:rank>=2?2:1;
+    for(let i=0;i<rings;i++){
+        const r=mk("fxRing");
+        r.style.animationDelay=(i*0.8)+"s";
+    }
+    const addOrbit=(count,radius,rev)=>{
+        const orbit=mk("fxOrbit"+(rev?" rev":""));
+        for(let i=0;i<count;i++){
+            const star=document.createElement("div");
+            star.className="fxStar";
+            star.style.transform="rotate("+(360/count*i)+"deg) translateX("+radius+"px)";
+            star.style.animationDelay=(Math.random()*1.1)+"s";
+            orbit.appendChild(star);
+        }
+    };
+    const n=rank>=4||special?14:rank>=2?9:5;
+    addOrbit(n,150,false);
+    if(rank>=3||special) addOrbit(Math.ceil(n*0.7),205,true);
+}
+
 function showWinner(reward){
     stopTileTracker();
     const rank=RARITY_RANK[reward.rarity]??0;
@@ -2791,16 +2875,22 @@ function showWinner(reward){
     boxImage.src=reward.image;
     document.getElementById("cracks").style.display="none";
 
-    document.getElementById("resultName").textContent=reward.name;
-    document.getElementById("resultName").style.color=reward.color;
+    const nameEl=document.getElementById("resultName");
+    nameEl.textContent="";
+    [...reward.name].forEach((ch,i)=>{
+        const s=document.createElement("span");
+        s.className="nameLetter";
+        s.textContent=ch===" "?"\u00a0":ch;
+        s.style.animationDelay=(0.5+i*0.04)+"s";
+        nameEl.appendChild(s);
+    });
+    nameEl.style.color=reward.color;
 
     document.getElementById("resultImage").src=reward.image;
     document.getElementById("resultImage").classList.toggle("rainbow-art",reward.variantType==="rainbow");
     document.getElementById("resultImage").classList.toggle("gold-art",reward.variantType==="gold");
     document.getElementById("resultImage").style.color=reward.color;
-    document.getElementById("resultImage").style.animation=reward.variantType==="rainbow"
-        ? "rewardGlow 2.6s ease-out forwards, rainbowHue 3.2s linear infinite"
-        : "";
+    document.getElementById("resultImage").style.animation="";
 
     // Light rays behind the prize for rare pulls
     const rays=document.getElementById("rays");
@@ -2822,6 +2912,7 @@ function showWinner(reward){
     result.style.display="block";
     void result.offsetWidth;
     result.classList.add("reveal");
+    buildRewardFx(reward,rank,special);
 
     // Bigger pulls get a screen flash, and the best ones shake the box
     if(rank>=2 || special) triggerBurst(reward.variantType==="gold"?"#ffd34f":reward.color,rank+(special?2:0));
