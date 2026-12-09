@@ -603,7 +603,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     font-weight:bold;
 }
 
-/* REWARD REVEAL: one smooth fade/scale-in, transform + opacity only */
+/* REWARD REVEAL: motion is driven by the PrizeFX canvas + spring engine in JS */
 
 #result {
     display:none;
@@ -620,32 +620,25 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     gap:4px;
     pointer-events:none;
 }
+#result.reveal { display:flex; }
+#result .rays { display:none; }
 
-#result.reveal {
-    display:flex;
-    animation:revealIn .9s cubic-bezier(.34,1.4,.64,1) both;
+#result img {
+    width:245px;
+    height:245px;
+    object-fit:contain;
+    opacity:0;
     will-change:transform,opacity;
 }
+#result img.gold-art { filter:sepia(1) saturate(2.4) hue-rotate(350deg) brightness(1.12); }
+#result img.rainbow-art { animation:none; filter:saturate(1.6); }
 
-@keyframes revealIn {
-    from { opacity:0; transform:translateY(16px) scale(.88); }
-    to   { opacity:1; transform:none; }
+#rarityFlash, #resultRarity {
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .7s ease, transform 1s cubic-bezier(.22,1,.36,1);
+    will-change:transform,opacity;
 }
-
-/* static soft glow behind the prize (not animated) */
-#result .rays {
-    position:absolute;
-    left:50%;
-    top:50%;
-    width:520px;
-    height:520px;
-    margin:-260px 0 0 -260px;
-    z-index:-1;
-    border-radius:50%;
-    background:radial-gradient(circle,currentColor 0%,transparent 65%);
-    opacity:.3;
-}
-
 #rarityFlash {
     display:inline-block;
     margin:0 auto 12px;
@@ -655,32 +648,30 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     font-size:19px;
     font-weight:900;
     letter-spacing:3px;
+    text-shadow:0 0 14px currentColor;
 }
-
-#result img {
-    width:245px;
-    height:245px;
-    object-fit:contain;
-}
-#result img.gold-art {
-    filter:sepia(1) saturate(2.4) hue-rotate(350deg) brightness(1.12);
-}
-#result img.rainbow-art {
-    animation:none;
-    filter:saturate(1.8);
-}
-
 #result h2 {
     margin:0;
     font-size:clamp(20px,3vw,29px);
     letter-spacing:3px;
+    text-shadow:0 0 22px currentColor;
 }
-
 #result p {
     margin:0;
     font-size:16px;
     letter-spacing:4px;
 }
+.nameLetter {
+    display:inline-block;
+    opacity:0;
+    transform:translateY(26px) scale(.7);
+    transition:opacity .55s ease, transform .9s cubic-bezier(.34,1.56,.64,1);
+    will-change:transform,opacity;
+}
+#result.show .nameLetter,
+#result.show #rarityFlash,
+#result.show #resultRarity { opacity:1; transform:none; }
+#result.hiding *, #result.hiding .nameLetter { transition-delay:0s !important; transition-duration:.5s !important; }
 
 /* BOX CHARGE-UP, SCREEN BURST AND SHAKE */
 .box-area.charge1 .aura { opacity:.6; animation-duration:1.6s; }
@@ -2709,12 +2700,284 @@ function startRoulette(){
 // WINNER AND DISINTEGRATION
 // ========================================
 
+// ========================================
+// PRIZE REVEAL ENGINE: canvas particles + spring physics
+// ========================================
+const PrizeFX=(()=>{
+    const TOTAL=5.4, CHARGE=0.85;
+    const cache={};
+    const rnd=(a,b)=>a+Math.random()*(b-a);
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const easeOut=u=>1-Math.pow(1-u,3);
+    const easeIn=u=>u*u*u;
+    const rgb=h=>{h=h.replace("#","");const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255];};
+    const rgba=(h,a)=>{const [r,g,b]=rgb(h);return "rgba("+r+","+g+","+b+","+a+")";};
+
+    function sprite(color){
+        if(cache[color]) return cache[color];
+        const c=document.createElement("canvas"); c.width=c.height=128;
+        const g=c.getContext("2d"); const [r,gg,b]=rgb(color);
+        const grad=g.createRadialGradient(64,64,0,64,64,64);
+        grad.addColorStop(0,"rgba(255,255,255,1)");
+        grad.addColorStop(.18,"rgba("+Math.min(255,r+90)+","+Math.min(255,gg+90)+","+Math.min(255,b+90)+",.95)");
+        grad.addColorStop(.5,"rgba("+r+","+gg+","+b+",.4)");
+        grad.addColorStop(1,"rgba("+r+","+gg+","+b+",0)");
+        g.fillStyle=grad; g.fillRect(0,0,128,128);
+        return cache[color]=c;
+    }
+    function palette(reward){
+        if(reward.variantType==="rainbow") return ["#ff3b3b","#ffb43b","#f5ef42","#4bdb70","#42cfff","#8d5bff","#ff3bba"];
+        if(reward.variantType==="gold") return ["#ffd34f","#ffe9a0","#ffb52e","#fff4c8"];
+        return [reward.color,reward.color,"#ffffff",reward.color];
+    }
+
+    let raf=0, st=null;
+    function stop(){
+        if(raf) cancelAnimationFrame(raf);
+        raf=0;
+        if(st){ st.back.remove(); st.front.remove(); st=null; }
+    }
+
+    function play(reward,rank,special,hooks){
+        stop();
+        const I=Math.min(1,0.42+rank*0.09+(special?0.22:0));
+        const pal=palette(reward);
+        const img=document.getElementById("resultImage");
+        const mk=z=>{
+            const c=document.createElement("canvas");
+            c.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:"+z;
+            document.body.appendChild(c); return c;
+        };
+        const back=mk(3), front=mk(12);
+        const bctx=back.getContext("2d"), fctx=front.getContext("2d");
+        const dpr=Math.min(2,window.devicePixelRatio||1);
+        const W=window.innerWidth, H=window.innerHeight;
+        [back,front].forEach(c=>{c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);});
+        st={back,front};
+
+        // measure where the prize sits (before any transform is applied)
+        img.style.transform="none"; img.style.opacity="0";
+        const ir=img.getBoundingClientRect();
+        const cx0=ir.left+ir.width/2, cy0=ir.top+ir.height/2;
+        const sx0=window.scrollX, sy0=window.scrollY;
+        img.style.transform="translate3d(0,46px,0) scale(.12)";
+
+        const R=Math.max(520,Math.min(W,H)*0.95);
+        const rayGrad=c=>{
+            const g=bctx.createRadialGradient(0,0,0,0,0,R);
+            g.addColorStop(0,rgba(c,.9)); g.addColorStop(.55,rgba(c,.28)); g.addColorStop(1,rgba(c,0));
+            return g;
+        };
+        const rg1=rayGrad(pal[0]), rg2=rayGrad(pal[2%pal.length]);
+
+        const parts=[], stars=[], motes=[], rings=[];
+        let t=0, last=performance.now(), burst=false, hid=false, acc=0, embAcc=0, fade=1;
+        let s=.12, sv=0, rot=-.35, rv=0, yo=46, yv=0;
+        const pick=()=>pal[(Math.random()*pal.length)|0];
+
+        function spr(ctx,color,x,y,size,a){
+            if(a<=.004||size<=0) return;
+            ctx.globalAlpha=Math.min(1,a)*fade;
+            ctx.drawImage(sprite(color),x-size/2,y-size/2,size,size);
+        }
+        function star(ctx,x,y,r,rot2,color,a){
+            ctx.globalAlpha=clamp(a,0,1)*fade;
+            ctx.fillStyle=color;
+            ctx.beginPath();
+            for(let i=0;i<8;i++){
+                const ang=rot2+i*Math.PI/4, rr=i%2===0?r:r*.2;
+                ctx.lineTo(x+Math.cos(ang)*rr,y+Math.sin(ang)*rr);
+            }
+            ctx.closePath(); ctx.fill();
+        }
+        function rays(cx,cy,n,rotation,grad,a){
+            bctx.save();
+            bctx.translate(cx,cy);
+            bctx.globalAlpha=a*fade;
+            bctx.fillStyle=grad;
+            const half=Math.PI/n*.4;
+            for(let i=0;i<n;i++){
+                const ang=i*Math.PI*2/n+rotation;
+                bctx.beginPath();
+                bctx.moveTo(0,0);
+                bctx.lineTo(Math.cos(ang-half)*R,Math.sin(ang-half)*R);
+                bctx.lineTo(Math.cos(ang+half)*R,Math.sin(ang+half)*R);
+                bctx.closePath(); bctx.fill();
+            }
+            bctx.restore();
+        }
+
+        function doBurst(cx,cy){
+            if(hooks&&hooks.onBurst) hooks.onBurst();
+            const nr=2+Math.round(I*2);
+            for(let i=0;i<nr;i++) rings.push({delay:i*.16,maxR:(300+i*80)*(.7+.5*I),c:pal[i%pal.length]});
+            const n=Math.round(90+170*I);
+            for(let i=0;i<n;i++){
+                const a=rnd(0,Math.PI*2), sp=rnd(120,560)*(.6+.6*I);
+                parts.push({k:"b",born:t,life:rnd(.9,1.9),x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,g:70,size:rnd(14,34),c:pick()});
+            }
+            const ns=Math.round(10+22*I);
+            for(let i=0;i<ns;i++){
+                const a=rnd(0,Math.PI*2), sp=rnd(60,320);
+                stars.push({born:t,life:rnd(1.4,2.6),x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,size:rnd(9,21),rot:rnd(0,6.28),spin:rnd(-2,2),seed:rnd(0,6.28),c:pick()});
+            }
+            if(rank>=2||special){
+                const nm=Math.round(5+7*I);
+                for(let i=0;i<nm;i++){
+                    const rx=rnd(150,215);
+                    motes.push({a0:rnd(0,6.283),rx,ry:rx*.42,sp:rnd(.9,1.6)*(Math.random()<.5?-1:1),size:rnd(14,24),c:pick()});
+                }
+            }
+        }
+
+        function frame(now){
+            raf=requestAnimationFrame(frame);
+            let dt=(now-last)/1000; last=now;
+            if(!(dt>0)) dt=.016;
+            dt=Math.min(dt,1/30);
+            t+=dt;
+            const tb=t-CHARGE;
+            fade=clamp((TOTAL-t)/.7,0,1);
+            const cx=cx0+(sx0-window.scrollX), cy=cy0+(sy0-window.scrollY);
+
+            bctx.setTransform(dpr,0,0,dpr,0,0); bctx.clearRect(0,0,W,H); bctx.globalCompositeOperation="lighter";
+            fctx.setTransform(dpr,0,0,dpr,0,0); fctx.clearRect(0,0,W,H); fctx.globalCompositeOperation="lighter";
+
+            if(!burst && tb>=0){ burst=true; doBurst(cx,cy); }
+
+            // ---------- back layer ----------
+            if(!burst){
+                const u=t/CHARGE;
+                spr(bctx,pal[0],cx,cy,(90+330*easeIn(u))*(.6+.6*I),.2+.7*u);
+                spr(bctx,"#ffffff",cx,cy,30+120*easeIn(u),.15+.8*u*u);
+            }else{
+                const fl=Math.max(0,1-tb/.6);
+                if(fl>0){
+                    spr(bctx,"#ffffff",cx,cy,500+tb*900,fl*.95);
+                    spr(bctx,pal[0],cx,cy,900*(.6+.5*I)+tb*1100,fl*.8);
+                }
+                rings.forEach((r,i)=>{
+                    const u=(tb-r.delay)/1.15;
+                    if(u<0||u>1) return;
+                    bctx.globalAlpha=(1-u)*.9*fade;
+                    bctx.lineWidth=2+(1-u)*(8*I+3);
+                    bctx.strokeStyle=r.c;
+                    bctx.beginPath();
+                    bctx.arc(cx,cy,30+easeOut(u)*r.maxR,0,Math.PI*2);
+                    bctx.stroke();
+                });
+                const gA=clamp(tb/.7,0,1);
+                spr(bctx,pal[0],cx,cy,520+Math.sin(t*2.1)*26,.34*gA);
+                spr(bctx,pal[1%pal.length],cx,cy,860,.12*gA);
+                const rA=clamp(tb/.9,0,1)*(.1+.14*I);
+                rays(cx,cy,10+Math.round(I*4),t*.22,rg1,rA);
+                if(I>=.6) rays(cx,cy,8,-t*.15+.4,rg2,rA*.8);
+            }
+
+            // ---------- spawners ----------
+            if(t<CHARGE-.14){
+                acc+=dt*(150+250*I);
+                while(acc>=1){
+                    acc--;
+                    parts.push({k:"in",born:t,life:CHARGE-t-.02,a0:rnd(0,6.283),r0:rnd(240,440),spin:rnd(1.8,2.8),size:rnd(14,30),c:pick()});
+                }
+            }
+            if(tb>.3 && t<TOTAL-.8){
+                embAcc+=dt*(28+60*I);
+                while(embAcc>=1){
+                    embAcc--;
+                    parts.push({k:"e",born:t,life:rnd(2.2,3.8),x:cx+rnd(-200,200),y:cy+rnd(30,230),vy:-rnd(35,95),ph:rnd(0,6.28),size:rnd(9,19),c:pick()});
+                }
+            }
+
+            // ---------- front layer: particles ----------
+            let w=0;
+            for(let i=0;i<parts.length;i++){
+                const p=parts[i];
+                const u=(t-p.born)/p.life;
+                if(u>=1) continue;
+                if(p.k==="in"){
+                    for(let k=0;k<3;k++){
+                        const uu=u-k*.035;
+                        if(uu<0) break;
+                        const r=p.r0*(1-easeIn(uu)), a=p.a0+p.spin*uu;
+                        spr(fctx,p.c,cx+Math.cos(a)*r,cy+Math.sin(a)*r,(p.size*(1-.45*uu)+6)*(1-k*.22),(.25+.75*u)*(1-k*.3));
+                    }
+                }else if(p.k==="b"){
+                    const f=Math.pow(.16,dt);
+                    p.vx*=f; p.vy=p.vy*f+p.g*dt;
+                    p.x+=p.vx*dt; p.y+=p.vy*dt;
+                    for(let k=0;k<3;k++){
+                        spr(fctx,p.c,p.x-p.vx*.016*k*1.6,p.y-p.vy*.016*k*1.6,p.size*(1-u*.6)*(1-k*.18),Math.pow(1-u,1.4)*(1-k*.3));
+                    }
+                }else{
+                    p.y+=p.vy*dt;
+                    p.x+=Math.sin(t*1.8+p.ph)*22*dt;
+                    spr(fctx,p.c,p.x,p.y,p.size,Math.pow(Math.sin(Math.PI*u),.8)*.9);
+                }
+                parts[w++]=p;
+            }
+            parts.length=w;
+
+            // stars
+            w=0;
+            for(let i=0;i<stars.length;i++){
+                const p=stars[i];
+                const u=(t-p.born)/p.life;
+                if(u>=1) continue;
+                const f=Math.pow(.3,dt);
+                p.vx*=f; p.vy=p.vy*f+25*dt;
+                p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.spin*dt;
+                const tw=.6+.4*Math.sin(t*16+p.seed);
+                const a=Math.min(1,u*8)*(1-u)*tw;
+                spr(fctx,p.c,p.x,p.y,p.size*3.2,a*.6);
+                star(fctx,p.x,p.y,p.size*(.7+.3*tw),p.rot,"#ffffff",a);
+                stars[w++]=p;
+            }
+            stars.length=w;
+
+            // orbiting motes
+            if(tb>.4){
+                const oa=clamp((tb-.4)/.7,0,1);
+                motes.forEach(m=>{
+                    for(let k=0;k<3;k++){
+                        const ang=m.a0+m.sp*(tb-k*.07);
+                        const depth=.75+.25*Math.sin(ang);
+                        spr(fctx,m.c,cx+Math.cos(ang)*m.rx,cy+Math.sin(ang)*m.ry-10,m.size*depth*(1-k*.2),oa*(1-k*.35)*depth);
+                    }
+                });
+            }
+
+            // ---------- the prize: spring-driven motion ----------
+            if(burst){
+                const h=dt/2;
+                for(let k=0;k<2;k++){
+                    sv+=(-150*(s-1)-10.5*sv)*h; s+=sv*h;
+                    rv+=(-95*rot-8*rv)*h; rot+=rv*h;
+                    yv+=(-110*yo-9*yv)*h; yo+=yv*h;
+                }
+                const fa=clamp((tb-.7)/1.1,0,1);
+                const fy=Math.sin(t*1.6)*9*fa, fr=Math.sin(t*1.05)*1.3*fa, fs=1+Math.sin(t*1.6+1)*.012*fa;
+                img.style.transform="translate3d(0,"+(yo+fy).toFixed(2)+"px,0) rotate("+(rot*57.2958+fr).toFixed(2)+"deg) scale("+(s*fs).toFixed(4)+")";
+                img.style.opacity=(clamp(tb/.22,0,1)*Math.min(1,fade*1.4)).toFixed(3);
+            }
+
+            if(!hid && t>=TOTAL-.65){
+                hid=true;
+                result.classList.add("hiding");
+                result.classList.remove("show");
+            }
+            if(t>=TOTAL) stop();
+        }
+        raf=requestAnimationFrame(frame);
+    }
+    return {play,stop,TOTAL};
+})();
+
 function showWinner(reward){
     stopTileTracker();
     const rank=RARITY_RANK[reward.rarity]??0;
     const special=reward.variantType==="gold" || reward.variantType==="rainbow";
-    playSound((rank>=4 || special)?"rare":"win");
-
     // Winning tile glows and pulses where it stopped
     const winningTile=track.children[45];
     if(winningTile){
@@ -2737,7 +3000,7 @@ function showWinner(reward){
     renderCollection();
     updateProfileDisplay();
 
-    // Hide the box while the prize is shown (no extra image swap)
+    // Hide the box while the prize is revealed
     boxImage.classList.remove("disintegrate","shake","rainbow-art","gold-art");
     boxImage.style.cursor="default";
     boxImage.style.animation="none";
@@ -2745,7 +3008,14 @@ function showWinner(reward){
     document.getElementById("cracks").style.display="none";
 
     const nameEl=document.getElementById("resultName");
-    nameEl.textContent=reward.name;
+    nameEl.textContent="";
+    [...reward.name].forEach((ch,i)=>{
+        const sp=document.createElement("span");
+        sp.className="nameLetter";
+        sp.textContent=ch===" "?"\u00a0":ch;
+        sp.style.transitionDelay=(0.3+i*0.04)+"s";
+        nameEl.appendChild(sp);
+    });
     nameEl.style.color=reward.color;
 
     const img=document.getElementById("resultImage");
@@ -2753,33 +3023,42 @@ function showWinner(reward){
     img.classList.toggle("rainbow-art",reward.variantType==="rainbow");
     img.classList.toggle("gold-art",reward.variantType==="gold");
 
-    const rays=document.getElementById("rays");
-    rays.style.color=reward.variantType==="gold"?"#ffd34f":reward.color;
-    rays.style.display="block";
-
     const rarityFlash=document.getElementById("rarityFlash");
     rarityFlash.textContent=reward.rarity+(reward.variantType==="gold"?" · GOLD":reward.variantType==="rainbow"?" · RAINBOW":"");
     rarityFlash.style.color=reward.color;
-    rarityFlash.style.opacity="1";
-    rarityFlash.style.transform="none";
+    rarityFlash.style.transitionDelay="0.1s";
 
-    document.getElementById("resultRarity").textContent=getRewardOdds(reward);
-    document.getElementById("resultRarity").style.color=reward.color;
+    const odds=document.getElementById("resultRarity");
+    odds.textContent=getRewardOdds(reward);
+    odds.style.color=reward.color;
+    odds.style.transitionDelay="0.9s";
 
-    result.classList.remove("reveal");
+    result.classList.remove("reveal","show","hiding");
     result.style.display="flex";
     void result.offsetWidth;
     result.classList.add("reveal");
 
-    status.textContent="YOU WON!";
+    status.textContent="THE BOX ERUPTS...";
+    playSound("spin");
+    PrizeFX.play(reward,rank,special,{
+        onBurst(){
+            playSound((rank>=4||special)?"rare":"win");
+            result.classList.add("show");
+            status.textContent="YOU WON!";
+            if(rank>=2||special) triggerBurst(reward.variantType==="gold"?"#ffd34f":reward.color,rank+(special?2:0));
+        }
+    });
 
     // Bring box back for another opening
     setTimeout(()=>{
         clicks=0;
         opening=false;
 
-        result.classList.remove("reveal");
+        PrizeFX.stop();
+        result.classList.remove("reveal","show","hiding");
         result.style.display="none";
+        const ri=document.getElementById("resultImage");
+        ri.style.transform=""; ri.style.opacity="0";
         boxImage.classList.remove("disintegrate");
         document.getElementById("cracks").classList.remove("disintegrate");
         document.getElementById("cracks").style.display="block";
@@ -2794,7 +3073,7 @@ function showWinner(reward){
         document.getElementById("cracks").style.display="block";
         document.getElementById("crack1").classList.remove("crack-visible");
         document.getElementById("crack2").classList.remove("crack-visible");
-    },4200);
+    },PrizeFX.TOTAL*1000+150);
 }
 
 // ========================================
