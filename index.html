@@ -1211,11 +1211,22 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .bpWho { min-width:0; }
 .bpWho strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
 .bpWho small { color:#c99aa5; font-size:9px; letter-spacing:1px; }
-.bpArt { width:100%; aspect-ratio:1; max-height:150px; display:flex; align-items:center; justify-content:center; border:2px solid #53303b; border-radius:12px; background:#140a0f; color:#8a6872; font-size:36px; overflow:hidden; transition:box-shadow .3s; }
-.bpArt img { width:90%; height:90%; object-fit:contain; }
-.bpArt.spinning img { filter:blur(1.5px); }
-.bpArt.revealed { animation:bpPop .55s cubic-bezier(.2,1.4,.3,1); }
-@keyframes bpPop { 0% { transform:scale(.7) rotate(-6deg); } 100% { transform:none; } }
+
+.bpArt { position:relative; width:100%; aspect-ratio:1; max-height:230px; display:block; border:2px solid #704052; border-radius:15px; background:radial-gradient(circle at 50% 42%,#542033 0%,#1a0b12 66%); overflow:hidden; isolation:isolate; }
+.bpArt:before { content:""; position:absolute; inset:8%; border-radius:50%; background:radial-gradient(circle,#ff315222,transparent 68%); pointer-events:none; z-index:0; }
+.battleReelViewport { position:absolute; inset:0; overflow:hidden; display:flex; align-items:center; z-index:1; }
+.battleReelTrack { display:flex; align-items:center; gap:10px; height:100%; width:max-content; padding:0 0; transform:translateX(0); will-change:transform; }
+.battleReelTile { position:relative; flex:0 0 112px; height:78%; display:flex; align-items:center; justify-content:center; border:1px solid #684050; border-radius:12px; background:linear-gradient(155deg,#321522,#160910); opacity:.7; transform:scale(.88); transition:opacity .25s,transform .25s,border-color .25s,box-shadow .25s; overflow:hidden; }
+.battleReelTile img { width:92%; height:92%; object-fit:contain; filter:drop-shadow(0 8px 12px #000c); }
+.battleReelTile.winner { opacity:1; transform:scale(1); border:2px solid #ffd34f; box-shadow:0 0 25px #ffb52f99,inset 0 0 20px #ffdb6b22; background:radial-gradient(circle,#633b2a,#21101a 72%); }
+.battleReelTile.winner:after { content:""; position:absolute; inset:0; border-radius:10px; box-shadow:inset 0 0 0 1px #fff5; pointer-events:none; }
+.battleReelPointer { position:absolute; z-index:3; top:0; bottom:0; left:50%; width:3px; transform:translateX(-50%); background:linear-gradient(180deg,transparent,#fff 12%,#ffd34f 50%,#fff 88%,transparent); box-shadow:0 0 12px #fff,0 0 22px #ffb52f; pointer-events:none; }
+.battleReelPointer:before,.battleReelPointer:after { content:""; position:absolute; left:50%; transform:translateX(-50%); border-left:8px solid transparent; border-right:8px solid transparent; }
+.battleReelPointer:before { top:0; border-top:12px solid #fff; }
+.battleReelPointer:after { bottom:0; border-bottom:12px solid #fff; }
+.bpArt.spinning { border-color:#ff5268; box-shadow:0 0 25px #ff315244,inset 0 0 28px #ff31521c; }
+.bpArt.landed { animation:battleLanded .8s cubic-bezier(.16,1,.3,1); }
+@keyframes battleLanded { 0%{transform:scale(.94);filter:brightness(2)} 45%{transform:scale(1.045);filter:brightness(1.35)} 100%{transform:scale(1);filter:brightness(1)} }
 .bpItem { min-height:16px; font-size:12px; font-weight:bold; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .bpMeta { min-height:14px; color:#c99aa5; font-size:10px; letter-spacing:1px; text-align:center; }
 .bpTotal { padding-top:8px; border-top:1px solid #51202e; color:#c99aa5; font-size:10px; letter-spacing:1.5px; text-align:center; }
@@ -1264,15 +1275,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .battleRow:hover{border-color:#b74360;transform:translateY(-1px)}
 #battlePlayers{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
 .bpCard{padding:14px;background:linear-gradient(155deg,#2a111c,#13080d);box-shadow:0 8px 24px #0005}
-.bpArt{position:relative;aspect-ratio:1;max-height:230px;border-radius:15px;background:radial-gradient(circle at 50% 42%,#542033 0%,#1a0b12 66%);border-color:#704052;overflow:hidden}
-.bpArt:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,#ff315222,transparent 68%);pointer-events:none}
-.bpArt img{position:relative;z-index:1;width:96%;height:96%;filter:drop-shadow(0 10px 18px #000b)}
-.bpArt.spinning img{filter:blur(2px) brightness(1.3)}
-.bpArt.revealed{animation:battleRevealCard .95s cubic-bezier(.16,1,.3,1);box-shadow:0 0 34px var(--reveal-glow,#ff5268),inset 0 0 28px #ffffff12}
-.bpArt.revealed img{animation:battlePrizeReveal 1.15s cubic-bezier(.16,1,.3,1) both,battlePrizeIdle 2.2s ease-in-out 1.15s infinite alternate}
-@keyframes battleRevealCard{0%{transform:scale(.72) rotate(-9deg);filter:brightness(3) blur(8px)}45%{transform:scale(1.12) rotate(4deg);filter:brightness(1.8) blur(0)}72%{transform:scale(.96) rotate(-2deg)}100%{transform:scale(1);filter:brightness(1)}}
-@keyframes battlePrizeReveal{0%{opacity:.15;transform:scale(.35) rotate(-18deg);filter:brightness(4) blur(12px)}58%{opacity:1;transform:scale(1.13) rotate(5deg);filter:brightness(1.8) blur(0)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
-@keyframes battlePrizeIdle{from{transform:translateY(0) scale(1);filter:drop-shadow(0 8px 15px #000b)}to{transform:translateY(-7px) scale(1.035);filter:drop-shadow(0 14px 22px #000c)}}
+.bpArt{max-height:230px}
 .bpItem{font-size:14px;white-space:normal;line-height:1.25;min-height:34px;display:flex;align-items:center;justify-content:center}
 .bpMeta{font-size:10px}
 .bpTotal{font-size:9px}
@@ -3169,66 +3172,100 @@ function applyRound(round,pulls,animate){
     });
 }
 
-function finishBattlePull(c,reward,p,img){
+
+function setBattlePullText(c,reward,p){
     const color=reward?reward.color:"#ffffff";
-    // Keep the exact same image element used by the spinning animation.
-    // Replacing it here caused the animated reel image to flash, then snap to a fresh PNG.
-    if(img){
-        img.src=reward?reward.image:"";
-        img.alt=p.item_name;
-        img.className=p.variant==="gold"?"gold-art":p.variant==="rainbow"?"rainbow-art":"";
-    }else{
-        c.art.innerHTML="";
-        img=document.createElement("img");
-        img.src=reward?reward.image:"";
-        img.alt=p.item_name;
-        img.className=p.variant==="gold"?"gold-art":p.variant==="rainbow"?"rainbow-art":"";
-        c.art.appendChild(img);
-    }
     c.art.style.borderColor=color;
     c.art.style.setProperty("--reveal-glow",color+"99");
-    c.art.style.boxShadow="0 0 26px "+color+"88";
-    c.art.classList.remove("spinning","revealed");
-    void c.art.offsetWidth;
-    c.art.classList.add("revealed");
     c.item.textContent=p.item_name;
     c.item.style.color=color;
     c.meta.textContent=p.rarity+" · VALUE "+fmt(p.value);
 }
 
+function makeBattleReelTile(reward,isWinner){
+    const tile=document.createElement("div");
+    tile.className="battleReelTile"+(isWinner?" winner":"");
+    const img=document.createElement("img");
+    img.src=reward&&reward.image?reward.image:"";
+    img.alt=reward&&reward.name?reward.name:"";
+    img.draggable=false;
+    if(reward&&reward.variantType==="gold") img.classList.add("gold-art");
+    if(reward&&reward.variantType==="rainbow") img.classList.add("rainbow-art");
+    tile.appendChild(img);
+    return tile;
+}
+
 function showBattlePull(c,reward,p){
-    finishBattlePull(c,reward,p,null);
+    c.art.innerHTML="";
+    c.art.classList.remove("spinning","landed");
+    const viewport=document.createElement("div");
+    viewport.className="battleReelViewport";
+    const track=document.createElement("div");
+    track.className="battleReelTrack";
+    track.appendChild(makeBattleReelTile(reward,true));
+    viewport.appendChild(track);
+    c.art.append(viewport);
+    setBattlePullText(c,reward,p);
+    c.art.style.boxShadow="0 0 28px "+((reward&&reward.color)||"#ff5268")+"88";
+    c.art.classList.add("landed");
 }
 
 function spinBattleCard(c,reward,p,done){
-    const pool=SETTINGS.rewards;
-    const img=document.createElement("img");
+    const pool=(SETTINGS.rewards||[]).filter(r=>r&&r.image);
+    if(!pool.length||!reward||!reward.image){
+        showBattlePull(c,reward,p);
+        battleReveal(reward,p);
+        done();
+        return;
+    }
+
     c.art.innerHTML="";
-    c.art.appendChild(img);
+    c.art.classList.remove("landed");
     c.art.classList.add("spinning");
-    c.art.classList.remove("revealed");
     c.art.style.boxShadow="none";
-    c.art.style.borderColor="#53303b";
-    c.item.textContent="Opening...";
+    c.item.textContent="OPENING...";
     c.item.style.color="#ffffff";
     c.meta.textContent="";
-    let step=0;
-    const total=22;
-    const tick=()=>{
-        if(step>=total){
-            finishBattlePull(c,reward,p,img);
+
+    const viewport=document.createElement("div");
+    viewport.className="battleReelViewport";
+    const track=document.createElement("div");
+    track.className="battleReelTrack";
+    const pointer=document.createElement("div");
+    pointer.className="battleReelPointer";
+
+    const winnerIndex=22;
+    const tileCount=winnerIndex+1;
+    for(let i=0;i<tileCount;i++){
+        const isWinner=i===winnerIndex;
+        const picked=isWinner?reward:pool[Math.floor(Math.random()*pool.length)];
+        track.appendChild(makeBattleReelTile(picked,isWinner));
+    }
+    viewport.appendChild(track);
+    c.art.append(viewport,pointer);
+
+    // Measure after insertion so the winning tile lands exactly beneath the center pointer.
+    requestAnimationFrame(()=>{
+        const tile=track.children[winnerIndex];
+        const viewportRect=viewport.getBoundingClientRect();
+        const tileRect=tile.getBoundingClientRect();
+        const currentCenter=tileRect.left+tileRect.width/2;
+        const targetCenter=viewportRect.left+viewportRect.width/2;
+        const distance=targetCenter-currentCenter;
+        const duration=5200;
+        track.style.transition="transform "+duration+"ms cubic-bezier(.08,.72,.08,1)";
+        requestAnimationFrame(()=>{
+            track.style.transform="translateX("+distance+"px)";
+        });
+        setTimeout(()=>{
+            c.art.classList.remove("spinning");
+            c.art.classList.add("landed");
+            setBattlePullText(c,reward,p);
+            c.art.style.boxShadow="0 0 34px "+((reward&&reward.color)||"#ff5268")+"99,inset 0 0 28px #ffffff12";
             battleReveal(reward,p);
             done();
-            return;
-        }
-        const r=pool[Math.floor(Math.random()*pool.length)];
-        img.src=r.image;
-        img.className=r.variantType==="gold"?"gold-art":r.variantType==="rainbow"?"rainbow-art":"";
-        step++;
-        playTick();
-        setTimeout(tick,55+step*step*0.4); // slows down like a real spin
-    };
-    tick();
+        },duration+100);
+    });
 }
 
 // Sound and screen flash when your own pull is revealed
