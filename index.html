@@ -2704,7 +2704,6 @@ function startRoulette(){
 // PRIZE REVEAL ENGINE: canvas particles + spring physics
 // ========================================
 const PrizeFX=(()=>{
-    const TOTAL=5.4, CHARGE=0.85;
     const cache={};
     const rnd=(a,b)=>a+Math.random()*(b-a);
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2740,7 +2739,12 @@ const PrizeFX=(()=>{
 
     function play(reward,rank,special,hooks){
         stop();
-        const I=Math.min(1,0.42+rank*0.09+(special?0.22:0));
+        // Intensity by rarity: tiny for common, huge for the best pulls
+        const TIER=[.15,.25,.4,.6,.85,1,1.15,1.3];
+        const I=Math.min(1.4,(TIER[rank]??.15)+(reward.variantType==="gold"?.15:reward.variantType==="rainbow"?.3:0));
+        const Ic=Math.min(1,I);
+        const CHARGE=.45+.65*Ic, TOTAL=4+2*Ic;
+        const sc=.45+.55*I;
         const pal=palette(reward);
         const img=document.getElementById("resultImage");
         const mk=z=>{
@@ -2771,7 +2775,7 @@ const PrizeFX=(()=>{
         const rg1=rayGrad(pal[0]), rg2=rayGrad(pal[2%pal.length]);
 
         const parts=[], stars=[], motes=[], rings=[];
-        let t=0, last=performance.now(), burst=false, hid=false, acc=0, embAcc=0, fade=1;
+        let t=0, last=performance.now(), burst=false, burst2=false, hid=false, acc=0, embAcc=0, fade=1;
         let s=.12, sv=0, rot=-.35, rv=0, yo=46, yv=0;
         const pick=()=>pal[(Math.random()*pal.length)|0];
 
@@ -2809,24 +2813,37 @@ const PrizeFX=(()=>{
 
         function doBurst(cx,cy){
             if(hooks&&hooks.onBurst) hooks.onBurst();
-            const nr=2+Math.round(I*2);
-            for(let i=0;i<nr;i++) rings.push({delay:i*.16,maxR:(300+i*80)*(.7+.5*I),c:pal[i%pal.length]});
-            const n=Math.round(90+170*I);
+            const nr=1+Math.round(I*2.5);
+            for(let i=0;i<nr;i++) rings.push({delay:i*.16,maxR:(260+i*90)*(.55+.45*Math.min(I,1.3)),c:pal[i%pal.length]});
+            const n=Math.round(30+230*I);
             for(let i=0;i<n;i++){
                 const a=rnd(0,Math.PI*2), sp=rnd(120,560)*(.6+.6*I);
-                parts.push({k:"b",born:t,life:rnd(.9,1.9),x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,g:70,size:rnd(14,34),c:pick()});
+                parts.push({k:"b",born:t,life:rnd(.9,1.9),x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,g:70,size:rnd(14,34)*(.7+.35*Math.min(I,1.3)),c:pick()});
             }
-            const ns=Math.round(10+22*I);
+            const ns=Math.round(4+26*I);
             for(let i=0;i<ns;i++){
                 const a=rnd(0,Math.PI*2), sp=rnd(60,320);
                 stars.push({born:t,life:rnd(1.4,2.6),x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,size:rnd(9,21),rot:rnd(0,6.28),spin:rnd(-2,2),seed:rnd(0,6.28),c:pick()});
             }
-            if(rank>=2||special){
-                const nm=Math.round(5+7*I);
+            if(I>=.4){
+                const nm=Math.round(4+8*Math.min(I,1.3));
                 for(let i=0;i<nm;i++){
                     const rx=rnd(150,215);
                     motes.push({a0:rnd(0,6.283),rx,ry:rx*.42,sp:rnd(.9,1.6)*(Math.random()<.5?-1:1),size:rnd(14,24),c:pick()});
                 }
+            }
+        }
+
+        function doBurst2(cx,cy){
+            const tb2=t-CHARGE;
+            for(let i=0;i<2;i++) rings.push({delay:tb2+i*.14,maxR:(420+i*110)*Math.min(I,1.3),c:pal[(i+1)%pal.length]});
+            for(let i=0;i<110;i++){
+                const a=rnd(0,Math.PI*2), sp=rnd(200,720);
+                parts.push({k:"b",born:t,life:rnd(1,2),x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,g:70,size:rnd(16,36),c:pick()});
+            }
+            for(let i=0;i<16;i++){
+                const a=rnd(0,Math.PI*2), sp=rnd(80,380);
+                stars.push({born:t,life:rnd(1.6,2.8),x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,size:rnd(12,26),rot:rnd(0,6.28),spin:rnd(-2,2),seed:rnd(0,6.28),c:pick()});
             }
         }
 
@@ -2844,6 +2861,7 @@ const PrizeFX=(()=>{
             fctx.setTransform(dpr,0,0,dpr,0,0); fctx.clearRect(0,0,W,H); fctx.globalCompositeOperation="lighter";
 
             if(!burst && tb>=0){ burst=true; doBurst(cx,cy); }
+            if(burst && !burst2 && I>=.85 && tb>=.45){ burst2=true; doBurst2(cx,cy); }
 
             // ---------- back layer ----------
             if(!burst){
@@ -2853,8 +2871,8 @@ const PrizeFX=(()=>{
             }else{
                 const fl=Math.max(0,1-tb/.6);
                 if(fl>0){
-                    spr(bctx,"#ffffff",cx,cy,500+tb*900,fl*.95);
-                    spr(bctx,pal[0],cx,cy,900*(.6+.5*I)+tb*1100,fl*.8);
+                    spr(bctx,"#ffffff",cx,cy,(500+tb*900)*sc,fl*.95);
+                    spr(bctx,pal[0],cx,cy,(900*(.6+.5*I)+tb*1100)*sc,fl*.8);
                 }
                 rings.forEach((r,i)=>{
                     const u=(tb-r.delay)/1.15;
@@ -2867,23 +2885,32 @@ const PrizeFX=(()=>{
                     bctx.stroke();
                 });
                 const gA=clamp(tb/.7,0,1);
-                spr(bctx,pal[0],cx,cy,520+Math.sin(t*2.1)*26,.34*gA);
-                spr(bctx,pal[1%pal.length],cx,cy,860,.12*gA);
+                spr(bctx,pal[0],cx,cy,380+140*Math.min(I,1.3)+Math.sin(t*2.1)*26,.34*gA);
+                spr(bctx,pal[1%pal.length],cx,cy,860*sc,.12*gA);
                 const rA=clamp(tb/.9,0,1)*(.1+.14*I);
-                rays(cx,cy,10+Math.round(I*4),t*.22,rg1,rA);
-                if(I>=.6) rays(cx,cy,8,-t*.15+.4,rg2,rA*.8);
+                if(I>=.35){
+                    rays(cx,cy,8+Math.round(I*5),t*.22,rg1,rA);
+                    if(I>=.6) rays(cx,cy,8,-t*.15+.4,rg2,rA*.8);
+                }
+                if(I>=.85){
+                    const pw=(90+60*Math.min(I,1.3))*(1+.06*Math.sin(t*3));
+                    const pg=bctx.createLinearGradient(cx-pw,0,cx+pw,0);
+                    pg.addColorStop(0,rgba(pal[0],0)); pg.addColorStop(.5,rgba(pal[1%pal.length],.9)); pg.addColorStop(1,rgba(pal[0],0));
+                    bctx.globalAlpha=clamp(tb/.6,0,1)*.2*fade;
+                    bctx.fillStyle=pg; bctx.fillRect(cx-pw,0,pw*2,H);
+                }
             }
 
             // ---------- spawners ----------
             if(t<CHARGE-.14){
-                acc+=dt*(150+250*I);
+                acc+=dt*(50+300*I);
                 while(acc>=1){
                     acc--;
                     parts.push({k:"in",born:t,life:CHARGE-t-.02,a0:rnd(0,6.283),r0:rnd(240,440),spin:rnd(1.8,2.8),size:rnd(14,30),c:pick()});
                 }
             }
             if(tb>.3 && t<TOTAL-.8){
-                embAcc+=dt*(28+60*I);
+                embAcc+=dt*(8+75*I);
                 while(embAcc>=1){
                     embAcc--;
                     parts.push({k:"e",born:t,life:rnd(2.2,3.8),x:cx+rnd(-200,200),y:cy+rnd(30,230),vy:-rnd(35,95),ph:rnd(0,6.28),size:rnd(9,19),c:pick()});
@@ -2970,8 +2997,9 @@ const PrizeFX=(()=>{
             if(t>=TOTAL) stop();
         }
         raf=requestAnimationFrame(frame);
+        return TOTAL;
     }
-    return {play,stop,TOTAL};
+    return {play,stop};
 })();
 
 function showWinner(reward){
@@ -3039,10 +3067,8 @@ function showWinner(reward){
     result.classList.add("reveal");
 
     status.textContent="THE BOX ERUPTS...";
-    playSound("spin");
-    PrizeFX.play(reward,rank,special,{
+    const fxTotal=PrizeFX.play(reward,rank,special,{
         onBurst(){
-            playSound((rank>=4||special)?"rare":"win");
             result.classList.add("show");
             status.textContent="YOU WON!";
             if(rank>=2||special) triggerBurst(reward.variantType==="gold"?"#ffd34f":reward.color,rank+(special?2:0));
@@ -3073,7 +3099,7 @@ function showWinner(reward){
         document.getElementById("cracks").style.display="block";
         document.getElementById("crack1").classList.remove("crack-visible");
         document.getElementById("crack2").classList.remove("crack-visible");
-    },PrizeFX.TOTAL*1000+150);
+    },fxTotal*1000+150);
 }
 
 // ========================================
