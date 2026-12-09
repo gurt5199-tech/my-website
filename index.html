@@ -40,6 +40,7 @@ button {
     transition:.2s;
 }
 button:hover { transform:scale(1.06); }
+button:active { transform:scale(.96); }
 button:disabled { opacity:.5; cursor:not-allowed; }
 
 #achievementButton, #collectionButton {
@@ -497,69 +498,10 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     background:linear-gradient(135deg,#1f9d4a,#0b4a21);
     border-color:#7dffa6;
     box-shadow:0 0 24px #3dff7a99;
+    animation:luckyPulse 1.2s ease-in-out infinite alternate;
 }
+@keyframes luckyPulse { to { box-shadow:0 0 38px #3dff7acc; } }
 #luckyButton small { display:block; font-size:9px; opacity:.85; letter-spacing:1px; }
-
-/* MONEY + SELL / SHOP */
-#moneyCounter strong { color:#ffd34f; }
-#sellButton { padding:10px 16px; font-size:12px; letter-spacing:1.5px; min-height:42px; }
-#sellPanel {
-    display:none;
-    position:fixed;
-    inset:0;
-    z-index:35;
-    padding:20px;
-    align-items:center;
-    justify-content:center;
-    background:rgba(5,2,7,.88);
-    backdrop-filter:blur(12px);
-}
-#sellPanel.open { display:flex; }
-.sellWindow {
-    width:min(760px,96vw);
-    max-height:90vh;
-    overflow:auto;
-    padding:24px;
-    border:1px solid #8e263c;
-    border-radius:18px;
-    text-align:left;
-    background:
-      radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),
-      linear-gradient(145deg,#1d0b12,#10070b 75%);
-    box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;
-}
-.sellTop { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.sellTop h2 { margin:0; letter-spacing:3px; font-size:22px; }
-.sellTop button { padding:10px 14px; }
-.sellMoney { margin:14px 0; color:#ffd34f; font-size:20px; font-weight:900; letter-spacing:1px; }
-.shopCard {
-    display:flex; align-items:center; justify-content:space-between; gap:14px;
-    padding:14px 16px; border:1px solid #2f8f55; border-radius:12px;
-    background:linear-gradient(135deg,#0f2a1a,#0a1a11);
-    box-shadow:0 0 20px #3dff7a22;
-}
-.shopCard strong { display:block; font-size:14px; letter-spacing:1px; color:#b9ffd0; }
-.shopCard small { display:block; margin-top:4px; color:#8fc9a5; font-size:11px; line-height:1.4; }
-.shopCard button { padding:11px 16px; white-space:nowrap; background:linear-gradient(135deg,#1f9d4a,#0b4a21); border-color:#7dffa6; }
-.sellSectionTitle { margin:22px 0 10px; color:#f3dce2; font-size:12px; letter-spacing:2px; }
-.sellRow {
-    display:flex; align-items:center; gap:12px; padding:9px 10px; margin:7px 0;
-    border:1px solid #51202e; border-radius:11px; background:#210c15b8;
-}
-.sellRow img { width:54px; height:54px; object-fit:contain; flex:0 0 54px; }
-.sellInfo { flex:1; min-width:0; }
-.sellInfo strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
-.sellInfo small { display:block; margin-top:3px; color:#c99aa5; font-size:10px; letter-spacing:1px; }
-.sellPrice { color:#ffd34f; font-weight:900; font-size:13px; white-space:nowrap; }
-.sellButtons { display:flex; gap:6px; }
-.sellButtons button { padding:8px 10px; font-size:10px; letter-spacing:1px; }
-#sellMessage { min-height:20px; margin-top:12px; color:#ffb0bd; font-size:12px; }
-@media(max-width:600px) {
-    .sellWindow { padding:15px; }
-    .sellRow { flex-wrap:wrap; }
-    .sellButtons { width:100%; justify-content:flex-end; }
-    .shopCard { flex-direction:column; align-items:stretch; text-align:center; }
-}
 
 /* ROULETTE */
 
@@ -576,7 +518,19 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     box-shadow:0 0 45px #ff173b66;
 }
 
-.roulette.show { display:block; }
+.roulette.show { display:block; animation:rouletteIn .5s cubic-bezier(.2,.9,.3,1.1); }
+
+.roulette:before,.roulette:after {
+    content:"";
+    position:absolute;
+    top:0;
+    bottom:0;
+    width:90px;
+    z-index:4;
+    pointer-events:none;
+}
+.roulette:before { left:0; background:linear-gradient(90deg,#16070c,transparent); }
+.roulette:after { right:0; background:linear-gradient(270deg,#16070c,transparent); }
 
 .pointer {
     position:absolute;
@@ -587,7 +541,9 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     width:3px;
     background:white;
     box-shadow:0 0 12px #ff3152;
+    animation:pointerPulse 1s ease-in-out infinite alternate;
 }
+@keyframes pointerPulse { to { box-shadow:0 0 26px #ff3152,0 0 6px #fff; } }
 
 .pointer:before {
     content:"";
@@ -619,6 +575,21 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     justify-content:center;
     gap:10px;
     overflow:hidden;
+    transition:transform .12s ease,filter .12s ease;
+}
+.item.active { transform:scale(1.07); filter:brightness(1.25); z-index:2; }
+.item.winnerTile {
+    transform:scale(1.07);
+    z-index:2;
+    box-shadow:0 0 34px var(--glow,#fff);
+    animation:winnerPulse .9s ease-in-out 3;
+}
+@keyframes winnerPulse {
+    50% { transform:scale(1.14); filter:brightness(1.5); }
+}
+@keyframes rouletteIn {
+    from { opacity:0; transform:translateY(24px) scaleY(.85); }
+    to { opacity:1; transform:none; }
 }
 
 .item img {
@@ -651,6 +622,23 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     transform:scale(.65);
     pointer-events:none;
 }
+
+#result .rays {
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:560px;
+    height:560px;
+    margin:-280px 0 0 -280px;
+    z-index:-1;
+    border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,currentColor 0 5deg,transparent 5deg 15deg);
+    opacity:.2;
+    -webkit-mask-image:radial-gradient(circle,#000 18%,transparent 66%);
+    mask-image:radial-gradient(circle,#000 18%,transparent 66%);
+    animation:raysSpin 14s linear infinite;
+}
+@keyframes raysSpin { to { transform:rotate(360deg); } }
 
 #rarityFlash {
     display:inline-block;
@@ -736,6 +724,68 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     100% { filter:drop-shadow(0 0 35px currentColor) brightness(1); }
 }
 
+/* BOX CHARGE-UP, SCREEN BURST AND SHAKE */
+.box-area.charge1 .aura { opacity:.6; animation-duration:1.6s; }
+.box-area.charge2 .aura { opacity:.85; animation-duration:.9s; background:#ff5a3d; }
+.box-area.charge2 #boxImage { filter:drop-shadow(0 0 55px #ff5a3d) brightness(1.15) !important; }
+#burst {
+    position:fixed;
+    inset:0;
+    z-index:60;
+    pointer-events:none;
+    opacity:0;
+    background:radial-gradient(circle at 50% 45%,var(--burst,#fff) 0%,transparent 62%);
+}
+#burst.go { animation:burstFlash 1.2s ease-out; }
+@keyframes burstFlash {
+    0% { opacity:0; }
+    12% { opacity:var(--burst-peak,.5); }
+    100% { opacity:0; }
+}
+.bigShake { animation:bigShake .7s ease-in-out; }
+@keyframes bigShake {
+    0%,100% { transform:translate(0,0); }
+    15% { transform:translate(-9px,5px) rotate(-.6deg); }
+    30% { transform:translate(8px,-6px) rotate(.6deg); }
+    45% { transform:translate(-7px,-4px); }
+    60% { transform:translate(6px,5px); }
+    80% { transform:translate(-3px,2px); }
+}
+@keyframes panelIn {
+    from { opacity:0; transform:translateY(18px) scale(.96); }
+    to { opacity:1; transform:none; }
+}
+.collectionWindow,.profileWindow,.adminWindow,.variantDetailWindow,.panel { animation:panelIn .28s cubic-bezier(.2,.9,.3,1.1); }
+
+/* ACHIEVEMENT TOASTS */
+#toastBox {
+    position:fixed;
+    top:78px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:200;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    align-items:center;
+    pointer-events:none;
+}
+.toast {
+    min-width:240px;
+    max-width:90vw;
+    padding:12px 18px;
+    border:1px solid #d9a441;
+    border-radius:12px;
+    background:linear-gradient(135deg,#3a2a10,#1c1208);
+    box-shadow:0 0 24px #ffb52e55;
+    text-align:left;
+    animation:toastIn .45s cubic-bezier(.2,1.2,.3,1) forwards,toastOut .4s ease-in 3.2s forwards;
+}
+.toast small { display:block; color:#ffca65; font-size:10px; letter-spacing:2px; font-weight:bold; }
+.toast strong { display:block; margin-top:3px; font-size:14px; }
+@keyframes toastIn { from { opacity:0; transform:translateY(-18px) scale(.9); } to { opacity:1; transform:none; } }
+@keyframes toastOut { to { opacity:0; transform:translateY(-12px); } }
+
 /* ACHIEVEMENTS */
 
 #achievementPanel {
@@ -820,6 +870,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     .box-area { width:100%; height:320px; }
     #boxImage { width:280px; height:280px; }
     #result img { width:205px; height:205px; }
+    #result .rays { width:420px; height:420px; margin:-210px 0 0 -210px; }
     #result h2 { font-size:20px; }
     #result p { font-size:13px; }
     #achievementButton { top:10px; right:10px; padding:11px 12px; font-size:11px; }
@@ -1103,11 +1154,104 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     #leftAdContainer .adsbygoogle { min-height:240px; }
 }
 
+/* SCROLL HINT */
+.scrollHint { margin:6px auto 0; color:#c99aa5; font-size:11px; letter-spacing:3px; cursor:pointer; }
+.scrollHint i {
+    display:block; width:12px; height:12px; margin:10px auto 0;
+    border-right:2px solid #ff7188; border-bottom:2px solid #ff7188;
+    transform:rotate(45deg); animation:hintBounce 1.4s ease-in-out infinite;
+}
+@keyframes hintBounce {
+    0%,100% { transform:translateY(0) rotate(45deg); opacity:.5; }
+    50% { transform:translateY(8px) rotate(45deg); opacity:1; }
+}
+
+/* CASE BATTLES */
+#battleSection {
+    width:min(760px,calc(100vw - 640px));
+    min-width:340px;
+    margin:90px auto 120px;
+    padding:26px;
+    border:1px solid #8e263c;
+    border-radius:18px;
+    text-align:left;
+    background:radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),linear-gradient(145deg,#1d0b12,#10070b 75%);
+    box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;
+}
+.battleTitle h2 { margin:0; font-size:26px; letter-spacing:4px; }
+.battleTitle p { margin:8px 0 0; color:#c99aa5; font-size:12px; line-height:1.55; }
+.battleGrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0 0; }
+.battleCard { padding:16px; border:1px solid #572331; border-radius:14px; background:#210c15b8; }
+.battleCard h3 { margin:0 0 12px; font-size:12px; letter-spacing:2px; color:#f3dce2; }
+.battleWide { grid-column:1/-1; }
+.battleField { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+.battleField label { display:block; margin-bottom:6px; color:#d6a8b3; font-size:10px; font-weight:bold; letter-spacing:1px; }
+.battleField select,.battleField input { padding:11px; border:1px solid #713044; border-radius:8px; background:#10070b; color:#fff; font-size:14px; min-width:90px; }
+.battleField input { text-transform:uppercase; letter-spacing:3px; width:140px; }
+.battleField button,.battleBtn { padding:11px 16px; font-size:12px; letter-spacing:1px; }
+.battleList { display:flex; flex-direction:column; gap:7px; }
+.battleRow { display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid #51202e; border-radius:9px; background:#190a10; }
+.battleRow span { flex:1; font-size:12px; }
+.battleRow small { color:#c99aa5; }
+.battleRow button { padding:7px 12px; font-size:10px; }
+.battleRow.won { border-color:#a87938; }
+.battleEmpty { color:#b98f9b; font-size:12px; padding:6px 2px; }
+#battleMessage { min-height:20px; margin-top:12px; color:#ffb0bd; font-size:12px; }
+.battleRoomTop { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px; }
+.battleCode { font-size:24px; letter-spacing:7px; color:#ffd47a; font-weight:900; }
+.battleRoomTop small { display:block; margin-bottom:4px; color:#c99aa5; font-size:10px; letter-spacing:2px; }
+.battleButtons { display:flex; gap:8px; flex-wrap:wrap; }
+.battleButtons button { padding:10px 14px; font-size:11px; letter-spacing:1px; }
+#battleStatusLabel { margin:16px 0 0; color:#ff9aaa; font-size:15px; letter-spacing:3px; font-weight:bold; }
+#battleInfo { margin-top:5px; color:#c99aa5; font-size:11px; letter-spacing:1.5px; }
+#battlePlayers { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:16px 0; }
+.bpCard { display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid #53303b; border-radius:13px; background:#1c0b12; transition:border-color .3s,box-shadow .3s; }
+.bpCard.leading { border-color:#ffd34f; box-shadow:0 0 20px #ffd34f44; }
+.bpTop { display:flex; align-items:center; gap:9px; min-width:0; }
+.bpWho { min-width:0; }
+.bpWho strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.bpWho small { color:#c99aa5; font-size:9px; letter-spacing:1px; }
+.bpArt { width:100%; aspect-ratio:1; max-height:150px; display:flex; align-items:center; justify-content:center; border:2px solid #53303b; border-radius:12px; background:#140a0f; color:#8a6872; font-size:36px; overflow:hidden; transition:box-shadow .3s; }
+.bpArt img { width:90%; height:90%; object-fit:contain; }
+.bpArt.spinning img { filter:blur(1.5px); }
+.bpArt.revealed { animation:bpPop .55s cubic-bezier(.2,1.4,.3,1); }
+@keyframes bpPop { 0% { transform:scale(.7) rotate(-6deg); } 100% { transform:none; } }
+.bpItem { min-height:16px; font-size:12px; font-weight:bold; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bpMeta { min-height:14px; color:#c99aa5; font-size:10px; letter-spacing:1px; text-align:center; }
+.bpTotal { padding-top:8px; border-top:1px solid #51202e; color:#c99aa5; font-size:10px; letter-spacing:1.5px; text-align:center; }
+.bpTotal strong { display:block; margin-top:3px; color:#ffd34f; font-size:18px; letter-spacing:0; }
+#battleWinner { display:none; margin-bottom:14px; padding:18px; border:1px solid #ffd34f; border-radius:14px; background:linear-gradient(135deg,#3a2a10,#1c1208); text-align:center; box-shadow:0 0 30px #ffd34f44; animation:panelIn .5s cubic-bezier(.2,1.2,.3,1); }
+#battleWinner h3 { margin:0 0 4px; color:#ffd34f; font-size:22px; letter-spacing:4px; }
+#battleWinner p { margin:0 0 10px; color:#ffe9b0; font-size:13px; }
+.rankRow { display:flex; justify-content:space-between; gap:12px; padding:6px 10px; margin:4px 0; border-radius:8px; background:#00000033; font-size:12px; }
+.rankRow strong { color:#ffd34f; }
+#battleHistory { margin-top:8px; }
+.bhRow { display:grid; gap:8px; align-items:center; margin:6px 0; padding:8px; border:1px solid #51202e; border-radius:9px; background:#190a10; }
+.bhRound { font-size:10px; letter-spacing:1px; color:#c99aa5; }
+.bhCell { display:flex; align-items:center; gap:6px; min-width:0; font-size:11px; }
+.bhCell img { width:34px; height:34px; object-fit:contain; flex:0 0 34px; }
+.bhCell span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bhCell.best { color:#ffd34f; font-weight:bold; }
+@media(max-width:1099px) {
+    #battleSection { width:min(900px,94vw); }
+    body.battleView #leaderboardPanel,body.battleView #leftAdContainer { display:none; }
+}
+@media(max-width:700px) {
+    .battleGrid { grid-template-columns:1fr; }
+    #battleSection { padding:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    *,*:before,*:after { animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+}
+
 </style>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 </head>
 
 <body>
+
+<div id="burst"></div>
+<div id="toastBox"></div>
 
 <button id="collectionButton" onclick="toggleCollection()">COLLECTION</button>
 <div id="leftAdContainer" aria-label="Advertisement">
@@ -1137,6 +1281,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <img id="boxImage" src="index.jpg" alt="Mystery Box">
 
     <div id="result">
+        <div class="rays" id="rays"></div>
         <div id="rarityFlash"></div>
         <h2 id="resultName"></h2>
         <img id="resultImage" src="" alt="Prize">
@@ -1165,11 +1310,9 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 <div id="status">CLICK THE BOX TO OPEN</div>
 <div class="gameControls">
     <div class="openedCounter">CRATES OPENED <strong id="openedCount">0</strong></div>
-    <div class="openedCounter" id="moneyCounter">💰 <strong id="moneyCount">0</strong></div>
     <label class="fastToggle"><input type="checkbox" id="fastRollToggle"> <span>FAST ROLL</span></label>
     <label id="soundToggle"><input type="checkbox" id="soundEnabled" checked> <span>SOUND ON</span></label>
-    <button id="luckyButton" onclick="toggleLucky()">🍀 LUCKY SPIN</button>
-    <button id="sellButton" onclick="toggleSell()">💰 SELL / SHOP</button>
+    <button id="luckyButton" onclick="toggleLucky()">LUCKY SPIN</button>
 </div>
 
 <div class="roulette" id="roulette">
@@ -1177,6 +1320,92 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <div class="track" id="track"></div>
 </div>
 
+<div class="scrollHint" onclick="document.getElementById('battleSection').scrollIntoView({behavior:'smooth'})">
+    SCROLL DOWN FOR CASE BATTLES
+    <i></i>
+</div>
+
+<section id="battleSection">
+    <div class="battleTitle">
+        <h2>CASE BATTLES</h2>
+        <p>Open the same cases as other players and see who pulls the most valuable items. Everyone's pulls are revealed at the same time each round, and the highest total value wins.</p>
+    </div>
+
+    <div id="battleLobby">
+        <div class="battleGrid">
+            <div class="battleCard">
+                <h3>CREATE A BATTLE</h3>
+                <div class="battleField">
+                    <div>
+                        <label for="battleRounds">CASES TO OPEN</label>
+                        <select id="battleRounds">
+                            <option value="1">1 case</option>
+                            <option value="2">2 cases</option>
+                            <option value="3" selected>3 cases</option>
+                            <option value="4">4 cases</option>
+                            <option value="5">5 cases</option>
+                            <option value="6">6 cases</option>
+                            <option value="8">8 cases</option>
+                            <option value="10">10 cases</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="battlePlayersSelect">PLAYERS</label>
+                        <select id="battlePlayersSelect">
+                            <option value="2" selected>2 players</option>
+                            <option value="3">3 players</option>
+                            <option value="4">4 players</option>
+                        </select>
+                    </div>
+                    <button onclick="createBattle()">CREATE BATTLE</button>
+                </div>
+            </div>
+            <div class="battleCard">
+                <h3>JOIN WITH A CODE</h3>
+                <div class="battleField">
+                    <div>
+                        <label for="battleCodeInput">BATTLE CODE</label>
+                        <input id="battleCodeInput" maxlength="6" placeholder="ABC123" autocomplete="off">
+                    </div>
+                    <button onclick="joinBattle(document.getElementById('battleCodeInput').value)">JOIN BATTLE</button>
+                </div>
+            </div>
+            <div class="battleCard battleWide">
+                <h3>OPEN BATTLES</h3>
+                <div class="battleList" id="openBattles"><div class="battleEmpty">Connecting...</div></div>
+            </div>
+            <div class="battleCard">
+                <h3>BATTLE LEADERBOARD · MOST WINS</h3>
+                <div id="battleBoard"><div class="battleEmpty">Connecting...</div></div>
+            </div>
+            <div class="battleCard">
+                <h3>YOUR RECENT BATTLES</h3>
+                <div class="battleList" id="myBattles"><div class="battleEmpty">Connecting...</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="battleRoom" style="display:none">
+        <div class="battleRoomTop">
+            <div>
+                <small>BATTLE CODE</small>
+                <div class="battleCode" id="battleCodeLabel">------</div>
+            </div>
+            <div class="battleButtons">
+                <button onclick="copyBattleInvite()">COPY INVITE LINK</button>
+                <button id="battleStartButton" onclick="startBattle()" style="display:none">START BATTLE</button>
+                <button onclick="leaveBattle()">LEAVE</button>
+            </div>
+        </div>
+        <div id="battleStatusLabel">LOADING...</div>
+        <div id="battleInfo"></div>
+        <div id="battlePlayers"></div>
+        <div id="battleWinner"></div>
+        <div id="battleHistory"></div>
+    </div>
+
+    <div id="battleMessage"></div>
+</section>
 
 
 <div id="collectionPanel">
@@ -1200,32 +1429,11 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 </div>
 
 
-<div id="sellPanel" onclick="if(event.target===this)toggleSell()">
-    <div class="sellWindow">
-        <div class="sellTop">
-            <h2>SELL / SHOP</h2>
-            <button onclick="toggleSell()">CLOSE ✕</button>
-        </div>
-        <div class="sellMoney">💰 <span id="sellMoneyCount">0</span></div>
-        <div class="shopCard">
-            <div>
-                <strong>🍀 BUY A LUCKY SPIN</strong>
-                <small>Boosted odds on your next box. Bought spins never expire and are used after your free ones. You own <span id="shopBonusCount">0</span> bought.</small>
-            </div>
-            <button id="buyLuckyButton" onclick="buyLucky()">BUY · 💰 <span id="luckyPriceLabel">0</span></button>
-        </div>
-        <h3 class="sellSectionTitle">SELL ITEMS · CHOOSE WHAT TO SELL</h3>
-        <div id="sellList"></div>
-        <div id="sellMessage"></div>
-    </div>
-</div>
-
-
 <div id="profilePanel" onclick="if(event.target===this)closeProfile()">
     <div class="profileWindow">
         <div class="profileHeader">
             <h2>YOUR PROFILE</h2>
-            <button onclick="closeProfile()">CLOSE ✕</button>
+            <button onclick="closeProfile()">CLOSE</button>
         </div>
         <div class="profileEdit">
             <div class="profileAvatar" id="profilePreview"><span style="display:block;padding-top:25px;text-align:center;font-size:30px">?</span></div>
@@ -1251,17 +1459,17 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <div id="leaderboardStatus">CONNECTING...</div>
     <div id="leaderboardRows"></div>
     <div class="rareFeed">
-      <div class="rareFeedTitle">🔥 SUPER RARE PULLS <span>GLOBAL LIVE FEED</span></div>
+      <div class="rareFeedTitle">SUPER RARE PULLS <span>GLOBAL LIVE FEED</span></div>
       <div id="rarePullRows"><div class="rareEmpty">Waiting for a legendary pull...</div></div>
     </div>
-    <button id="adminButton" onclick="openAdminPanel()">⚙ ADMIN SETUP</button>
+    <button id="adminButton" onclick="openAdminPanel()">ADMIN SETUP</button>
   </div>
 </aside>
 
 
 <div id="adminPanel" onclick="if(event.target===this)closeAdminPanel()">
   <div class="adminWindow">
-    <div class="adminTop"><h2>ADMIN CONTROL PANEL</h2><button onclick="closeAdminPanel()">CLOSE ✕</button></div>
+    <div class="adminTop"><h2>ADMIN CONTROL PANEL</h2><button onclick="closeAdminPanel()">CLOSE</button></div>
     <p class="adminNote">Private controls for the site owner. Admin actions are checked by Supabase, not just by this page.</p>
     <section id="adminClaimSection">
       <h3 class="tradeSectionTitle">OWNER ACCESS SETUP</h3>
@@ -1294,7 +1502,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <div class="variantDetailWindow">
         <div class="variantDetailTop">
             <h3 id="variantDetailTitle">CHARACTER</h3>
-            <button onclick="closeVariantDetail()">CLOSE ✕</button>
+            <button onclick="closeVariantDetail()">CLOSE</button>
         </div>
         <div class="variantTabs">
             <button data-type="normal" onclick="selectVariantTab('normal')">NORMAL</button>
@@ -1309,9 +1517,9 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <div class="panel">
         <div class="panelTop">
             <h2>ACHIEVEMENTS</h2>
-            <button id="closeAchievements" onclick="toggleAchievements()">CLOSE ✕</button>
+            <button id="closeAchievements" onclick="toggleAchievements()">CLOSE</button>
         </div>
-        <p id="achievementStats">0 / 6 UNLOCKED</p>
+        <p id="achievementStats">0 / 0 UNLOCKED</p>
         <div class="achievementGrid" id="achievementGrid"></div>
     </div>
 </div>
@@ -1359,6 +1567,13 @@ async function initGlobalLeaderboard() {
         // a case opening, so no reward can be written only to local storage.
         await initPlayerAdminBackend();
         await Promise.all([refreshLeaderboard(),refreshRarePulls()]);
+        // Case Battles: handle invite links (?battle=CODE), otherwise load the lobby
+        const invited=new URLSearchParams(location.search).get("battle");
+        if(invited){
+            history.replaceState(null,"",location.pathname);
+            document.getElementById("battleSection").scrollIntoView({behavior:"smooth"});
+            joinBattle(invited);
+        } else refreshBattleLobby();
     } catch(error) {
         document.getElementById("leaderboardStatus").textContent="Connection error: "+error.message;
         console.error("Leaderboard connection failed:",error);
@@ -1469,7 +1684,14 @@ function playSound(kind) {
     if(kind==="spin") { playTone(260,.25,"sawtooth",.018,420); }
     if(kind==="win") { [523,659,784,1047].forEach((n,i)=>setTimeout(()=>playTone(n,.22,"sine",.045,80),i*115)); }
     if(kind==="rare") { [440,554,659,880,1109].forEach((n,i)=>setTimeout(()=>playTone(n,.28,"triangle",.05,100),i*100)); }
-    if(kind==="coin") { playTone(988,.09,"square",.03,0); setTimeout(()=>playTone(1319,.16,"square",.03,0),80); }
+    if(kind==="achievement") { [659,784,988,1319].forEach((n,i)=>setTimeout(()=>playTone(n,.2,"triangle",.04,60),i*90)); }
+}
+let lastTickAt=0;
+function playTick(){
+    const now=performance.now();
+    if(now-lastTickAt<45) return;
+    lastTickAt=now;
+    playTone(900,.025,"square",.012,0);
 }
 document.addEventListener("click",e=>{
     if(e.target.closest("button")) playSound("click");
@@ -1504,17 +1726,15 @@ async function initPlayerAdminBackend() {
         const {data:serverInventory,error:inventoryError}=await supabaseClient.rpc("get_my_trade_inventory");
         if(inventoryError) throw inventoryError;
         if(serverInventory && typeof serverInventory==="object") {
-            // Subtract anything the player has sold, so sold items stay sold
-            save.items=applySold(serverInventory);
-            markDiscovered();
-            saveProgress(); renderCollection(); updateProfileDisplay(); renderSellPanel();
+            save.items=serverInventory;
+            saveProgress(); renderCollection(); updateProfileDisplay();
         }
         const {data:adminFlag,error:adminError}=await supabaseClient.rpc("is_site_admin");
         if(adminError) throw adminError;
         isSiteAdmin=adminFlag===true;
         adminBackendReady=true;
         const button=document.getElementById("adminButton");
-        if(button) button.textContent=isSiteAdmin?"⚙ ADMIN PANEL":"⚙ ADMIN SETUP";
+        if(button) button.textContent=isSiteAdmin?"ADMIN PANEL":"ADMIN SETUP";
         document.getElementById("adminClaimSection").style.display=isSiteAdmin?"none":"block";
         document.getElementById("adminToolsSection").style.display=isSiteAdmin?"block":"none";
         if(isSiteAdmin) populateAdminItems();
@@ -1554,7 +1774,7 @@ async function claimAdminAccess(){
     isSiteAdmin=true;
     document.getElementById("adminClaimSection").style.display="none";
     document.getElementById("adminToolsSection").style.display="block";
-    document.getElementById("adminButton").textContent="⚙ ADMIN PANEL";
+    document.getElementById("adminButton").textContent="ADMIN PANEL";
     populateAdminItems();
     status.textContent="Admin access claimed successfully on this account.";
 }
@@ -1585,7 +1805,7 @@ async function runAdminItemAction(action,targetCode){
     status.textContent=(action==="gift"?"Gift sent: ":"Forced roll completed: ")+item+" → "+targetCode+". They will see it when their game syncs.";
     if(targetCode===myTradeCode){
         const {data:inventory}=await supabaseClient.rpc("get_my_trade_inventory");
-        if(inventory){ save.items=applySold(inventory); markDiscovered(); saveProgress(); renderCollection(); updateProfileDisplay(); renderSellPanel(); }
+        if(inventory){ save.items=inventory; saveProgress(); renderCollection(); updateProfileDisplay(); }
     }
     if(targetCode===selectedAdminPlayerCode) await adminLookupPlayer();
 }
@@ -1673,6 +1893,12 @@ function getVariantReward(baseReward,type){
     );
 }
 
+function findReward(name){
+    return SETTINGS.rewards.find(reward=>reward.name===name) || null;
+}
+
+const RARITY_RANK={COMMON:0,UNCOMMON:1,RARE:2,EPIC:3,LEGENDARY:4,SECRET:5,HEAVENLY:6,SPECIAL:7};
+
 // Calculate each reward's actual odds from the same weights used by the roll.
 // Rainbow variants keep their normal rarity tier, but have much lower odds.
 const TOTAL_REWARD_WEIGHT=SETTINGS.rewards.reduce((sum,reward)=>sum+reward.chance,0);
@@ -1686,211 +1912,52 @@ function getRewardOdds(reward){
 // ========================================
 
 const SAVE_KEY="mysteryBoxSavedProgress";
-
-// Keeps only valid reward names with positive whole-number values
-function cleanCounts(obj){
-    if(!obj || typeof obj!=="object") return {};
-    return Object.fromEntries(
-        Object.entries(obj)
-            .filter(([name,qty])=>SETTINGS.rewards.some(r=>r.name===name) && Number.isFinite(Number(qty)) && Number(qty)>0)
-            .map(([name,qty])=>[name,Math.floor(Number(qty))])
-    );
-}
+const LUCKY_MAX=3;
 
 function loadSave(){
     try{
         const stored=JSON.parse(localStorage.getItem(SAVE_KEY));
         const data=stored && typeof stored==="object" ? stored : {};
+        const stats=data.stats && typeof data.stats==="object" ? data.stats : {};
         return {
             opens:Number.isFinite(Number(data.opens)) ? Number(data.opens) : 0,
-            items:cleanCounts(data.items),
+            items:data.items && typeof data.items==="object" ? Object.fromEntries(Object.entries(data.items).filter(([name,qty])=>SETTINGS.rewards.some(r=>r.name===name) && Number.isFinite(Number(qty)) && Number(qty)>0).map(([name,qty])=>[name,Math.floor(Number(qty))])) : {},
             achievements:Array.isArray(data.achievements) ? data.achievements : [],
             profileName:typeof data.profileName==="string" ? data.profileName : "Player",
             profileItem:typeof data.profileItem==="string" ? data.profileItem : "",
-            luckyCharges:Number.isFinite(Number(data.luckyCharges)) ? Math.min(2,Math.max(0,Math.floor(Number(data.luckyCharges)))) : 2,
+            luckyCharges:Number.isFinite(Number(data.luckyCharges)) ? Math.min(LUCKY_MAX,Math.max(0,Math.floor(Number(data.luckyCharges)))) : LUCKY_MAX,
             luckyResetAt:Number(data.luckyResetAt)||0,
-            luckyBonus:Number.isFinite(Number(data.luckyBonus)) ? Math.max(0,Math.floor(Number(data.luckyBonus))) : 0,
-            money:Number.isFinite(Number(data.money)) ? Math.max(0,Math.floor(Number(data.money))) : 0,
-            sold:cleanCounts(data.sold),
-            discovered:Object.fromEntries(Object.keys(cleanCounts(
-                Object.fromEntries(Object.keys(data.discovered&&typeof data.discovered==="object"?data.discovered:{}).map(k=>[k,1]))
-            )).map(k=>[k,true]))
+            stats:{
+                luckyUsed:Math.max(0,Math.floor(Number(stats.luckyUsed))||0),
+                battlesPlayed:Math.max(0,Math.floor(Number(stats.battlesPlayed))||0),
+                battlesWon:Math.max(0,Math.floor(Number(stats.battlesWon))||0),
+                counted:Array.isArray(stats.counted) ? stats.counted.slice(-30).map(String) : []
+            }
         };
     }catch{
-        return {opens:0,items:{},achievements:[],profileName:"Player",profileItem:"",luckyCharges:2,luckyResetAt:0,luckyBonus:0,money:0,sold:{},discovered:{}};
+        return {opens:0,items:{},achievements:[],profileName:"Player",profileItem:"",luckyCharges:LUCKY_MAX,luckyResetAt:0,stats:{luckyUsed:0,battlesPlayed:0,battlesWon:0,counted:[]}};
     }
 }
 
 let save=loadSave();
 
-// Anything you have ever owned counts as discovered, even after selling it
-function markDiscovered(){
-    Object.keys(save.items||{}).forEach(name=>{ if((save.items[name]||0)>0) save.discovered[name]=true; });
-}
-function has(name){
-    return (save.items[name]||0)>0 || !!save.discovered[name];
-}
-markDiscovered();
-
-// Server inventory minus whatever this player has sold
-function applySold(inv){
-    const out={};
-    Object.entries(inv||{}).forEach(([name,qty])=>{
-        const left=Math.floor(Number(qty))-(save.sold[name]||0);
-        if(left>0) out[name]=left;
-    });
-    return out;
-}
-
 // ========================================
-// MONEY, SELLING AND SHOP
+// LUCKY SPINS: 3 every 5 hours, boosted odds
 // ========================================
-const SELL_PRICES={COMMON:10,UNCOMMON:25,RARE:75,EPIC:250,LEGENDARY:1000,SECRET:2500,HEAVENLY:5000,SPECIAL:50000};
-const SELL_RARITY_RANK={COMMON:0,UNCOMMON:1,RARE:2,EPIC:3,LEGENDARY:4,SECRET:5,HEAVENLY:6,SPECIAL:7};
-const LUCKY_PRICE=1000; // lucky spins are expensive on purpose
-
-function getSellPrice(reward){
-    const base=SELL_PRICES[reward.rarity]??5;
-    const mult=reward.variantType==="rainbow"?10:reward.variantType==="gold"?3:1;
-    return base*mult;
-}
-
-function updateMoneyUI(){
-    const text=(save.money||0).toLocaleString();
-    document.getElementById("moneyCount").textContent=text;
-    const panelMoney=document.getElementById("sellMoneyCount");
-    if(panelMoney) panelMoney.textContent=text;
-    const bonus=document.getElementById("shopBonusCount");
-    if(bonus) bonus.textContent=save.luckyBonus||0;
-    const price=document.getElementById("luckyPriceLabel");
-    if(price) price.textContent=LUCKY_PRICE.toLocaleString();
-    const buy=document.getElementById("buyLuckyButton");
-    if(buy) buy.disabled=(save.money||0)<LUCKY_PRICE;
-}
-
-function toggleSell(){
-    document.getElementById("sellMessage").textContent="";
-    document.getElementById("sellPanel").classList.toggle("open");
-    renderSellPanel();
-}
-
-function sellMessage(text){
-    const box=document.getElementById("sellMessage");
-    if(box) box.textContent=text;
-}
-
-function renderSellPanel(){
-    updateMoneyUI();
-    const list=document.getElementById("sellList");
-    if(!list) return;
-    list.innerHTML="";
-    const owned=SETTINGS.rewards
-        .filter(reward=>(save.items[reward.name]||0)>0)
-        .sort((a,b)=>getSellPrice(b)-getSellPrice(a));
-    if(!owned.length){
-        const empty=document.createElement("div");
-        empty.className="profileEmpty";
-        empty.textContent="You don't have any items to sell. Open some boxes first!";
-        list.appendChild(empty);
-        return;
-    }
-    owned.forEach(reward=>{
-        const count=save.items[reward.name]||0;
-        const price=getSellPrice(reward);
-
-        const row=document.createElement("div");
-        row.className="sellRow";
-
-        const img=document.createElement("img");
-        img.src=reward.image;
-        img.alt=reward.name;
-        if(reward.variantType==="gold") img.classList.add("gold-art");
-        if(reward.variantType==="rainbow") img.classList.add("rainbow-art");
-
-        const info=document.createElement("div");
-        info.className="sellInfo";
-        const name=document.createElement("strong");
-        name.textContent=reward.name;
-        name.style.color=reward.color;
-        const detail=document.createElement("small");
-        detail.textContent=reward.rarity+" · OWNED ×"+count;
-        info.append(name,detail);
-
-        const priceTag=document.createElement("div");
-        priceTag.className="sellPrice";
-        priceTag.textContent="💰 "+price.toLocaleString();
-
-        const buttons=document.createElement("div");
-        buttons.className="sellButtons";
-        const sellOne=document.createElement("button");
-        sellOne.type="button";
-        sellOne.textContent="SELL 1";
-        sellOne.onclick=()=>sellItem(reward.name,1);
-        buttons.appendChild(sellOne);
-        if(count>1){
-            const sellAll=document.createElement("button");
-            sellAll.type="button";
-            sellAll.textContent="SELL ALL ("+count+")";
-            sellAll.onclick=()=>sellItem(reward.name,count);
-            buttons.appendChild(sellAll);
-        }
-
-        row.append(img,info,priceTag,buttons);
-        list.appendChild(row);
-    });
-}
-
-function sellItem(name,qty){
-    const reward=SETTINGS.rewards.find(r=>r.name===name);
-    const owned=save.items[name]||0;
-    qty=Math.floor(Number(qty));
-    if(!reward || !(qty>0) || qty>owned){ sellMessage("You don't have that many to sell."); return; }
-    const total=getSellPrice(reward)*qty;
-    // Ask before selling anything valuable
-    if((SELL_RARITY_RANK[reward.rarity]??0)>=4 || reward.variantType){
-        if(!confirm("Sell "+qty+" × "+reward.name+" for 💰 "+total.toLocaleString()+"?")) return;
-    }
-    save.items[name]=owned-qty;
-    if(save.items[name]<=0) delete save.items[name];
-    save.sold[name]=(save.sold[name]||0)+qty;
-    save.money=(save.money||0)+total;
-    save.discovered[name]=true; // keeps the collection entry unlocked
-    saveProgress();
-    playSound("coin");
-    renderCollection();
-    updateProfileDisplay();
-    renderSellPanel();
-    sellMessage("Sold "+qty+" × "+reward.name+" for 💰 "+total.toLocaleString()+".");
-}
-
-function buyLucky(){
-    if((save.money||0)<LUCKY_PRICE){ sellMessage("Not enough money. A lucky spin costs 💰 "+LUCKY_PRICE.toLocaleString()+"."); return; }
-    save.money-=LUCKY_PRICE;
-    save.luckyBonus=(save.luckyBonus||0)+1;
-    saveProgress();
-    playSound("coin");
-    updateMoneyUI();
-    updateLuckyUI();
-    sellMessage("🍀 Lucky spin purchased! You now have "+save.luckyBonus+" bought.");
-}
-
-// ========================================
-// LUCKY SPINS: 2 free per 5 hours + bought spins, boosted odds
-// ========================================
-const LUCKY_MAX=2;
 const LUCKY_COOLDOWN_MS=5*60*60*1000;
 // Weight multipliers applied to each rarity during a lucky spin
 const LUCKY_MULT={COMMON:0.35,UNCOMMON:1,RARE:2,EPIC:3,LEGENDARY:4,SECRET:4,HEAVENLY:4,SPECIAL:1};
 let luckyArmed=false;
 
-function luckyTotal(){
-    return (save.luckyCharges||0)+(save.luckyBonus||0);
-}
-
 function refreshLucky(){
     if(save.luckyResetAt && Date.now()>=save.luckyResetAt){
         save.luckyCharges=LUCKY_MAX;
         save.luckyResetAt=0;
+        saveProgress();
+    }
+    // Players who had the old 2-spin limit get topped up to the new maximum
+    if(!save.luckyResetAt && save.luckyCharges<LUCKY_MAX){
+        save.luckyCharges=LUCKY_MAX;
         saveProgress();
     }
 }
@@ -1899,7 +1966,7 @@ function updateLuckyUI(){
     refreshLucky();
     const btn=document.getElementById("luckyButton");
     if(!btn) return;
-    btn.classList.toggle("armed",luckyArmed && luckyTotal()>0);
+    btn.classList.toggle("armed",luckyArmed && save.luckyCharges>0);
     let sub="";
     if(save.luckyResetAt){
         let s=Math.max(0,Math.floor((save.luckyResetAt-Date.now())/1000));
@@ -1907,40 +1974,32 @@ function updateLuckyUI(){
         const m=String(Math.floor(s/60)).padStart(2,"0");
         sub="REFILL IN "+h+":"+m+":"+String(s%60).padStart(2,"0");
     }
-    const label=luckyArmed && luckyTotal()>0 ? "🍀 LUCKY ARMED" : "🍀 LUCKY SPIN";
-    const bonusText=save.luckyBonus>0 ? " +"+save.luckyBonus : "";
-    btn.innerHTML=label+" · "+save.luckyCharges+"/"+LUCKY_MAX+bonusText+(sub?"<small>"+sub+"</small>":"");
-    updateMoneyUI();
+    const label=luckyArmed && save.luckyCharges>0 ? "LUCKY ARMED" : "LUCKY SPIN";
+    btn.innerHTML=label+" · "+save.luckyCharges+"/"+LUCKY_MAX+(sub?"<small>"+sub+"</small>":"");
 }
 
 function toggleLucky(){
     refreshLucky();
-    if(luckyTotal()<=0){
-        status.textContent="NO LUCKY SPINS LEFT · FREE ONES REFILL EVERY 5 HOURS OR BUY ONE IN THE SHOP";
+    if(save.luckyCharges<=0){
+        status.textContent="NO LUCKY SPINS LEFT · THEY REFILL EVERY 5 HOURS";
         return;
     }
     luckyArmed=!luckyArmed;
-    status.textContent=luckyArmed ? "🍀 LUCKY SPIN ARMED · NEXT BOX HAS BOOSTED ODDS" : "CLICK THE BOX TO OPEN";
+    status.textContent=luckyArmed ? "LUCKY SPIN ARMED · NEXT BOX HAS BOOSTED ODDS" : "CLICK THE BOX TO OPEN";
     updateLuckyUI();
 }
 
-// Called once per opening; returns true if a lucky spin was spent.
-// Free spins are used first, bought spins after.
+// Called once per opening; returns true if a charge was spent
 function consumeLucky(){
     refreshLucky();
     if(!luckyArmed) return false;
     luckyArmed=false;
-    if(save.luckyCharges>0){
-        if(save.luckyCharges===LUCKY_MAX && !save.luckyResetAt){
-            save.luckyResetAt=Date.now()+LUCKY_COOLDOWN_MS; // timer starts on first free use
-        }
-        save.luckyCharges--;
-    }else if(save.luckyBonus>0){
-        save.luckyBonus--;
-    }else{
-        updateLuckyUI();
-        return false;
+    if(save.luckyCharges<=0){ updateLuckyUI(); return false; }
+    if(save.luckyCharges===LUCKY_MAX && !save.luckyResetAt){
+        save.luckyResetAt=Date.now()+LUCKY_COOLDOWN_MS; // timer starts on first use
     }
+    save.luckyCharges--;
+    save.stats.luckyUsed++;
     saveProgress();
     updateLuckyUI();
     return true;
@@ -1960,24 +2019,71 @@ function uniqueItems(){
     return BASE_REWARDS.filter(base=>{
         const gold=getVariantReward(base,"gold");
         const rainbow=getVariantReward(base,"rainbow");
-        return has(base.name) ||
-            (gold && has(gold.name)) ||
-            (rainbow && has(rainbow.name));
+        return (save.items[base.name]||0)>0 ||
+            (gold && (save.items[gold.name]||0)>0) ||
+            (rainbow && (save.items[rainbow.name]||0)>0);
     }).length;
+}
+
+function bestOwnedRank(){
+    let best=-1;
+    SETTINGS.rewards.forEach(r=>{
+        if((save.items[r.name]||0)>0) best=Math.max(best,RARITY_RANK[r.rarity]??0);
+    });
+    return best;
+}
+function ownsVariant(type){
+    return SETTINGS.rewards.some(r=>r.variantType===type && (save.items[r.name]||0)>0);
 }
 
 // ========================================
 // ACHIEVEMENTS
 // ========================================
 
-const ACHIEVEMENTS=[
-    {id:"first",name:"First Opening",description:"Open your first mystery box.",check:()=>save.opens>=1},
-    {id:"five",name:"Getting Started",description:"Open 5 mystery boxes.",check:()=>save.opens>=5},
-    {id:"ten",name:"Dedicated",description:"Open 10 mystery boxes.",check:()=>save.opens>=10},
-    {id:"collector",name:"Collector",description:"Discover 3 different prizes.",check:()=>uniqueItems()>=3},
-    {id:"complete",name:"Completionist",description:"Discover every character in the collection.",check:()=>uniqueItems()===BASE_REWARDS.length},
-    {id:"fifty",name:"Box Addict",description:"Open 50 mystery boxes.",check:()=>save.opens>=50}
+const OPEN_MILESTONES=[
+    ["first","First Opening",1],["five","Getting Started",5],["ten","Dedicated",10],
+    ["twentyfive","Regular",25],["fifty","Box Addict",50],["hundred","Centurion",100],
+    ["twofifty","Case Veteran",250],["fivehundred","Unstoppable",500]
 ];
+
+const ACHIEVEMENTS=[
+    ...OPEN_MILESTONES.map(([id,name,n])=>({
+        id,name,
+        description:n===1 ? "Open your first mystery box." : "Open "+n+" mystery boxes.",
+        check:()=>save.opens>=n,
+        progress:()=>[save.opens,n]
+    })),
+    {id:"collector",name:"Collector",description:"Discover 3 different prizes.",check:()=>uniqueItems()>=3,progress:()=>[uniqueItems(),3]},
+    {id:"growing",name:"Growing Collection",description:"Discover 8 different prizes.",check:()=>uniqueItems()>=8,progress:()=>[uniqueItems(),8]},
+    {id:"serious",name:"Serious Collector",description:"Discover 15 different prizes.",check:()=>uniqueItems()>=15,progress:()=>[uniqueItems(),15]},
+    {id:"complete",name:"Completionist",description:"Discover every character in the collection.",check:()=>uniqueItems()===BASE_REWARDS.length,progress:()=>[uniqueItems(),BASE_REWARDS.length]},
+    {id:"rare",name:"Rare Find",description:"Pull a Rare or better prize.",check:()=>bestOwnedRank()>=2},
+    {id:"epic",name:"Epic Pull",description:"Pull an Epic or better prize.",check:()=>bestOwnedRank()>=3},
+    {id:"legendary",name:"Legendary Luck",description:"Pull a Legendary or better prize.",check:()=>bestOwnedRank()>=4},
+    {id:"secret",name:"Secret Revealed",description:"Pull a Secret prize or better.",check:()=>bestOwnedRank()>=5},
+    {id:"heavenly",name:"Touched by Heaven",description:"Pull a Heavenly prize or better.",check:()=>bestOwnedRank()>=6},
+    {id:"special",name:"One in a Million",description:"Pull a Special prize.",check:()=>bestOwnedRank()>=7},
+    {id:"gold",name:"Golden Touch",description:"Pull a Gold variant.",check:()=>ownsVariant("gold")},
+    {id:"rainbow",name:"Over the Rainbow",description:"Pull a Rainbow variant.",check:()=>ownsVariant("rainbow")},
+    {id:"lucky1",name:"Feeling Lucky",description:"Use a Lucky Spin.",check:()=>save.stats.luckyUsed>=1},
+    {id:"lucky10",name:"Lucky Streak",description:"Use 10 Lucky Spins.",check:()=>save.stats.luckyUsed>=10,progress:()=>[save.stats.luckyUsed,10]},
+    {id:"avatar",name:"Looking Good",description:"Choose a profile picture.",check:()=>!!save.profileItem},
+    {id:"battle1",name:"First Blood",description:"Finish your first Case Battle.",check:()=>save.stats.battlesPlayed>=1},
+    {id:"battle10",name:"Battle Hardened",description:"Finish 10 Case Battles.",check:()=>save.stats.battlesPlayed>=10,progress:()=>[save.stats.battlesPlayed,10]},
+    {id:"win1",name:"Victorious",description:"Win a Case Battle.",check:()=>save.stats.battlesWon>=1},
+    {id:"win5",name:"Champion",description:"Win 5 Case Battles.",check:()=>save.stats.battlesWon>=5,progress:()=>[save.stats.battlesWon,5]}
+];
+
+function showToast(title,text){
+    const box=document.getElementById("toastBox");
+    const toast=document.createElement("div");
+    toast.className="toast";
+    const small=document.createElement("small"); small.textContent=title;
+    const strong=document.createElement("strong"); strong.textContent=text;
+    toast.append(small,strong);
+    box.appendChild(toast);
+    setTimeout(()=>toast.remove(),3700);
+}
 
 function checkAchievements(){
     let unlocked=[];
@@ -1992,7 +2098,8 @@ function checkAchievements(){
     saveProgress();
 
     if(unlocked.length){
-        status.textContent="🏆 ACHIEVEMENT UNLOCKED: "+unlocked.join(", ");
+        playSound("achievement");
+        unlocked.forEach((name,i)=>setTimeout(()=>showToast("ACHIEVEMENT UNLOCKED",name),i*500));
     }
 }
 
@@ -2012,7 +2119,11 @@ function renderAchievements(){
         description.textContent=a.description;
 
         const state=document.createElement("small");
-        state.textContent=unlocked?"UNLOCKED":"LOCKED";
+        if(unlocked) state.textContent="UNLOCKED";
+        else if(a.progress){
+            const [cur,max]=a.progress();
+            state.textContent="LOCKED · "+Math.min(cur,max)+" / "+max;
+        } else state.textContent="LOCKED";
 
         card.append(title,description,state);
         grid.appendChild(card);
@@ -2039,7 +2150,13 @@ function renderCollection(){
     const root=document.getElementById("collectionSections");
     root.innerHTML="";
 
-    const discovered=uniqueItems();
+    const discovered=BASE_REWARDS.filter(base=>{
+        const gold=getVariantReward(base,"gold");
+        const rainbow=getVariantReward(base,"rainbow");
+        return (save.items[base.name]||0)>0 ||
+            (gold && (save.items[gold.name]||0)>0) ||
+            (rainbow && (save.items[rainbow.name]||0)>0);
+    }).length;
 
     document.getElementById("collectionProgressCount").textContent=
         discovered+" / "+BASE_REWARDS.length;
@@ -2073,9 +2190,9 @@ function renderCollection(){
             rewards.filter(base=>{
                 const gold=getVariantReward(base,"gold");
                 const rainbow=getVariantReward(base,"rainbow");
-                return has(base.name) ||
-                    (gold && has(gold.name)) ||
-                    (rainbow && has(rainbow.name));
+                return (save.items[base.name]||0)>0 ||
+                    (gold && (save.items[gold.name]||0)>0) ||
+                    (rainbow && (save.items[rainbow.name]||0)>0);
             }).length+"/"+rewards.length;
 
         const grid=document.createElement("div");
@@ -2087,7 +2204,7 @@ function renderCollection(){
             const normalCount=save.items[base.name]||0;
             const goldCount=gold?(save.items[gold.name]||0):0;
             const rainbowCount=rainbow?(save.items[rainbow.name]||0):0;
-            const owned=has(base.name) || (gold && has(gold.name)) || (rainbow && has(rainbow.name));
+            const owned=normalCount+goldCount+rainbowCount>0;
 
             const card=document.createElement("article");
             card.className="collectionCard "+(owned?"owned":"locked");
@@ -2160,7 +2277,6 @@ function renderVariantDetail(){
     const type=selectedVariantType;
     const reward=type==="normal"?base:getVariantReward(base,type);
     const count=reward?(save.items[reward.name]||0):0;
-    const unlocked=reward?has(reward.name):false;
 
     document.querySelectorAll(".variantTabs button").forEach(button=>{
         button.classList.toggle("active",button.dataset.type===type);
@@ -2169,7 +2285,7 @@ function renderVariantDetail(){
     const content=document.getElementById("variantDetailContent");
     content.innerHTML="";
 
-    if(unlocked && reward){
+    if(count>0 && reward){
         const image=document.createElement("img");
         image.className="variantDetailArt";
         image.src=reward.image;
@@ -2186,8 +2302,8 @@ function renderVariantDetail(){
 
     const status=document.createElement("div");
     status.className="variantDetailStatus";
-    status.textContent=unlocked?"UNLOCKED  ·  ×"+count:"LOCKED";
-    status.style.color=unlocked?(type==="gold"?"#ffd34f":type==="rainbow"?"#e3a0ff":"#f0dce4"):"#a28e97";
+    status.textContent=count>0?"UNLOCKED  ·  ×"+count:"LOCKED";
+    status.style.color=count>0?(type==="gold"?"#ffd34f":type==="rainbow"?"#e3a0ff":"#f0dce4"):"#a28e97";
 
     const odds=document.createElement("div");
     odds.className="variantDetailOdds";
@@ -2283,6 +2399,8 @@ function saveProfile(){
     if(save.profileItem && !(save.items[save.profileItem]>0))save.profileItem="";
     saveProgress();
     updateProfileDisplay();
+    checkAchievements();
+    renderAchievements();
     closeProfile();
 }
 
@@ -2297,16 +2415,30 @@ const track=document.getElementById("track");
 const result=document.getElementById("result");
 const boxArea=document.getElementById("boxArea");
 
-function createParticles(amount){
+function createParticles(amount,color){
     for(let i=0;i<amount;i++){
         const p=document.createElement("div");
         p.className="particle";
         p.style.left=Math.random()*100+"vw";
         p.style.top=(35+Math.random()*55)+"vh";
         p.style.animationDuration=(1+Math.random()*1.5)+"s";
+        if(color){
+            p.style.background=color;
+            p.style.boxShadow="0 0 10px "+color;
+        }
         document.body.appendChild(p);
         setTimeout(()=>p.remove(),2500);
     }
+}
+
+// Full-screen colour flash used for rare pulls
+function triggerBurst(color,rank){
+    const burst=document.getElementById("burst");
+    burst.style.setProperty("--burst",color);
+    burst.style.setProperty("--burst-peak",Math.min(.75,.18+rank*.1));
+    burst.classList.remove("go");
+    void burst.offsetWidth;
+    burst.classList.add("go");
 }
 
 // Box disintegration particles
@@ -2364,12 +2496,15 @@ boxImage.addEventListener("click",()=>{
     if(clicks===1){
         playSound("crack");
         document.getElementById("crack1").classList.add("crack-visible");
+        boxArea.classList.add("charge1");
         createParticles(12);
     }
 
     if(clicks===2){
         playSound("crack");
         document.getElementById("crack2").classList.add("crack-visible");
+        boxArea.classList.remove("charge1");
+        boxArea.classList.add("charge2");
         createParticles(25);
     }
 
@@ -2424,6 +2559,32 @@ function createTile(reward){
     return tile;
 }
 
+// Highlights the tile under the pointer as the strip scrolls and ticks as tiles pass
+let tileRaf=null;
+let lastCenterIndex=-1;
+function startTileTracker(tileWidth){
+    stopTileTracker();
+    lastCenterIndex=-1;
+    const loop=()=>{
+        const matrix=new DOMMatrixReadOnly(getComputedStyle(track).transform);
+        const centerX=-matrix.m41+roulette.clientWidth/2;
+        const index=Math.floor(centerX/tileWidth);
+        if(index!==lastCenterIndex){
+            const old=track.children[lastCenterIndex];
+            if(old) old.classList.remove("active");
+            const now=track.children[index];
+            if(now){ now.classList.add("active"); playTick(); }
+            lastCenterIndex=index;
+        }
+        tileRaf=requestAnimationFrame(loop);
+    };
+    loop();
+}
+function stopTileTracker(){
+    if(tileRaf) cancelAnimationFrame(tileRaf);
+    tileRaf=null;
+}
+
 function startRoulette(){
     playSound("spin");
     status.textContent="GOOD LUCK...";
@@ -2432,6 +2593,8 @@ function startRoulette(){
     // while the roulette continues spinning.
     disintegrateBox();
 
+    roulette.classList.remove("show");
+    void roulette.offsetWidth;
     roulette.classList.add("show");
     result.classList.remove("reveal");
     result.style.display="none";
@@ -2442,10 +2605,10 @@ function startRoulette(){
 
     const usedLucky=consumeLucky();
     const winner=chooseReward(usedLucky);
-    if(usedLucky) status.textContent="🍀 LUCKY SPIN... GOOD LUCK";
+    if(usedLucky) status.textContent="LUCKY SPIN... GOOD LUCK";
     const winningPosition=45;
 
-    const rarityRank={COMMON:0,UNCOMMON:1,RARE:2,EPIC:3,LEGENDARY:4,SECRET:5,HEAVENLY:6,SPECIAL:7};
+    const rarityRank=RARITY_RANK;
     const winnerRank=rarityRank[winner.rarity]??0;
 
     // Near-misses are occasional, with a higher chance when the actual
@@ -2489,6 +2652,7 @@ function startRoulette(){
         const rollDuration=fast?1.25:5.8;
 
         setTimeout(()=>{
+            startTileTracker(tileWidth);
             if(nearMiss){
                 const settleDuration=fast?0.32:1.05;
                 track.style.transition=`transform ${rollDuration}s cubic-bezier(.08,.72,.12,1)`;
@@ -2517,12 +2681,23 @@ function startRoulette(){
 // ========================================
 
 function showWinner(reward){
-    playSound((reward.rarity==="LEGENDARY" || reward.rarity==="SECRET" || reward.rarity==="HEAVENLY" || reward.rarity==="SPECIAL" || reward.variantType==="gold" || reward.variantType==="rainbow")?"rare":"win");
+    stopTileTracker();
+    const rank=RARITY_RANK[reward.rarity]??0;
+    const special=reward.variantType==="gold" || reward.variantType==="rainbow";
+    playSound((rank>=4 || special)?"rare":"win");
+
+    // Winning tile glows and pulses where it stopped
+    const winningTile=track.children[45];
+    if(winningTile){
+        winningTile.classList.remove("active");
+        winningTile.classList.add("winnerTile");
+        winningTile.style.setProperty("--glow",reward.color);
+    }
+
     // Save reward and progress
     save.opens++;
     updateOpenedCount();
     save.items[reward.name]=(save.items[reward.name]||0)+1;
-    save.discovered[reward.name]=true;
     if(adminBackendReady) supabaseClient.rpc("grant_trade_item",{p_item_name:reward.name}).then(({error})=>{if(error)console.error("Inventory sync failed:",error.message);});
     submitDailyOpening();
     recordRarePull(reward);
@@ -2532,7 +2707,6 @@ function showWinner(reward){
     renderAchievements();
     renderCollection();
     updateProfileDisplay();
-    renderSellPanel();
 
     // Display the winning artwork in the large central mystery-box position.
     boxImage.classList.remove("disintegrate","shake");
@@ -2557,6 +2731,11 @@ function showWinner(reward){
         ? "rewardGlow 2.6s ease-out forwards, rainbowHue 3.2s linear infinite"
         : "";
 
+    // Light rays behind the prize for rare pulls
+    const rays=document.getElementById("rays");
+    rays.style.color=reward.color;
+    rays.style.display=(rank>=2 || special)?"block":"none";
+
     // Show the rarity briefly, then let it fade away. Keep the odds visible.
     const rarityFlash=document.getElementById("rarityFlash");
     rarityFlash.textContent=reward.rarity+(reward.variantType==="gold"?" · GOLD":reward.variantType==="rainbow"?" · RAINBOW":"");
@@ -2573,8 +2752,16 @@ function showWinner(reward){
     void result.offsetWidth;
     result.classList.add("reveal");
 
+    // Bigger pulls get a screen flash, and the best ones shake the box
+    if(rank>=2 || special) triggerBurst(reward.variantType==="gold"?"#ffd34f":reward.color,rank+(special?2:0));
+    if(rank>=4 || special){
+        boxArea.classList.remove("bigShake");
+        void boxArea.offsetWidth;
+        boxArea.classList.add("bigShake");
+        setTimeout(()=>boxArea.classList.remove("bigShake"),750);
+    }
 
-    createParticles(60);
+    createParticles(rank>=4||special?130:60,reward.color);
     status.textContent="YOU WON!";
 
     // Bring box back for another opening
@@ -2593,11 +2780,479 @@ function showWinner(reward){
         boxImage.style.animation="float 3s ease-in-out infinite";
         boxImage.style.filter="drop-shadow(0 0 35px #ff183d)";
         boxImage.src=SETTINGS.boxImage;
+        boxArea.classList.remove("charge1","charge2");
 
         document.getElementById("cracks").style.display="block";
         document.getElementById("crack1").classList.remove("crack-visible");
         document.getElementById("crack2").classList.remove("crack-visible");
     },4200);
+}
+
+// ========================================
+// CASE BATTLES
+// ========================================
+const battle={
+    code:null, data:null, pollAt:0, polling:false, busy:false,
+    timer:null, tick:null, built:"", cards:{},
+    started:new Set(), done:new Set(), winnerShown:false
+};
+const fmt=n=>Number(n||0).toLocaleString();
+
+function battleMsg(text){ document.getElementById("battleMessage").textContent=text||""; }
+function battleOnline(){
+    if(!leaderboardReady || !supabaseClient){
+        battleMsg("Still connecting to the server. Try again in a moment.");
+        return false;
+    }
+    return true;
+}
+function myBattleName(){ return (save.profileName||"Player").slice(0,20); }
+function myAvatarData(){
+    const reward=getProfileReward();
+    return reward ? {image:reward.image,variant:reward.variantType||"normal"} : null;
+}
+function fillAvatar(container,avatar){
+    container.innerHTML="";
+    container.classList.remove("gold","rainbow");
+    if(avatar && avatar.image){
+        const img=document.createElement("img");
+        img.src=avatar.image; img.alt="";
+        if(avatar.variant==="gold"){ container.classList.add("gold"); img.classList.add("gold-art"); }
+        if(avatar.variant==="rainbow"){ container.classList.add("rainbow"); img.classList.add("rainbow-art"); }
+        container.appendChild(img);
+    } else container.textContent="?";
+}
+
+// ---------- Lobby ----------
+async function refreshBattleLobby(){
+    if(!leaderboardReady || battle.code) return;
+    const [open,board,mine]=await Promise.all([
+        supabaseClient.rpc("list_open_battles"),
+        supabaseClient.rpc("get_battle_leaderboard"),
+        supabaseClient.rpc("get_my_battles")
+    ]);
+    if(open.error || board.error || mine.error){
+        const err=open.error||board.error||mine.error;
+        battleMsg("Case Battles need the Supabase SQL setup. "+err.message);
+        ["openBattles","battleBoard","myBattles"].forEach(id=>{
+            document.getElementById(id).innerHTML='<div class="battleEmpty">Unavailable.</div>';
+        });
+        return;
+    }
+    battleMsg("");
+    renderOpenBattles(open.data||[]);
+    renderBattleBoard(board.data||[]);
+    renderMyBattles(mine.data||[]);
+}
+
+function renderOpenBattles(list){
+    const box=document.getElementById("openBattles");
+    box.innerHTML="";
+    if(!list.length){ box.innerHTML='<div class="battleEmpty">No open battles right now. Create one!</div>'; return; }
+    list.forEach(b=>{
+        const row=document.createElement("div"); row.className="battleRow";
+        const info=document.createElement("span");
+        info.textContent=(b.host_name||"Player")+"  ·  "+b.rounds+" case"+(b.rounds>1?"s":"")+"  ·  ";
+        const count=document.createElement("small"); count.textContent=b.players+"/"+b.max_players+" players";
+        info.appendChild(count);
+        const btn=document.createElement("button"); btn.textContent="JOIN";
+        btn.onclick=()=>joinBattle(b.code);
+        row.append(info,btn); box.appendChild(row);
+    });
+}
+
+function renderBattleBoard(list){
+    const box=document.getElementById("battleBoard");
+    box.innerHTML="";
+    if(!list.length){ box.innerHTML='<div class="battleEmpty">No battles finished yet.</div>'; return; }
+    list.forEach((p,i)=>{
+        const row=document.createElement("div"); row.className="leaderboardRow";
+        const rank=document.createElement("div"); rank.className="leaderboardRank"; rank.textContent="#"+(i+1);
+        const av=document.createElement("div"); av.className="profileAvatar"; fillAvatar(av,p.avatar);
+        const who=document.createElement("div"); who.className="leaderboardPlayer";
+        const name=document.createElement("strong"); name.textContent=p.player_name||"Player";
+        const sub=document.createElement("small");
+        sub.textContent=(p.user_id===leaderboardUser.id?"YOU · ":"")+p.battles+" BATTLES";
+        who.append(name,sub);
+        const score=document.createElement("div"); score.className="leaderboardScore"; score.textContent=p.wins+" W";
+        row.append(rank,av,who,score); box.appendChild(row);
+    });
+}
+
+function renderMyBattles(list){
+    const box=document.getElementById("myBattles");
+    box.innerHTML="";
+    if(!list.length){ box.innerHTML='<div class="battleEmpty">You have not finished any battles yet.</div>'; return; }
+    list.forEach(b=>{
+        const row=document.createElement("div"); row.className="battleRow"+(b.won?" won":"");
+        const info=document.createElement("span");
+        info.textContent=(b.won?"WON":"LOST")+"  ·  "+fmt(b.my_total)+"  ·  ";
+        const sub=document.createElement("small"); sub.textContent=b.code;
+        info.appendChild(sub);
+        const btn=document.createElement("button"); btn.textContent="VIEW";
+        btn.onclick=()=>enterBattle(b.code);
+        row.append(info,btn); box.appendChild(row);
+    });
+}
+
+// ---------- Create / join / leave / start ----------
+async function createBattle(){
+    if(!battleOnline() || battle.busy) return;
+    battle.busy=true;
+    battleMsg("Creating battle...");
+    const {data,error}=await supabaseClient.rpc("create_case_battle",{
+        p_player_name:myBattleName(),
+        p_avatar:myAvatarData(),
+        p_rounds:Number(document.getElementById("battleRounds").value),
+        p_max_players:Number(document.getElementById("battlePlayersSelect").value)
+    });
+    battle.busy=false;
+    if(error){ battleMsg(error.message); return; }
+    battleMsg("");
+    enterBattle(data);
+}
+
+async function joinBattle(code){
+    code=String(code||"").trim().toUpperCase();
+    if(!code){ battleMsg("Enter a battle code."); return; }
+    if(!battleOnline() || battle.busy) return;
+    battle.busy=true;
+    battleMsg("Joining battle...");
+    const {data,error}=await supabaseClient.rpc("join_case_battle",{
+        p_code:code,
+        p_player_name:myBattleName(),
+        p_avatar:myAvatarData()
+    });
+    battle.busy=false;
+    if(error){ battleMsg(error.message); refreshBattleLobby(); return; }
+    battleMsg("");
+    enterBattle(data);
+}
+
+async function leaveBattle(){
+    const code=battle.code, data=battle.data;
+    if(code && data && data.status==="waiting" && supabaseClient){
+        await supabaseClient.rpc("leave_case_battle",{p_code:code});
+    }
+    exitBattle();
+}
+
+async function startBattle(){
+    if(!battle.code) return;
+    document.getElementById("battleStartButton").disabled=true;
+    const {error}=await supabaseClient.rpc("start_case_battle",{p_code:battle.code});
+    if(error) battleMsg(error.message); else battleMsg("");
+    pollBattle();
+}
+
+function copyBattleInvite(){
+    if(!battle.code) return;
+    const link=location.origin+location.pathname+"?battle="+battle.code;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(link).then(()=>battleMsg("Invite link copied. Send it to a friend!"),()=>battleMsg("Copy this link: "+link));
+    } else battleMsg("Copy this link: "+link);
+}
+
+// ---------- Room ----------
+function stopBattlePolling(){
+    clearInterval(battle.timer); clearInterval(battle.tick);
+    battle.timer=null; battle.tick=null;
+}
+
+function enterBattle(code){
+    stopBattlePolling();
+    battle.code=code; battle.data=null; battle.built=""; battle.cards={};
+    battle.started=new Set(); battle.done=new Set(); battle.winnerShown=false;
+    document.getElementById("battleLobby").style.display="none";
+    document.getElementById("battleRoom").style.display="block";
+    document.getElementById("battleCodeLabel").textContent=code;
+    document.getElementById("battleStatusLabel").textContent="LOADING...";
+    document.getElementById("battleInfo").textContent="";
+    document.getElementById("battlePlayers").innerHTML="";
+    document.getElementById("battleHistory").innerHTML="";
+    document.getElementById("battleWinner").style.display="none";
+    document.getElementById("battleStartButton").style.display="none";
+    pollBattle();
+    battle.timer=setInterval(pollBattle,1500);
+    battle.tick=setInterval(updateBattleLabel,250);
+}
+
+function exitBattle(){
+    stopBattlePolling();
+    battle.code=null; battle.data=null;
+    document.getElementById("battleRoom").style.display="none";
+    document.getElementById("battleLobby").style.display="block";
+    refreshBattleLobby();
+}
+
+async function pollBattle(){
+    if(!battle.code || battle.polling) return;
+    const code=battle.code;
+    battle.polling=true;
+    const {data,error}=await supabaseClient.rpc("get_case_battle",{p_code:code});
+    battle.polling=false;
+    if(code!==battle.code) return;
+    if(error){ battleMsg(error.message); return; }
+    if(!data){ battleMsg("That battle no longer exists."); exitBattle(); return; }
+    battle.data=data;
+    battle.pollAt=Date.now();
+    renderBattle(data);
+}
+
+function battleElapsed(){
+    const d=battle.data;
+    if(!d || d.elapsed===null || d.elapsed===undefined) return null;
+    return d.elapsed+(Date.now()-battle.pollAt)/1000;
+}
+
+function updateBattleLabel(){
+    const d=battle.data;
+    if(!d || d.status==="waiting") return;
+    const label=document.getElementById("battleStatusLabel");
+    const elapsed=battleElapsed();
+    if(d.status==="finished") label.textContent="BATTLE FINISHED";
+    else if(elapsed!==null && elapsed<0) label.textContent="STARTING IN "+Math.ceil(-elapsed)+"...";
+    else label.textContent="ROUND "+Math.min(d.rounds,Math.floor(elapsed/d.round_seconds)+1)+" / "+d.rounds;
+}
+
+function renderBattle(data){
+    const isHost=data.host_id===data.me;
+    const startBtn=document.getElementById("battleStartButton");
+    document.getElementById("battleInfo").textContent=
+        data.rounds+" CASE"+(data.rounds>1?"S":"")+"  ·  "+data.players.length+"/"+data.max_players+" PLAYERS";
+
+    if(data.status==="waiting"){
+        document.getElementById("battleStatusLabel").textContent=
+            isHost ? (data.players.length<2?"WAITING FOR PLAYERS...":"READY TO START") : "WAITING FOR THE HOST TO START";
+        startBtn.style.display=isHost?"inline-block":"none";
+        startBtn.disabled=data.players.length<2;
+        battle.built="";
+        buildBattleCards(data);
+        return;
+    }
+
+    startBtn.style.display="none";
+    if(battle.built!==data.code+":run"){
+        buildBattleCards(data);
+        battle.built=data.code+":run";
+    }
+    updateBattleLabel();
+    processRounds(data);
+}
+
+function buildBattleCards(data){
+    const box=document.getElementById("battlePlayers");
+    box.innerHTML="";
+    battle.cards={};
+    data.players.forEach(p=>{
+        const card=document.createElement("div"); card.className="bpCard";
+        const top=document.createElement("div"); top.className="bpTop";
+        const av=document.createElement("div"); av.className="profileAvatar"; fillAvatar(av,p.avatar);
+        const who=document.createElement("div"); who.className="bpWho";
+        const name=document.createElement("strong"); name.textContent=p.player_name||"Player";
+        const tag=document.createElement("small");
+        tag.textContent=[p.user_id===data.host_id?"HOST":"",p.user_id===data.me?"YOU":""].filter(Boolean).join(" · ")||"PLAYER";
+        who.append(name,tag); top.append(av,who);
+        const art=document.createElement("div"); art.className="bpArt"; art.textContent="?";
+        const item=document.createElement("div"); item.className="bpItem"; item.textContent="Ready";
+        const meta=document.createElement("div"); meta.className="bpMeta";
+        const total=document.createElement("div"); total.className="bpTotal";
+        total.appendChild(document.createTextNode("TOTAL VALUE"));
+        const totalNum=document.createElement("strong"); totalNum.textContent="0";
+        total.appendChild(totalNum);
+        card.append(top,art,item,meta,total);
+        box.appendChild(card);
+        battle.cards[p.user_id]={card,art,item,meta,total:totalNum};
+    });
+}
+
+// Starts each new round for every player at the same moment
+function processRounds(data){
+    const elapsed=battleElapsed();
+    const byRound={};
+    data.pulls.forEach(p=>{ (byRound[p.round_no]=byRound[p.round_no]||[]).push(p); });
+    Object.keys(byRound).map(Number).sort((a,b)=>a-b).forEach(round=>{
+        if(battle.started.has(round)) return;
+        battle.started.add(round);
+        const sinceRoundStart=elapsed-(round-1)*data.round_seconds;
+        // If you joined late or refreshed, skip the animation and show the result
+        applyRound(round,byRound[round],sinceRoundStart<=4.5);
+    });
+    if(data.status==="finished" && battle.done.size>=data.rounds && !battle.winnerShown) showBattleWinner(data);
+}
+
+function applyRound(round,pulls,animate){
+    let remaining=pulls.length;
+    const finish=()=>{
+        remaining--;
+        if(remaining>0) return;
+        battle.done.add(round);
+        updateBattleTotals();
+        renderBattleHistory();
+        const d=battle.data;
+        if(d && d.status==="finished" && battle.done.size>=d.rounds && !battle.winnerShown) showBattleWinner(d);
+    };
+    pulls.forEach(p=>{
+        const c=battle.cards[p.user_id];
+        if(!c){ finish(); return; }
+        const reward=findReward(p.item_name);
+        if(animate) spinBattleCard(c,reward,p,finish);
+        else { showBattlePull(c,reward,p); finish(); }
+    });
+}
+
+function showBattlePull(c,reward,p){
+    c.art.innerHTML="";
+    const img=document.createElement("img");
+    img.src=reward?reward.image:""; img.alt=p.item_name;
+    if(p.variant==="gold") img.classList.add("gold-art");
+    if(p.variant==="rainbow") img.classList.add("rainbow-art");
+    c.art.appendChild(img);
+    const color=reward?reward.color:"#ffffff";
+    c.art.style.borderColor=color;
+    c.art.style.boxShadow="0 0 26px "+color+"88";
+    c.art.classList.remove("spinning");
+    c.art.classList.remove("revealed");
+    void c.art.offsetWidth;
+    c.art.classList.add("revealed");
+    c.item.textContent=p.item_name;
+    c.item.style.color=color;
+    c.meta.textContent=p.rarity+" · VALUE "+fmt(p.value);
+}
+
+function spinBattleCard(c,reward,p,done){
+    const pool=SETTINGS.rewards;
+    const img=document.createElement("img");
+    c.art.innerHTML="";
+    c.art.appendChild(img);
+    c.art.classList.add("spinning");
+    c.art.classList.remove("revealed");
+    c.art.style.boxShadow="none";
+    c.art.style.borderColor="#53303b";
+    c.item.textContent="Opening...";
+    c.item.style.color="#ffffff";
+    c.meta.textContent="";
+    let step=0;
+    const total=22;
+    const tick=()=>{
+        if(step>=total){
+            showBattlePull(c,reward,p);
+            battleReveal(reward,p);
+            done();
+            return;
+        }
+        const r=pool[Math.floor(Math.random()*pool.length)];
+        img.src=r.image;
+        img.className=r.variantType==="gold"?"gold-art":r.variantType==="rainbow"?"rainbow-art":"";
+        step++;
+        playTick();
+        setTimeout(tick,55+step*step*0.4); // slows down like a real spin
+    };
+    tick();
+}
+
+// Sound and screen flash when your own pull is revealed
+function battleReveal(reward,p){
+    if(!battle.data || p.user_id!==battle.data.me || !reward) return;
+    const rank=RARITY_RANK[p.rarity]??0;
+    const special=p.variant!=="normal";
+    playSound((rank>=4||special)?"rare":"win");
+    if(rank>=2||special) triggerBurst(p.variant==="gold"?"#ffd34f":reward.color,rank+(special?2:0));
+}
+
+function updateBattleTotals(){
+    const d=battle.data;
+    if(!d) return;
+    const totals={};
+    d.players.forEach(p=>{ totals[p.user_id]=0; });
+    d.pulls.forEach(p=>{ if(battle.done.has(p.round_no)) totals[p.user_id]=(totals[p.user_id]||0)+p.value; });
+    const max=Math.max(0,...Object.values(totals));
+    d.players.forEach(p=>{
+        const c=battle.cards[p.user_id];
+        if(!c) return;
+        c.total.textContent=fmt(totals[p.user_id]);
+        c.card.classList.toggle("leading",max>0 && totals[p.user_id]===max);
+    });
+}
+
+function renderBattleHistory(){
+    const d=battle.data;
+    const box=document.getElementById("battleHistory");
+    box.innerHTML="";
+    if(!d) return;
+    [...battle.done].sort((a,b)=>a-b).forEach(round=>{
+        const pulls=d.pulls.filter(p=>p.round_no===round);
+        const best=Math.max(0,...pulls.map(p=>p.value));
+        const row=document.createElement("div");
+        row.className="bhRow";
+        row.style.gridTemplateColumns="70px repeat("+d.players.length+",minmax(0,1fr))";
+        const label=document.createElement("div"); label.className="bhRound"; label.textContent="ROUND "+round;
+        row.appendChild(label);
+        d.players.forEach(pl=>{
+            const p=pulls.find(x=>x.user_id===pl.user_id);
+            const cell=document.createElement("div");
+            cell.className="bhCell"+(p && p.value===best?" best":"");
+            if(p){
+                const reward=findReward(p.item_name);
+                const img=document.createElement("img"); img.src=reward?reward.image:""; img.alt="";
+                if(p.variant==="gold") img.classList.add("gold-art");
+                if(p.variant==="rainbow") img.classList.add("rainbow-art");
+                const text=document.createElement("span"); text.textContent=fmt(p.value);
+                text.title=p.item_name;
+                cell.append(img,text);
+            }
+            row.appendChild(cell);
+        });
+        box.appendChild(row);
+    });
+}
+
+function showBattleWinner(data){
+    battle.winnerShown=true;
+    stopBattlePolling();
+    updateBattleTotals();
+    const ranked=data.players.slice().sort((a,b)=>(b.total_value||0)-(a.total_value||0));
+    const winner=data.players.find(p=>p.user_id===data.winner_id)||ranked[0];
+    const iWon=winner && winner.user_id===data.me;
+    const box=document.getElementById("battleWinner");
+    box.innerHTML="";
+    const title=document.createElement("h3"); title.textContent=iWon?"YOU WON!":"WINNER";
+    const sub=document.createElement("p");
+    sub.textContent=(winner?winner.player_name:"Player")+" took the battle with "+fmt(winner?winner.total_value:0)+" total value.";
+    box.append(title,sub);
+    ranked.forEach((p,i)=>{
+        const row=document.createElement("div"); row.className="rankRow";
+        const name=document.createElement("span"); name.textContent="#"+(i+1)+"  "+(p.player_name||"Player")+(p.user_id===data.me?" (you)":"");
+        const val=document.createElement("strong"); val.textContent=fmt(p.total_value);
+        row.append(name,val); box.appendChild(row);
+    });
+    box.style.display="block";
+    document.getElementById("battleStatusLabel").textContent="BATTLE FINISHED";
+
+    // Count this battle once for achievements
+    if(data.players.some(p=>p.user_id===data.me) && !save.stats.counted.includes(data.code)){
+        save.stats.counted.push(data.code);
+        save.stats.counted=save.stats.counted.slice(-30);
+        save.stats.battlesPlayed++;
+        if(iWon) save.stats.battlesWon++;
+        saveProgress();
+        checkAchievements();
+        renderAchievements();
+    }
+    if(iWon){
+        playSound("rare");
+        triggerBurst("#ffd34f",5);
+        createParticles(90,"#ffd34f");
+    }
+}
+
+setInterval(()=>{ if(!battle.code && leaderboardReady) refreshBattleLobby(); },6000);
+
+// Hide the fixed side panels while the Case Battles section is on screen (small screens)
+if("IntersectionObserver" in window){
+    new IntersectionObserver(entries=>{
+        document.body.classList.toggle("battleView",entries[0].isIntersecting);
+    },{threshold:0.15}).observe(document.getElementById("battleSection"));
 }
 
 // Initial achievements, collection, and saved crate-opening total
@@ -2606,7 +3261,6 @@ renderAchievements();
 renderCollection();
 updateProfileDisplay();
 updateLuckyUI();
-renderSellPanel();
 </script>
 </body>
 </html>
