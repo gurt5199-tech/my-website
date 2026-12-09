@@ -1268,8 +1268,11 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .bpArt:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,#ff315222,transparent 68%);pointer-events:none}
 .bpArt img{position:relative;z-index:1;width:96%;height:96%;filter:drop-shadow(0 10px 18px #000b)}
 .bpArt.spinning img{filter:blur(2px) brightness(1.3)}
-.bpArt.revealed{animation:battleRevealCard .8s cubic-bezier(.16,1,.3,1);box-shadow:0 0 34px var(--reveal-glow,#ff5268),inset 0 0 28px #ffffff12}
+.bpArt.revealed{animation:battleRevealCard .95s cubic-bezier(.16,1,.3,1);box-shadow:0 0 34px var(--reveal-glow,#ff5268),inset 0 0 28px #ffffff12}
+.bpArt.revealed img{animation:battlePrizeReveal 1.15s cubic-bezier(.16,1,.3,1) both,battlePrizeIdle 2.2s ease-in-out 1.15s infinite alternate}
 @keyframes battleRevealCard{0%{transform:scale(.72) rotate(-9deg);filter:brightness(3) blur(8px)}45%{transform:scale(1.12) rotate(4deg);filter:brightness(1.8) blur(0)}72%{transform:scale(.96) rotate(-2deg)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes battlePrizeReveal{0%{opacity:.15;transform:scale(.35) rotate(-18deg);filter:brightness(4) blur(12px)}58%{opacity:1;transform:scale(1.13) rotate(5deg);filter:brightness(1.8) blur(0)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+@keyframes battlePrizeIdle{from{transform:translateY(0) scale(1);filter:drop-shadow(0 8px 15px #000b)}to{transform:translateY(-7px) scale(1.035);filter:drop-shadow(0 14px 22px #000c)}}
 .bpItem{font-size:14px;white-space:normal;line-height:1.25;min-height:34px;display:flex;align-items:center;justify-content:center}
 .bpMeta{font-size:10px}
 .bpTotal{font-size:9px}
@@ -1283,9 +1286,23 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .bhRow{padding:10px;border-color:#603043}
 .bhCell img{width:42px;height:42px;flex-basis:42px}
 #battleMessage{font-size:11px}
+#battleRevealOverlay{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:18px;background:#080208df;backdrop-filter:blur(13px);opacity:0;pointer-events:none;transition:opacity .22s ease}
+#battleRevealOverlay.show{opacity:1;pointer-events:auto}
+.battleRevealWindow{position:relative;width:min(440px,94vw);padding:26px 22px 22px;text-align:center;border:1px solid var(--reveal-color,#ff5268);border-radius:22px;background:radial-gradient(ellipse at 50% 30%,#ff315222,transparent 60%),linear-gradient(155deg,#32101f,#10070c 78%);box-shadow:0 0 70px #ff526855,0 24px 90px #000c;transform:translateY(28px) scale(.78);transition:transform .55s cubic-bezier(.16,1,.3,1);overflow:hidden}
+#battleRevealOverlay.show .battleRevealWindow{transform:none}
+.battleRevealWindow:before{content:"";position:absolute;inset:-40%;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--reveal-color,#ff5268) 0 4deg,transparent 4deg 13deg);opacity:.12;animation:battleRays 18s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 12%,transparent 67%);mask-image:radial-gradient(circle,#000 12%,transparent 67%)}
+@keyframes battleRays{to{transform:rotate(360deg)}}
+.battleRevealLabel{position:relative;color:var(--reveal-color,#ff8297);font-size:11px;font-weight:900;letter-spacing:4px}
+.battleRevealArt{position:relative;width:min(270px,70vw);height:min(270px,70vw);object-fit:contain;margin:10px auto 5px;filter:drop-shadow(0 0 30px var(--reveal-color,#ff5268));animation:battleArtEntrance .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes battleArtEntrance{0%{opacity:0;transform:scale(.25) rotate(-18deg);filter:brightness(4) blur(12px)}55%{opacity:1;transform:scale(1.13) rotate(5deg)}100%{transform:scale(1);filter:drop-shadow(0 0 30px var(--reveal-color,#ff5268))}}
+.battleRevealName{position:relative;margin:8px 0 4px;font-size:clamp(20px,5vw,28px);letter-spacing:2px}
+.battleRevealRarity{position:relative;display:inline-block;margin-top:5px;padding:7px 14px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:2px}
+.battleRevealValue{position:relative;margin-top:12px;color:#f6d9e1;font-size:13px}
+.battleRevealValue strong{color:#ffd34f;font-size:22px}
 @media(max-width:700px){#battleSection{width:calc(100vw - 18px);margin:45px auto 210px;padding:13px}.battleGrid{grid-template-columns:1fr}.battleWide{grid-column:auto}.battleTitle{margin-bottom:14px}#battlePlayers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bpCard{padding:9px}.bpTop{gap:6px}.bpWho strong{font-size:10px}.bpArt{max-height:none}.bpItem{font-size:11px}.bpMeta{font-size:8px}.battleRoomTop{align-items:flex-start}}
 
 </style>
+<script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 </head>
 
@@ -1364,6 +1381,16 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 <div class="scrollHint" onclick="document.getElementById('battleSection').scrollIntoView({behavior:'smooth'})">
     SCROLL DOWN FOR CASE BATTLES
     <i></i>
+</div>
+
+<div id="battleRevealOverlay" aria-hidden="true">
+  <div class="battleRevealWindow">
+    <div class="battleRevealLabel">YOUR PULL</div>
+    <img class="battleRevealArt" id="battleRevealArt" src="" alt="">
+    <h2 class="battleRevealName" id="battleRevealName"></h2>
+    <div class="battleRevealRarity" id="battleRevealRarity"></div>
+    <div class="battleRevealValue">VALUE <strong id="battleRevealValue"></strong></div>
+  </div>
 </div>
 
 <section id="battleSection">
@@ -3142,24 +3169,35 @@ function applyRound(round,pulls,animate){
     });
 }
 
-function showBattlePull(c,reward,p){
-    c.art.innerHTML="";
-    const img=document.createElement("img");
-    img.src=reward?reward.image:""; img.alt=p.item_name;
-    if(p.variant==="gold") img.classList.add("gold-art");
-    if(p.variant==="rainbow") img.classList.add("rainbow-art");
-    c.art.appendChild(img);
+function finishBattlePull(c,reward,p,img){
     const color=reward?reward.color:"#ffffff";
+    // Keep the exact same image element used by the spinning animation.
+    // Replacing it here caused the animated reel image to flash, then snap to a fresh PNG.
+    if(img){
+        img.src=reward?reward.image:"";
+        img.alt=p.item_name;
+        img.className=p.variant==="gold"?"gold-art":p.variant==="rainbow"?"rainbow-art":"";
+    }else{
+        c.art.innerHTML="";
+        img=document.createElement("img");
+        img.src=reward?reward.image:"";
+        img.alt=p.item_name;
+        img.className=p.variant==="gold"?"gold-art":p.variant==="rainbow"?"rainbow-art":"";
+        c.art.appendChild(img);
+    }
     c.art.style.borderColor=color;
     c.art.style.setProperty("--reveal-glow",color+"99");
     c.art.style.boxShadow="0 0 26px "+color+"88";
-    c.art.classList.remove("spinning");
-    c.art.classList.remove("revealed");
+    c.art.classList.remove("spinning","revealed");
     void c.art.offsetWidth;
     c.art.classList.add("revealed");
     c.item.textContent=p.item_name;
     c.item.style.color=color;
     c.meta.textContent=p.rarity+" · VALUE "+fmt(p.value);
+}
+
+function showBattlePull(c,reward,p){
+    finishBattlePull(c,reward,p,null);
 }
 
 function spinBattleCard(c,reward,p,done){
@@ -3178,7 +3216,7 @@ function spinBattleCard(c,reward,p,done){
     const total=22;
     const tick=()=>{
         if(step>=total){
-            showBattlePull(c,reward,p);
+            finishBattlePull(c,reward,p,img);
             battleReveal(reward,p);
             done();
             return;
@@ -3193,94 +3231,43 @@ function spinBattleCard(c,reward,p,done){
     tick();
 }
 
-// Battle reveal cleanup timer
+// Sound and screen flash when your own pull is revealed
 let battleRevealTimer=null;
 function battleReveal(reward,p){
-    if(!battle.data || String(p.user_id)!==String(battle.data.me) || !reward) return;
-
+    if(!battle.data || p.user_id!==battle.data.me || !reward) return;
     const rank=RARITY_RANK[p.rarity]??0;
-    const special=p.variant==="gold" || p.variant==="rainbow";
-    const visualReward={
-        ...reward,
-        rarity:p.rarity || reward.rarity,
-        variantType:p.variant || "normal",
-        color:p.variant==="gold" ? "#ffd34f" : (reward.color || "#ff5268")
-    };
+    const special=p.variant!=="normal";
+    const color=p.variant==="gold"?"#ffd34f":reward.color||"#ff5268";
+    playSound((rank>=4||special)?"rare":"win");
+    if(rank>=2||special) triggerBurst(color,rank+(special?2:0));
 
-    playSound((rank>=4 || special)?"rare":"win");
-
-    // Use the same original reveal panel, rarity flash, rays and screen effects
-    // as a normal case opening. This is visual-only: battle rewards are handled
-    // by the Case Battle backend, so this does not grant a duplicate item.
-    boxImage.classList.remove("disintegrate","shake");
-    boxImage.classList.toggle("rainbow-art",visualReward.variantType==="rainbow");
-    boxImage.classList.toggle("gold-art",visualReward.variantType==="gold");
-    boxImage.style.opacity="1";
-    boxImage.style.cursor="default";
-    boxImage.style.filter=`drop-shadow(0 0 45px ${visualReward.color})`;
-    boxImage.style.animation="none";
-    boxImage.style.opacity="0";
-    boxImage.src=visualReward.image;
-    document.getElementById("cracks").style.display="none";
-
-    document.getElementById("resultName").textContent=visualReward.name;
-    document.getElementById("resultName").style.color=visualReward.color;
-
-    document.getElementById("resultImage").src=visualReward.image;
-    document.getElementById("resultImage").classList.toggle("rainbow-art",visualReward.variantType==="rainbow");
-    document.getElementById("resultImage").classList.toggle("gold-art",visualReward.variantType==="gold");
-    document.getElementById("resultImage").style.color=visualReward.color;
-    document.getElementById("resultImage").style.animation=visualReward.variantType==="rainbow"
-        ? "rewardGlow 2.6s ease-out forwards, rainbowHue 3.2s linear infinite"
-        : "";
-
-    const rays=document.getElementById("rays");
-    rays.style.color=visualReward.color;
-    rays.style.display=(rank>=2 || special)?"block":"none";
-
-    const rarityFlash=document.getElementById("rarityFlash");
-    rarityFlash.textContent=visualReward.rarity+(visualReward.variantType==="gold"?" · GOLD":visualReward.variantType==="rainbow"?" · RAINBOW":"");
-    rarityFlash.style.color=visualReward.color;
-    rarityFlash.classList.remove("show");
-    void rarityFlash.offsetWidth;
-    rarityFlash.classList.add("show");
-
-    document.getElementById("resultRarity").textContent=getRewardOdds(visualReward);
-    document.getElementById("resultRarity").style.color=visualReward.color;
-
-    result.classList.remove("reveal");
-    result.style.display="block";
-    void result.offsetWidth;
-    result.classList.add("reveal");
-
-    if(rank>=2 || special) triggerBurst(visualReward.variantType==="gold"?"#ffd34f":visualReward.color,rank+(special?2:0));
-    if(rank>=4 || special){
-        boxArea.classList.remove("bigShake");
-        void boxArea.offsetWidth;
-        boxArea.classList.add("bigShake");
-        setTimeout(()=>boxArea.classList.remove("bigShake"),750);
-    }
-
-    createParticles(rank>=4||special?130:60,visualReward.color);
-    status.textContent="BATTLE PULL!";
-
+    // Dramatic character reveal, matching the original case-opening presentation.
+    const overlay=document.getElementById("battleRevealOverlay");
+    const art=document.getElementById("battleRevealArt");
+    const name=document.getElementById("battleRevealName");
+    const rarity=document.getElementById("battleRevealRarity");
+    const value=document.getElementById("battleRevealValue");
+    overlay.style.setProperty("--reveal-color",color);
+    art.src=reward.image;
+    art.alt=reward.name;
+    art.className="battleRevealArt"+(p.variant==="gold"?" gold-art":p.variant==="rainbow"?" rainbow-art":"");
+    name.textContent=reward.name;
+    name.style.color=color;
+    rarity.textContent=p.rarity+(p.variant==="gold"?" · GOLD":p.variant==="rainbow"?" · RAINBOW":"");
+    rarity.style.color=color;
+    value.textContent=fmt(p.value);
+    overlay.classList.remove("show");
+    void overlay.offsetWidth;
+    overlay.classList.add("show");
+    overlay.setAttribute("aria-hidden","false");
+    createParticles(rank>=4||special?100:45,color);
     clearTimeout(battleRevealTimer);
     battleRevealTimer=setTimeout(()=>{
-        result.classList.remove("reveal");
-        result.style.display="none";
-        boxImage.classList.remove("disintegrate","rainbow-art","gold-art");
-        document.getElementById("cracks").classList.remove("disintegrate");
-        document.getElementById("cracks").style.display="block";
-        boxImage.style.opacity="1";
-        boxImage.style.cursor="pointer";
-        boxImage.style.animation="float 3s ease-in-out infinite";
-        boxImage.style.filter="drop-shadow(0 0 35px #ff183d)";
-        boxImage.src=SETTINGS.boxImage;
-        boxArea.classList.remove("charge1","charge2","bigShake");
-        document.getElementById("crack1").classList.remove("crack-visible");
-        document.getElementById("crack2").classList.remove("crack-visible");
-    },4200);
+        overlay.classList.remove("show");
+        overlay.setAttribute("aria-hidden","true");
+    },2600);
 }
+
 function updateBattleTotals(){
     const d=battle.data;
     if(!d) return;
