@@ -631,7 +631,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     will-change:transform,opacity;
 }
 #result img.gold-art { filter:sepia(1) saturate(2.4) hue-rotate(350deg) brightness(1.12); }
-#result img.rainbow-art { animation:none; filter:saturate(1.6); }
+#result img.rainbow-art { animation:none; filter:saturate(1.15); }
 
 #rarityFlash, #resultRarity {
     opacity:0;
@@ -1930,6 +1930,67 @@ function getRewardOdds(reward){
 // ========================================
 // SAVED PROGRESS
 // ========================================
+
+// ========================================
+// RAINBOW VARIANT ART
+// Pale characters ignored the old hue-shift, so rainbow variants are
+// now painted with a real rainbow gradient (done once, cached) and the
+// existing hue animation then makes the colours flow.
+// ========================================
+(function(){
+    const cache={}, pending={};
+    function build(path){
+        return new Promise(resolve=>{
+            const im=new Image();
+            im.onload=()=>{
+                try{
+                    const k=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight));
+                    const w=Math.max(1,Math.round(im.naturalWidth*k)), h=Math.max(1,Math.round(im.naturalHeight*k));
+                    const c=document.createElement("canvas"); c.width=w; c.height=h;
+                    const g=c.getContext("2d");
+                    g.drawImage(im,0,0,w,h);
+                    const grad=g.createLinearGradient(0,0,w,h);
+                    const cols=["#ff6b6b","#ffb86b","#fff06b","#6bff8a","#6bdcff","#7f8bff","#d77bff","#ff6bc4","#ff6b6b"];
+                    cols.forEach((col,i)=>grad.addColorStop(i/(cols.length-1),col));
+                    g.globalCompositeOperation="multiply";
+                    g.globalAlpha=.92;
+                    g.fillStyle=grad; g.fillRect(0,0,w,h);
+                    g.globalAlpha=1;
+                    g.globalCompositeOperation="destination-in";
+                    g.drawImage(im,0,0,w,h);
+                    resolve(c.toDataURL("image/png"));
+                }catch(e){ resolve(null); }
+            };
+            im.onerror=()=>resolve(null);
+            im.src=path;
+        });
+    }
+    function request(path){
+        if(!(path in pending)) pending[path]=build(path).then(url=>{ cache[path]=url; return url; });
+        return pending[path];
+    }
+    function apply(img){
+        if(!img.classList || !img.classList.contains("rainbow-art")) return;
+        const s=img.getAttribute("src");
+        if(!s || s.startsWith("data:")) return;
+        if(cache[s]){ img.src=cache[s]; return; }
+        request(s).then(url=>{
+            if(url && img.classList.contains("rainbow-art") && img.getAttribute("src")===s) img.src=url;
+        });
+    }
+    function scan(n){
+        if(n.nodeType!==1) return;
+        if(n.tagName==="IMG") apply(n);
+        if(n.querySelectorAll) n.querySelectorAll("img.rainbow-art").forEach(apply);
+    }
+    new MutationObserver(list=>{
+        for(const m of list){
+            if(m.type==="childList") m.addedNodes.forEach(scan); else scan(m.target);
+        }
+    }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","src"]});
+    // build every rainbow image up front so they're ready the first time they appear
+    BASE_REWARDS.forEach(r=>request(r.image));
+})();
 
 const SAVE_KEY="mysteryBoxSavedProgress";
 const LUCKY_MAX=3;
