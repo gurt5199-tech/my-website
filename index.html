@@ -500,6 +500,67 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 #luckyButton small { display:block; font-size:9px; opacity:.85; letter-spacing:1px; }
 
+/* MONEY + SELL / SHOP */
+#moneyCounter strong { color:#ffd34f; }
+#sellButton { padding:10px 16px; font-size:12px; letter-spacing:1.5px; min-height:42px; }
+#sellPanel {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:35;
+    padding:20px;
+    align-items:center;
+    justify-content:center;
+    background:rgba(5,2,7,.88);
+    backdrop-filter:blur(12px);
+}
+#sellPanel.open { display:flex; }
+.sellWindow {
+    width:min(760px,96vw);
+    max-height:90vh;
+    overflow:auto;
+    padding:24px;
+    border:1px solid #8e263c;
+    border-radius:18px;
+    text-align:left;
+    background:
+      radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),
+      linear-gradient(145deg,#1d0b12,#10070b 75%);
+    box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;
+}
+.sellTop { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.sellTop h2 { margin:0; letter-spacing:3px; font-size:22px; }
+.sellTop button { padding:10px 14px; }
+.sellMoney { margin:14px 0; color:#ffd34f; font-size:20px; font-weight:900; letter-spacing:1px; }
+.shopCard {
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:14px 16px; border:1px solid #2f8f55; border-radius:12px;
+    background:linear-gradient(135deg,#0f2a1a,#0a1a11);
+    box-shadow:0 0 20px #3dff7a22;
+}
+.shopCard strong { display:block; font-size:14px; letter-spacing:1px; color:#b9ffd0; }
+.shopCard small { display:block; margin-top:4px; color:#8fc9a5; font-size:11px; line-height:1.4; }
+.shopCard button { padding:11px 16px; white-space:nowrap; background:linear-gradient(135deg,#1f9d4a,#0b4a21); border-color:#7dffa6; }
+.sellSectionTitle { margin:22px 0 10px; color:#f3dce2; font-size:12px; letter-spacing:2px; }
+.sellRow {
+    display:flex; align-items:center; gap:12px; padding:9px 10px; margin:7px 0;
+    border:1px solid #51202e; border-radius:11px; background:#210c15b8;
+}
+.sellRow img { width:54px; height:54px; object-fit:contain; flex:0 0 54px; }
+.sellInfo { flex:1; min-width:0; }
+.sellInfo strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.sellInfo small { display:block; margin-top:3px; color:#c99aa5; font-size:10px; letter-spacing:1px; }
+.sellPrice { color:#ffd34f; font-weight:900; font-size:13px; white-space:nowrap; }
+.sellButtons { display:flex; gap:6px; }
+.sellButtons button { padding:8px 10px; font-size:10px; letter-spacing:1px; }
+#sellMessage { min-height:20px; margin-top:12px; color:#ffb0bd; font-size:12px; }
+@media(max-width:600px) {
+    .sellWindow { padding:15px; }
+    .sellRow { flex-wrap:wrap; }
+    .sellButtons { width:100%; justify-content:flex-end; }
+    .shopCard { flex-direction:column; align-items:stretch; text-align:center; }
+}
+
 /* ROULETTE */
 
 .roulette {
@@ -1104,9 +1165,11 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 <div id="status">CLICK THE BOX TO OPEN</div>
 <div class="gameControls">
     <div class="openedCounter">CRATES OPENED <strong id="openedCount">0</strong></div>
+    <div class="openedCounter" id="moneyCounter">💰 <strong id="moneyCount">0</strong></div>
     <label class="fastToggle"><input type="checkbox" id="fastRollToggle"> <span>FAST ROLL</span></label>
     <label id="soundToggle"><input type="checkbox" id="soundEnabled" checked> <span>SOUND ON</span></label>
     <button id="luckyButton" onclick="toggleLucky()">🍀 LUCKY SPIN</button>
+    <button id="sellButton" onclick="toggleSell()">💰 SELL / SHOP</button>
 </div>
 
 <div class="roulette" id="roulette">
@@ -1133,6 +1196,27 @@ button:disabled { opacity:.5; cursor:not-allowed; }
             <div class="progressTrack"><div class="progressFill" id="collectionProgressFill"></div></div>
         </div>
         <div id="collectionSections"></div>
+    </div>
+</div>
+
+
+<div id="sellPanel" onclick="if(event.target===this)toggleSell()">
+    <div class="sellWindow">
+        <div class="sellTop">
+            <h2>SELL / SHOP</h2>
+            <button onclick="toggleSell()">CLOSE ✕</button>
+        </div>
+        <div class="sellMoney">💰 <span id="sellMoneyCount">0</span></div>
+        <div class="shopCard">
+            <div>
+                <strong>🍀 BUY A LUCKY SPIN</strong>
+                <small>Boosted odds on your next box. Bought spins never expire and are used after your free ones. You own <span id="shopBonusCount">0</span> bought.</small>
+            </div>
+            <button id="buyLuckyButton" onclick="buyLucky()">BUY · 💰 <span id="luckyPriceLabel">0</span></button>
+        </div>
+        <h3 class="sellSectionTitle">SELL ITEMS · CHOOSE WHAT TO SELL</h3>
+        <div id="sellList"></div>
+        <div id="sellMessage"></div>
     </div>
 </div>
 
@@ -1385,6 +1469,7 @@ function playSound(kind) {
     if(kind==="spin") { playTone(260,.25,"sawtooth",.018,420); }
     if(kind==="win") { [523,659,784,1047].forEach((n,i)=>setTimeout(()=>playTone(n,.22,"sine",.045,80),i*115)); }
     if(kind==="rare") { [440,554,659,880,1109].forEach((n,i)=>setTimeout(()=>playTone(n,.28,"triangle",.05,100),i*100)); }
+    if(kind==="coin") { playTone(988,.09,"square",.03,0); setTimeout(()=>playTone(1319,.16,"square",.03,0),80); }
 }
 document.addEventListener("click",e=>{
     if(e.target.closest("button")) playSound("click");
@@ -1419,8 +1504,10 @@ async function initPlayerAdminBackend() {
         const {data:serverInventory,error:inventoryError}=await supabaseClient.rpc("get_my_trade_inventory");
         if(inventoryError) throw inventoryError;
         if(serverInventory && typeof serverInventory==="object") {
-            save.items=serverInventory;
-            saveProgress(); renderCollection(); updateProfileDisplay();
+            // Subtract anything the player has sold, so sold items stay sold
+            save.items=applySold(serverInventory);
+            markDiscovered();
+            saveProgress(); renderCollection(); updateProfileDisplay(); renderSellPanel();
         }
         const {data:adminFlag,error:adminError}=await supabaseClient.rpc("is_site_admin");
         if(adminError) throw adminError;
@@ -1498,7 +1585,7 @@ async function runAdminItemAction(action,targetCode){
     status.textContent=(action==="gift"?"Gift sent: ":"Forced roll completed: ")+item+" → "+targetCode+". They will see it when their game syncs.";
     if(targetCode===myTradeCode){
         const {data:inventory}=await supabaseClient.rpc("get_my_trade_inventory");
-        if(inventory){ save.items=inventory; saveProgress(); renderCollection(); updateProfileDisplay(); }
+        if(inventory){ save.items=applySold(inventory); markDiscovered(); saveProgress(); renderCollection(); updateProfileDisplay(); renderSellPanel(); }
     }
     if(targetCode===selectedAdminPlayerCode) await adminLookupPlayer();
 }
@@ -1600,34 +1687,205 @@ function getRewardOdds(reward){
 
 const SAVE_KEY="mysteryBoxSavedProgress";
 
+// Keeps only valid reward names with positive whole-number values
+function cleanCounts(obj){
+    if(!obj || typeof obj!=="object") return {};
+    return Object.fromEntries(
+        Object.entries(obj)
+            .filter(([name,qty])=>SETTINGS.rewards.some(r=>r.name===name) && Number.isFinite(Number(qty)) && Number(qty)>0)
+            .map(([name,qty])=>[name,Math.floor(Number(qty))])
+    );
+}
+
 function loadSave(){
     try{
         const stored=JSON.parse(localStorage.getItem(SAVE_KEY));
         const data=stored && typeof stored==="object" ? stored : {};
         return {
             opens:Number.isFinite(Number(data.opens)) ? Number(data.opens) : 0,
-            items:data.items && typeof data.items==="object" ? Object.fromEntries(Object.entries(data.items).filter(([name,qty])=>SETTINGS.rewards.some(r=>r.name===name) && Number.isFinite(Number(qty)) && Number(qty)>0).map(([name,qty])=>[name,Math.floor(Number(qty))])) : {},
+            items:cleanCounts(data.items),
             achievements:Array.isArray(data.achievements) ? data.achievements : [],
             profileName:typeof data.profileName==="string" ? data.profileName : "Player",
             profileItem:typeof data.profileItem==="string" ? data.profileItem : "",
             luckyCharges:Number.isFinite(Number(data.luckyCharges)) ? Math.min(2,Math.max(0,Math.floor(Number(data.luckyCharges)))) : 2,
-            luckyResetAt:Number(data.luckyResetAt)||0
+            luckyResetAt:Number(data.luckyResetAt)||0,
+            luckyBonus:Number.isFinite(Number(data.luckyBonus)) ? Math.max(0,Math.floor(Number(data.luckyBonus))) : 0,
+            money:Number.isFinite(Number(data.money)) ? Math.max(0,Math.floor(Number(data.money))) : 0,
+            sold:cleanCounts(data.sold),
+            discovered:Object.fromEntries(Object.keys(cleanCounts(
+                Object.fromEntries(Object.keys(data.discovered&&typeof data.discovered==="object"?data.discovered:{}).map(k=>[k,1]))
+            )).map(k=>[k,true]))
         };
     }catch{
-        return {opens:0,items:{},achievements:[],profileName:"Player",profileItem:"",luckyCharges:2,luckyResetAt:0};
+        return {opens:0,items:{},achievements:[],profileName:"Player",profileItem:"",luckyCharges:2,luckyResetAt:0,luckyBonus:0,money:0,sold:{},discovered:{}};
     }
 }
 
 let save=loadSave();
 
+// Anything you have ever owned counts as discovered, even after selling it
+function markDiscovered(){
+    Object.keys(save.items||{}).forEach(name=>{ if((save.items[name]||0)>0) save.discovered[name]=true; });
+}
+function has(name){
+    return (save.items[name]||0)>0 || !!save.discovered[name];
+}
+markDiscovered();
+
+// Server inventory minus whatever this player has sold
+function applySold(inv){
+    const out={};
+    Object.entries(inv||{}).forEach(([name,qty])=>{
+        const left=Math.floor(Number(qty))-(save.sold[name]||0);
+        if(left>0) out[name]=left;
+    });
+    return out;
+}
+
 // ========================================
-// LUCKY SPINS: 2 per 5 hours, boosted odds
+// MONEY, SELLING AND SHOP
+// ========================================
+const SELL_PRICES={COMMON:10,UNCOMMON:25,RARE:75,EPIC:250,LEGENDARY:1000,SECRET:2500,HEAVENLY:5000,SPECIAL:50000};
+const SELL_RARITY_RANK={COMMON:0,UNCOMMON:1,RARE:2,EPIC:3,LEGENDARY:4,SECRET:5,HEAVENLY:6,SPECIAL:7};
+const LUCKY_PRICE=1000; // lucky spins are expensive on purpose
+
+function getSellPrice(reward){
+    const base=SELL_PRICES[reward.rarity]??5;
+    const mult=reward.variantType==="rainbow"?10:reward.variantType==="gold"?3:1;
+    return base*mult;
+}
+
+function updateMoneyUI(){
+    const text=(save.money||0).toLocaleString();
+    document.getElementById("moneyCount").textContent=text;
+    const panelMoney=document.getElementById("sellMoneyCount");
+    if(panelMoney) panelMoney.textContent=text;
+    const bonus=document.getElementById("shopBonusCount");
+    if(bonus) bonus.textContent=save.luckyBonus||0;
+    const price=document.getElementById("luckyPriceLabel");
+    if(price) price.textContent=LUCKY_PRICE.toLocaleString();
+    const buy=document.getElementById("buyLuckyButton");
+    if(buy) buy.disabled=(save.money||0)<LUCKY_PRICE;
+}
+
+function toggleSell(){
+    document.getElementById("sellMessage").textContent="";
+    document.getElementById("sellPanel").classList.toggle("open");
+    renderSellPanel();
+}
+
+function sellMessage(text){
+    const box=document.getElementById("sellMessage");
+    if(box) box.textContent=text;
+}
+
+function renderSellPanel(){
+    updateMoneyUI();
+    const list=document.getElementById("sellList");
+    if(!list) return;
+    list.innerHTML="";
+    const owned=SETTINGS.rewards
+        .filter(reward=>(save.items[reward.name]||0)>0)
+        .sort((a,b)=>getSellPrice(b)-getSellPrice(a));
+    if(!owned.length){
+        const empty=document.createElement("div");
+        empty.className="profileEmpty";
+        empty.textContent="You don't have any items to sell. Open some boxes first!";
+        list.appendChild(empty);
+        return;
+    }
+    owned.forEach(reward=>{
+        const count=save.items[reward.name]||0;
+        const price=getSellPrice(reward);
+
+        const row=document.createElement("div");
+        row.className="sellRow";
+
+        const img=document.createElement("img");
+        img.src=reward.image;
+        img.alt=reward.name;
+        if(reward.variantType==="gold") img.classList.add("gold-art");
+        if(reward.variantType==="rainbow") img.classList.add("rainbow-art");
+
+        const info=document.createElement("div");
+        info.className="sellInfo";
+        const name=document.createElement("strong");
+        name.textContent=reward.name;
+        name.style.color=reward.color;
+        const detail=document.createElement("small");
+        detail.textContent=reward.rarity+" · OWNED ×"+count;
+        info.append(name,detail);
+
+        const priceTag=document.createElement("div");
+        priceTag.className="sellPrice";
+        priceTag.textContent="💰 "+price.toLocaleString();
+
+        const buttons=document.createElement("div");
+        buttons.className="sellButtons";
+        const sellOne=document.createElement("button");
+        sellOne.type="button";
+        sellOne.textContent="SELL 1";
+        sellOne.onclick=()=>sellItem(reward.name,1);
+        buttons.appendChild(sellOne);
+        if(count>1){
+            const sellAll=document.createElement("button");
+            sellAll.type="button";
+            sellAll.textContent="SELL ALL ("+count+")";
+            sellAll.onclick=()=>sellItem(reward.name,count);
+            buttons.appendChild(sellAll);
+        }
+
+        row.append(img,info,priceTag,buttons);
+        list.appendChild(row);
+    });
+}
+
+function sellItem(name,qty){
+    const reward=SETTINGS.rewards.find(r=>r.name===name);
+    const owned=save.items[name]||0;
+    qty=Math.floor(Number(qty));
+    if(!reward || !(qty>0) || qty>owned){ sellMessage("You don't have that many to sell."); return; }
+    const total=getSellPrice(reward)*qty;
+    // Ask before selling anything valuable
+    if((SELL_RARITY_RANK[reward.rarity]??0)>=4 || reward.variantType){
+        if(!confirm("Sell "+qty+" × "+reward.name+" for 💰 "+total.toLocaleString()+"?")) return;
+    }
+    save.items[name]=owned-qty;
+    if(save.items[name]<=0) delete save.items[name];
+    save.sold[name]=(save.sold[name]||0)+qty;
+    save.money=(save.money||0)+total;
+    save.discovered[name]=true; // keeps the collection entry unlocked
+    saveProgress();
+    playSound("coin");
+    renderCollection();
+    updateProfileDisplay();
+    renderSellPanel();
+    sellMessage("Sold "+qty+" × "+reward.name+" for 💰 "+total.toLocaleString()+".");
+}
+
+function buyLucky(){
+    if((save.money||0)<LUCKY_PRICE){ sellMessage("Not enough money. A lucky spin costs 💰 "+LUCKY_PRICE.toLocaleString()+"."); return; }
+    save.money-=LUCKY_PRICE;
+    save.luckyBonus=(save.luckyBonus||0)+1;
+    saveProgress();
+    playSound("coin");
+    updateMoneyUI();
+    updateLuckyUI();
+    sellMessage("🍀 Lucky spin purchased! You now have "+save.luckyBonus+" bought.");
+}
+
+// ========================================
+// LUCKY SPINS: 2 free per 5 hours + bought spins, boosted odds
 // ========================================
 const LUCKY_MAX=2;
 const LUCKY_COOLDOWN_MS=5*60*60*1000;
 // Weight multipliers applied to each rarity during a lucky spin
 const LUCKY_MULT={COMMON:0.35,UNCOMMON:1,RARE:2,EPIC:3,LEGENDARY:4,SECRET:4,HEAVENLY:4,SPECIAL:1};
 let luckyArmed=false;
+
+function luckyTotal(){
+    return (save.luckyCharges||0)+(save.luckyBonus||0);
+}
 
 function refreshLucky(){
     if(save.luckyResetAt && Date.now()>=save.luckyResetAt){
@@ -1641,7 +1899,7 @@ function updateLuckyUI(){
     refreshLucky();
     const btn=document.getElementById("luckyButton");
     if(!btn) return;
-    btn.classList.toggle("armed",luckyArmed && save.luckyCharges>0);
+    btn.classList.toggle("armed",luckyArmed && luckyTotal()>0);
     let sub="";
     if(save.luckyResetAt){
         let s=Math.max(0,Math.floor((save.luckyResetAt-Date.now())/1000));
@@ -1649,14 +1907,16 @@ function updateLuckyUI(){
         const m=String(Math.floor(s/60)).padStart(2,"0");
         sub="REFILL IN "+h+":"+m+":"+String(s%60).padStart(2,"0");
     }
-    const label=luckyArmed && save.luckyCharges>0 ? "🍀 LUCKY ARMED" : "🍀 LUCKY SPIN";
-    btn.innerHTML=label+" · "+save.luckyCharges+"/"+LUCKY_MAX+(sub?"<small>"+sub+"</small>":"");
+    const label=luckyArmed && luckyTotal()>0 ? "🍀 LUCKY ARMED" : "🍀 LUCKY SPIN";
+    const bonusText=save.luckyBonus>0 ? " +"+save.luckyBonus : "";
+    btn.innerHTML=label+" · "+save.luckyCharges+"/"+LUCKY_MAX+bonusText+(sub?"<small>"+sub+"</small>":"");
+    updateMoneyUI();
 }
 
 function toggleLucky(){
     refreshLucky();
-    if(save.luckyCharges<=0){
-        status.textContent="NO LUCKY SPINS LEFT · THEY REFILL EVERY 5 HOURS";
+    if(luckyTotal()<=0){
+        status.textContent="NO LUCKY SPINS LEFT · FREE ONES REFILL EVERY 5 HOURS OR BUY ONE IN THE SHOP";
         return;
     }
     luckyArmed=!luckyArmed;
@@ -1664,16 +1924,23 @@ function toggleLucky(){
     updateLuckyUI();
 }
 
-// Called once per opening; returns true if a charge was spent
+// Called once per opening; returns true if a lucky spin was spent.
+// Free spins are used first, bought spins after.
 function consumeLucky(){
     refreshLucky();
     if(!luckyArmed) return false;
     luckyArmed=false;
-    if(save.luckyCharges<=0){ updateLuckyUI(); return false; }
-    if(save.luckyCharges===LUCKY_MAX && !save.luckyResetAt){
-        save.luckyResetAt=Date.now()+LUCKY_COOLDOWN_MS; // timer starts on first use
+    if(save.luckyCharges>0){
+        if(save.luckyCharges===LUCKY_MAX && !save.luckyResetAt){
+            save.luckyResetAt=Date.now()+LUCKY_COOLDOWN_MS; // timer starts on first free use
+        }
+        save.luckyCharges--;
+    }else if(save.luckyBonus>0){
+        save.luckyBonus--;
+    }else{
+        updateLuckyUI();
+        return false;
     }
-    save.luckyCharges--;
     saveProgress();
     updateLuckyUI();
     return true;
@@ -1693,9 +1960,9 @@ function uniqueItems(){
     return BASE_REWARDS.filter(base=>{
         const gold=getVariantReward(base,"gold");
         const rainbow=getVariantReward(base,"rainbow");
-        return (save.items[base.name]||0)>0 ||
-            (gold && (save.items[gold.name]||0)>0) ||
-            (rainbow && (save.items[rainbow.name]||0)>0);
+        return has(base.name) ||
+            (gold && has(gold.name)) ||
+            (rainbow && has(rainbow.name));
     }).length;
 }
 
@@ -1772,13 +2039,7 @@ function renderCollection(){
     const root=document.getElementById("collectionSections");
     root.innerHTML="";
 
-    const discovered=BASE_REWARDS.filter(base=>{
-        const gold=getVariantReward(base,"gold");
-        const rainbow=getVariantReward(base,"rainbow");
-        return (save.items[base.name]||0)>0 ||
-            (gold && (save.items[gold.name]||0)>0) ||
-            (rainbow && (save.items[rainbow.name]||0)>0);
-    }).length;
+    const discovered=uniqueItems();
 
     document.getElementById("collectionProgressCount").textContent=
         discovered+" / "+BASE_REWARDS.length;
@@ -1812,9 +2073,9 @@ function renderCollection(){
             rewards.filter(base=>{
                 const gold=getVariantReward(base,"gold");
                 const rainbow=getVariantReward(base,"rainbow");
-                return (save.items[base.name]||0)>0 ||
-                    (gold && (save.items[gold.name]||0)>0) ||
-                    (rainbow && (save.items[rainbow.name]||0)>0);
+                return has(base.name) ||
+                    (gold && has(gold.name)) ||
+                    (rainbow && has(rainbow.name));
             }).length+"/"+rewards.length;
 
         const grid=document.createElement("div");
@@ -1826,7 +2087,7 @@ function renderCollection(){
             const normalCount=save.items[base.name]||0;
             const goldCount=gold?(save.items[gold.name]||0):0;
             const rainbowCount=rainbow?(save.items[rainbow.name]||0):0;
-            const owned=normalCount+goldCount+rainbowCount>0;
+            const owned=has(base.name) || (gold && has(gold.name)) || (rainbow && has(rainbow.name));
 
             const card=document.createElement("article");
             card.className="collectionCard "+(owned?"owned":"locked");
@@ -1899,6 +2160,7 @@ function renderVariantDetail(){
     const type=selectedVariantType;
     const reward=type==="normal"?base:getVariantReward(base,type);
     const count=reward?(save.items[reward.name]||0):0;
+    const unlocked=reward?has(reward.name):false;
 
     document.querySelectorAll(".variantTabs button").forEach(button=>{
         button.classList.toggle("active",button.dataset.type===type);
@@ -1907,7 +2169,7 @@ function renderVariantDetail(){
     const content=document.getElementById("variantDetailContent");
     content.innerHTML="";
 
-    if(count>0 && reward){
+    if(unlocked && reward){
         const image=document.createElement("img");
         image.className="variantDetailArt";
         image.src=reward.image;
@@ -1924,8 +2186,8 @@ function renderVariantDetail(){
 
     const status=document.createElement("div");
     status.className="variantDetailStatus";
-    status.textContent=count>0?"UNLOCKED  ·  ×"+count:"LOCKED";
-    status.style.color=count>0?(type==="gold"?"#ffd34f":type==="rainbow"?"#e3a0ff":"#f0dce4"):"#a28e97";
+    status.textContent=unlocked?"UNLOCKED  ·  ×"+count:"LOCKED";
+    status.style.color=unlocked?(type==="gold"?"#ffd34f":type==="rainbow"?"#e3a0ff":"#f0dce4"):"#a28e97";
 
     const odds=document.createElement("div");
     odds.className="variantDetailOdds";
@@ -2260,6 +2522,7 @@ function showWinner(reward){
     save.opens++;
     updateOpenedCount();
     save.items[reward.name]=(save.items[reward.name]||0)+1;
+    save.discovered[reward.name]=true;
     if(adminBackendReady) supabaseClient.rpc("grant_trade_item",{p_item_name:reward.name}).then(({error})=>{if(error)console.error("Inventory sync failed:",error.message);});
     submitDailyOpening();
     recordRarePull(reward);
@@ -2269,6 +2532,7 @@ function showWinner(reward){
     renderAchievements();
     renderCollection();
     updateProfileDisplay();
+    renderSellPanel();
 
     // Display the winning artwork in the large central mystery-box position.
     boxImage.classList.remove("disintegrate","shake");
@@ -2342,6 +2606,7 @@ renderAchievements();
 renderCollection();
 updateProfileDisplay();
 updateLuckyUI();
+renderSellPanel();
 </script>
 </body>
 </html>
