@@ -669,7 +669,11 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 #result.reveal {
     display:flex;
-    animation:rewardReveal 2.6s cubic-bezier(.16,1,.3,1) forwards;
+    animation:rewardFade 1s ease-out both;
+}
+@keyframes rewardFade {
+    0%   { opacity:0; transform:scale(.92); }
+    100% { opacity:1; transform:scale(1); }
 }
 
 #result img {
@@ -692,28 +696,27 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 
 #result.reveal img {
-    animation:rewardPop 1.1s cubic-bezier(.16,1,.3,1) both,
-              rewardIdle 3.2s ease-in-out 1.1s infinite;
+    animation:rewardPop 1.3s ease-out both,
+              rewardIdle 4s ease-in-out 1.3s infinite;
 }
 #result.reveal img.rainbow-art {
-    animation:rewardPop 1.1s cubic-bezier(.16,1,.3,1) both,
-              rewardIdle 3.2s ease-in-out 1.1s infinite,
+    animation:rewardPop 1.3s ease-out both,
+              rewardIdle 4s ease-in-out 1.3s infinite,
               rainbowHue 3.2s linear infinite;
 }
 #result.reveal img.gold-art {
     filter:sepia(1) saturate(2.4) hue-rotate(350deg) brightness(1.12) drop-shadow(0 0 25px #ffd34f);
 }
 @keyframes rewardPop {
-    0%   { opacity:0; transform:translateY(-140px) scale(2.8) rotate(-28deg); }
-    55%  { opacity:1; transform:translateY(10px) scale(.88) rotate(7deg); }
-    78%  { transform:translateY(-6px) scale(1.1) rotate(-3deg); }
+    0%   { opacity:0; transform:translateY(34px) scale(.55); }
+    40%  { opacity:1; transform:translateY(-8px) scale(1.1); }
+    65%  { transform:translateY(3px) scale(.96); }
+    85%  { transform:translateY(-2px) scale(1.02); }
     100% { opacity:1; transform:none; }
 }
 @keyframes rewardIdle {
-    0%,100% { transform:translateY(0) rotate(0deg) scale(1); }
-    25%     { transform:translateY(-8px) rotate(-2.5deg) scale(1.03); }
-    50%     { transform:translateY(-16px) rotate(0deg) scale(1.05); }
-    75%     { transform:translateY(-8px) rotate(2.5deg) scale(1.03); }
+    0%,100% { transform:translateY(0); }
+    50%     { transform:translateY(-12px); }
 }
 /* PRIZE EFFECTS */
 .fx { position:absolute; left:50%; top:52%; pointer-events:none; z-index:-1; }
@@ -741,11 +744,12 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 @keyframes fxTwinkle { from{opacity:.3;scale:.5} to{opacity:1;scale:1.5} }
 .nameLetter {
     display:inline-block; opacity:0;
-    animation:letterIn .55s cubic-bezier(.2,1.5,.4,1) forwards;
+    animation:letterIn .7s ease-out forwards;
 }
 @keyframes letterIn {
-    from { opacity:0; transform:translateY(34px) scale(.3) rotate(10deg); }
-    to   { opacity:1; transform:none; }
+    0%   { opacity:0; transform:translateY(16px) scale(.85); }
+    60%  { opacity:1; transform:translateY(-4px) scale(1.06); }
+    100% { opacity:1; transform:none; }
 }
 
 @keyframes rewardReveal {
@@ -2881,7 +2885,7 @@ function showWinner(reward){
         const s=document.createElement("span");
         s.className="nameLetter";
         s.textContent=ch===" "?"\u00a0":ch;
-        s.style.animationDelay=(0.5+i*0.04)+"s";
+        s.style.animationDelay=(0.35+i*0.035)+"s";
         nameEl.appendChild(s);
     });
     nameEl.style.color=reward.color;
