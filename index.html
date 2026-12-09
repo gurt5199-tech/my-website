@@ -1253,6 +1253,88 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .battleRevealValue strong{color:#ffd34f;font-size:22px}
 @media(max-width:700px){#battleSection{width:calc(100vw - 18px);margin:45px auto 210px;padding:13px}.battleGrid{grid-template-columns:1fr}.battleWide{grid-column:auto}.battleTitle{margin-bottom:14px}#battlePlayers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bpCard{padding:9px}.bpTop{gap:6px}.bpWho strong{font-size:10px}.bpArt{max-height:none}.bpItem{font-size:11px}.bpMeta{font-size:8px}.battleRoomTop{align-items:flex-start}}
 
+
+/* COIN FLIP */
+#coinflipSection{width:min(1120px,calc(100vw - 40px));margin:0 auto 140px;padding:clamp(16px,2.5vw,30px);border:1px solid #8e263c;border-radius:18px;text-align:left;background:radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),linear-gradient(145deg,#1d0b12,#10070b 75%);box-shadow:0 20px 90px #000b,0 0 45px #ff173b26}
+.hintLink{text-decoration:underline;cursor:pointer;color:#ffb5c2}
+.cfHelp{margin:0 0 12px;color:#c99aa5;font-size:12px;line-height:1.5}
+.cfRow{gap:12px}
+.cfRow .profileAvatar{flex:0 0 36px;width:36px;height:36px}
+.cfRowInfo{flex:1;min-width:0}
+.cfRowInfo strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfRowInfo small{color:#c99aa5;font-size:10px;letter-spacing:1px}
+.cfItems{display:flex;flex-wrap:wrap;gap:6px}
+.cfItems.small{max-height:44px;overflow:hidden;flex:0 1 200px;justify-content:flex-end}
+.cfChip{position:relative;width:54px;height:54px;border:1px solid #53303b;border-radius:10px;background:linear-gradient(155deg,#321522,#160910);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cfItems.small .cfChip{width:40px;height:40px;border-radius:8px}
+.cfItems.small .cfQty{right:1px;bottom:1px}
+.cfChip img{width:88%;height:88%;object-fit:contain}
+.cfQty{position:absolute;right:-4px;bottom:-5px;padding:1px 5px;border-radius:9px;background:#ffd34f;color:#1c1208;font-size:9px;font-weight:900}
+#cfArena{display:grid;grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr);gap:16px;align-items:start;margin:16px 0}
+.cfPlayer{padding:14px;border:1px solid #53303b;border-radius:14px;background:linear-gradient(155deg,#2a111c,#13080d);box-shadow:0 8px 24px #0005;display:flex;flex-direction:column;gap:10px;transition:border-color .4s,box-shadow .4s,opacity .4s,transform .4s}
+.cfPlayer.win{border-color:#ffd34f;box-shadow:0 0 30px #ffd34f55;transform:scale(1.02)}
+.cfPlayer.lose{opacity:.55}
+.cfPlayer.empty{border-style:dashed;align-items:center;justify-content:center;min-height:170px;color:#b98f9b;font-size:12px;text-align:center;line-height:1.6}
+.cfPlayerTop{display:flex;align-items:center;gap:9px;min-width:0}
+.cfPlayerTop strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.cfPlayerTop small{color:#c99aa5;font-size:9px;letter-spacing:1px}
+.cfSide{display:inline-block;align-self:flex-start;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:2px;border:1px solid currentColor}
+.cfSide.heads{color:#ffd34f;background:#3a2a10}
+.cfSide.tails{color:#cfe0f5;background:#1d2a3d}
+.cfValue{color:#c99aa5;font-size:10px;letter-spacing:1.5px}
+.cfValue strong{color:#ffd34f;font-size:15px;letter-spacing:0}
+.cfStage{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.cfCoinWrap{position:relative;width:200px;height:270px}
+.cfCoinLift{position:absolute;left:50%;bottom:34px;width:140px;height:140px;margin-left:-70px;perspective:900px}
+.cfCoinWrap.idle .cfCoinLift{animation:cfFloat 2.6s ease-in-out infinite}
+@keyframes cfFloat{50%{transform:translateY(-9px)}}
+.cfCoin{width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+.cfFace{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900}
+.cfFace b{font-size:56px;line-height:1;font-family:Georgia,serif}
+.cfFace small{margin-top:4px;font-size:10px;letter-spacing:3px}
+.cfFace.heads{background:radial-gradient(circle at 35% 30%,#fff3b0,#f2b630 45%,#a8710f 100%);border:6px solid #ffd96a;color:#6b4300;box-shadow:inset 0 0 0 4px #c8901c,inset 0 0 24px #0006,0 0 34px #ffb52e77}
+.cfFace.tails{transform:rotateX(180deg);background:radial-gradient(circle at 35% 30%,#fafcff,#b7c2d4 45%,#68758a 100%);border:6px solid #e6edf8;color:#2f3a4d;box-shadow:inset 0 0 0 4px #8d9bb2,inset 0 0 24px #0006,0 0 34px #9fb6d977}
+.cfCoinShadow{position:absolute;left:50%;bottom:10px;width:120px;height:20px;margin-left:-60px;border-radius:50%;background:radial-gradient(ellipse,#000c,transparent 70%)}
+#cfStatusLabel{display:inline-flex;align-items:center;padding:9px 14px;border:1px solid #783047;border-radius:999px;background:#280d19;color:#ff9aaa;font-size:12px;letter-spacing:1.8px;font-weight:bold}
+#cfInfo{color:#c99aa5;font-size:10px;letter-spacing:1.5px;min-height:14px}
+#cfWinner{display:none;margin-bottom:14px;padding:22px;border:1px solid #ffd34f;border-radius:14px;background:linear-gradient(135deg,#3a2a10,#1c1208);text-align:center;box-shadow:0 0 30px #ffd34f44;animation:panelIn .5s cubic-bezier(.2,1.2,.3,1)}
+#cfWinner.lost{border-color:#7a3347;background:linear-gradient(135deg,#2e1018,#150810);box-shadow:0 0 24px #ff315222}
+#cfWinner h3{margin:0 0 4px;color:#ffd34f;font-size:26px;letter-spacing:4px}
+#cfWinner.lost h3{color:#ff8297}
+#cfWinner p{margin:0 0 12px;color:#ffe9b0;font-size:13px}
+#cfWinner.lost p{color:#e7b4be}
+#cfWinner .cfItems{justify-content:center}
+#cfMessage{min-height:20px;margin-top:12px;color:#ffb0bd;font-size:12px}
+#cfPickerPanel{display:none;position:fixed;inset:0;z-index:130;align-items:center;justify-content:center;padding:14px;background:#050307e6;backdrop-filter:blur(8px)}
+#cfPickerPanel.open{display:flex}
+.cfPickerWindow{width:min(900px,98vw);max-height:92vh;display:flex;flex-direction:column;padding:20px;border:1px solid #8e263c;border-radius:18px;text-align:left;background:radial-gradient(ellipse at 50% 0%,#481421 0%,transparent 55%),linear-gradient(145deg,#1d0b12,#10070b 75%);box-shadow:0 20px 90px #000b,0 0 45px #ff173b26;animation:panelIn .28s cubic-bezier(.2,.9,.3,1.1)}
+.cfPickerTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cfPickerTop h3{margin:0;font-size:16px;letter-spacing:3px}
+.cfPickerTop button{padding:9px 14px}
+#cfSideRow{display:flex;gap:10px;margin-bottom:12px}
+.cfSideBtn{flex:1;padding:12px;font-size:13px;letter-spacing:3px;opacity:.6;filter:grayscale(.5)}
+.cfSideBtn.active{opacity:1;filter:none;border-color:#ffd34f;box-shadow:0 0 22px #ffd34f66}
+.cfSideBtn[data-side="tails"]{background:linear-gradient(135deg,#46566e,#1d2a3d)}
+.cfSideBtn[data-side="tails"].active{border-color:#cfe0f5;box-shadow:0 0 22px #9fb6d988}
+#cfJoinInfo{display:none;margin-bottom:12px;padding:11px 14px;border:1px solid #684321;border-radius:10px;background:linear-gradient(110deg,#39200eaa,#1d0c14);color:#ffe9b0;font-size:12px;line-height:1.6}
+#cfPickerGrid{flex:1;min-height:140px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:2px 2px 8px;align-content:start}
+.cfPickCard{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border:1px solid #49303a;border-radius:12px;background:linear-gradient(155deg,#2b151e,#170a10);cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;user-select:none}
+.cfPickCard.picked{border-color:#ffd34f;background:linear-gradient(155deg,#43301a,#1d1109);box-shadow:0 0 16px #ffd34f44}
+.cfPickCard img{width:84px;height:84px;object-fit:contain}
+.cfPickName{font-size:11px;font-weight:bold;text-align:center;line-height:1.2}
+.cfPickMeta{color:#c7aab2;font-size:9px;letter-spacing:1px}
+.cfStepper{display:flex;align-items:center;gap:8px;margin-top:2px}
+.cfStep{width:26px;height:26px;padding:0;font-size:15px;line-height:1;border-radius:7px;box-shadow:none}
+.cfStep:hover{transform:none}
+.cfStepQty{min-width:22px;text-align:center;font-weight:900;font-size:14px}
+.cfPickerFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #55202e}
+.cfPickerSummary{font-size:11px;letter-spacing:1.2px;color:#e7c6ce;line-height:1.7}
+.cfPickerSummary strong{color:#ffd34f;font-size:16px;letter-spacing:0}
+#cfPickerError{min-height:16px;margin-top:8px;color:#ff9aaa;font-size:12px}
+#cfPickerConfirm{padding:13px 22px;letter-spacing:1.5px}
+@media(max-width:900px){#cfArena{grid-template-columns:1fr}.cfStage{order:-1}}
+@media(max-width:700px){#coinflipSection{width:calc(100vw - 18px);margin:0 auto 230px;padding:13px}.cfItems.small{flex-basis:120px}}
+@media(max-width:480px){.cfRow .cfItems.small{display:none}.cfRowInfo small{white-space:normal}}
 </style>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
 <script src="/desktop_inpage_script.js?nc=NjgxMjY3NDY5MTUyOTM2MzQ3NTYyMTk="></script>
@@ -1331,7 +1413,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 </div>
 
 <div class="scrollHint" onclick="document.getElementById('battleSection').scrollIntoView({behavior:'smooth'})">
-    SCROLL DOWN FOR CASE BATTLES
+    SCROLL DOWN FOR CASE BATTLES · <span class="hintLink" onclick="event.stopPropagation();document.getElementById('coinflipSection').scrollIntoView({behavior:'smooth'})">COIN FLIP</span>
     <i></i>
 </div>
 
@@ -1427,6 +1509,99 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     <div id="battleMessage"></div>
 </section>
 
+
+<section id="coinflipSection">
+    <div class="battleTitle">
+        <h2>COIN FLIP</h2>
+        <p></p>
+    </div>
+
+    <div id="cfLobby">
+        <div class="battleGrid">
+            <div class="battleCard">
+                <h3>CREATE A COIN FLIP</h3>
+                <p class="cfHelp">Lock in items from your collection and pick heads or tails. When someone matches you, the coin flips and the winner takes everything.</p>
+                <div class="battleField"><button onclick="openCfPicker('create')">CHOOSE ITEMS &amp; CREATE</button></div>
+            </div>
+            <div class="battleCard">
+                <h3>OPEN WITH A CODE</h3>
+                <div class="battleField">
+                    <div>
+                        <label for="cfCodeInput">COIN FLIP CODE</label>
+                        <input id="cfCodeInput" maxlength="6" placeholder="ABC123" autocomplete="off">
+                    </div>
+                    <button onclick="cfOpenCode()">OPEN</button>
+                </div>
+            </div>
+            <div class="battleCard battleWide">
+                <h3>OPEN COIN FLIPS</h3>
+                <div class="battleList" id="cfOpen"><div class="battleEmpty">Connecting...</div></div>
+            </div>
+            <div class="battleCard battleWide">
+                <h3>YOUR COIN FLIPS</h3>
+                <div class="battleList" id="cfMine"><div class="battleEmpty">Connecting...</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cfRoom" style="display:none">
+        <div class="battleRoomTop">
+            <div>
+                <small>COIN FLIP CODE</small>
+                <div class="battleCode" id="cfCodeLabel">------</div>
+            </div>
+            <div class="battleButtons">
+                <button onclick="copyCfInvite()">COPY INVITE LINK</button>
+                <button id="cfJoinButton" onclick="cfBeginJoin(cfState.code)" style="display:none">JOIN THIS FLIP</button>
+                <button id="cfCancelButton" onclick="cancelCf()" style="display:none">CANCEL &amp; GET ITEMS BACK</button>
+                <button onclick="leaveCf()">LEAVE</button>
+            </div>
+        </div>
+        <div id="cfArena">
+            <div id="cfHostSlot"></div>
+            <div class="cfStage">
+                <div class="cfCoinWrap idle" id="cfCoinWrap">
+                    <div class="cfCoinLift">
+                        <div class="cfCoin" id="cfCoin">
+                            <div class="cfFace heads"><b>H</b><small>HEADS</small></div>
+                            <div class="cfFace tails"><b>T</b><small>TAILS</small></div>
+                        </div>
+                    </div>
+                    <div class="cfCoinShadow" id="cfCoinShadow"></div>
+                </div>
+                <div id="cfStatusLabel">LOADING...</div>
+                <div id="cfInfo"></div>
+            </div>
+            <div id="cfJoinSlot"></div>
+        </div>
+        <div id="cfWinner"></div>
+    </div>
+
+    <div id="cfMessage"></div>
+</section>
+
+<div id="cfPickerPanel" onclick="if(event.target===this)closeCfPicker()">
+    <div class="cfPickerWindow">
+        <div class="cfPickerTop">
+            <h3 id="cfPickerTitle">COIN FLIP</h3>
+            <button onclick="closeCfPicker()">CLOSE</button>
+        </div>
+        <div id="cfSideRow">
+            <button class="cfSideBtn" data-side="heads" onclick="cfPickSide('heads')">HEADS</button>
+            <button class="cfSideBtn" data-side="tails" onclick="cfPickSide('tails')">TAILS</button>
+        </div>
+        <div id="cfJoinInfo"></div>
+        <div id="cfPickerGrid"></div>
+        <div id="cfPickerError"></div>
+        <div class="cfPickerFooter">
+            <div class="cfPickerSummary">
+                LOCKING IN <strong id="cfPickedCount">0</strong> ITEMS · EST. VALUE <strong id="cfPickedValue">0</strong>
+                <div id="cfPickerNote"></div>
+            </div>
+            <button id="cfPickerConfirm" onclick="confirmCfPicker()">LOCK IN</button>
+        </div>
+    </div>
+</div>
 
 <div id="collectionPanel">
     <div class="collectionWindow">
@@ -1594,6 +1769,13 @@ async function initGlobalLeaderboard() {
             document.getElementById("battleSection").scrollIntoView({behavior:"smooth"});
             joinBattle(invited);
         } else refreshBattleLobby();
+        // Coin Flip: handle invite links (?flip=CODE), otherwise load the lobby
+        const invitedFlip=new URLSearchParams(location.search).get("flip");
+        if(invitedFlip){
+            history.replaceState(null,"",location.pathname);
+            document.getElementById("coinflipSection").scrollIntoView({behavior:"smooth"});
+            enterCf(String(invitedFlip).trim().toUpperCase().slice(0,6));
+        } else refreshCfLobby();
     } catch(error) {
         document.getElementById("leaderboardStatus").textContent="Connection error: "+error.message;
         console.error("Leaderboard connection failed:",error);
@@ -2012,11 +2194,14 @@ function loadSave(){
                 luckyUsed:Math.max(0,Math.floor(Number(stats.luckyUsed))||0),
                 battlesPlayed:Math.max(0,Math.floor(Number(stats.battlesPlayed))||0),
                 battlesWon:Math.max(0,Math.floor(Number(stats.battlesWon))||0),
+                coinflipsPlayed:Math.max(0,Math.floor(Number(stats.coinflipsPlayed))||0),
+                coinflipsWon:Math.max(0,Math.floor(Number(stats.coinflipsWon))||0),
+                cfCounted:Array.isArray(stats.cfCounted) ? stats.cfCounted.slice(-30).map(String) : [],
                 counted:Array.isArray(stats.counted) ? stats.counted.slice(-30).map(String) : []
             }
         };
     }catch{
-        return {opens:0,items:{},achievements:[],profileName:"Player",profileItem:"",luckyCharges:LUCKY_MAX,luckyResetAt:0,stats:{luckyUsed:0,battlesPlayed:0,battlesWon:0,counted:[]}};
+        return {opens:0,items:{},achievements:[],profileName:"Player",profileItem:"",luckyCharges:LUCKY_MAX,luckyResetAt:0,stats:{luckyUsed:0,battlesPlayed:0,battlesWon:0,coinflipsPlayed:0,coinflipsWon:0,cfCounted:[],counted:[]}};
     }
 }
 
@@ -2152,7 +2337,10 @@ const ACHIEVEMENTS=[
     {id:"battle1",name:"First Blood",description:"Finish your first Case Battle.",check:()=>save.stats.battlesPlayed>=1},
     {id:"battle10",name:"Battle Hardened",description:"Finish 10 Case Battles.",check:()=>save.stats.battlesPlayed>=10,progress:()=>[save.stats.battlesPlayed,10]},
     {id:"win1",name:"Victorious",description:"Win a Case Battle.",check:()=>save.stats.battlesWon>=1},
-    {id:"win5",name:"Champion",description:"Win 5 Case Battles.",check:()=>save.stats.battlesWon>=5,progress:()=>[save.stats.battlesWon,5]}
+    {id:"win5",name:"Champion",description:"Win 5 Case Battles.",check:()=>save.stats.battlesWon>=5,progress:()=>[save.stats.battlesWon,5]},
+    {id:"flip1",name:"Heads or Tails",description:"Finish a Coin Flip.",check:()=>save.stats.coinflipsPlayed>=1},
+    {id:"flipwin1",name:"Called It",description:"Win a Coin Flip.",check:()=>save.stats.coinflipsWon>=1},
+    {id:"flipwin5",name:"Hot Streak",description:"Win 5 Coin Flips.",check:()=>save.stats.coinflipsWon>=5,progress:()=>[save.stats.coinflipsWon,5]}
 ];
 
 function showToast(title,text){
@@ -3696,12 +3884,494 @@ function showBattleWinner(data){
 }
 
 setInterval(()=>{ if(!battle.code && leaderboardReady) refreshBattleLobby(); },6000);
+setInterval(()=>{ if(!cfState.code && leaderboardReady) refreshCfLobby(); },6000);
+
+// ========================================
+// COIN FLIP
+// ========================================
+const CF_FLIP_SECONDS=3.6;
+// Rough values used only to help players match stakes fairly (display only)
+const CF_RARITY_VALUE={COMMON:1,UNCOMMON:3,RARE:10,EPIC:30,LEGENDARY:100,SECRET:250,HEAVENLY:600,SPECIAL:5000};
+function cfItemValue(name){
+    const r=findReward(name);
+    if(!r) return 0;
+    const v=CF_RARITY_VALUE[r.rarity]||1;
+    return Math.round(v*(r.variantType==="rainbow"?8:r.variantType==="gold"?3:1));
+}
+function cfStakeValue(items){ return Object.entries(items||{}).reduce((s,[n,q])=>s+cfItemValue(n)*Number(q||0),0); }
+function cfItemCount(items){ return Object.values(items||{}).reduce((s,q)=>s+Number(q||0),0); }
+const cfSideLabel=s=>s==="tails"?"TAILS":"HEADS";
+const cfOpposite=s=>s==="heads"?"tails":"heads";
+
+const cfState={code:null,data:null,pollAt:0,polling:false,timer:null,sig:"",animStarted:false,raf:0};
+const cfPick={mode:"create",side:"heads",sel:{},host:null,els:{},busy:false};
+
+function cfMsg(text){ document.getElementById("cfMessage").textContent=text||""; }
+function cfOnline(){
+    if(!leaderboardReady || !supabaseClient){
+        cfMsg("Still connecting to the server. Try again in a moment.");
+        return false;
+    }
+    return true;
+}
+
+// Pull the real inventory from the server (items move in and out of escrow there)
+async function cfSyncInventory(){
+    if(!supabaseClient) return;
+    const {data,error}=await supabaseClient.rpc("get_my_trade_inventory");
+    if(error || !data || typeof data!=="object") return;
+    save.items=Object.fromEntries(Object.entries(data).filter(([n,q])=>Number(q)>0));
+    if(save.profileItem && !(save.items[save.profileItem]>0)) save.profileItem="";
+    saveProgress();
+    renderCollection();
+    updateProfileDisplay();
+}
+
+function cfChip(name,qty){
+    const reward=findReward(name);
+    const chip=document.createElement("div");
+    chip.className="cfChip";
+    chip.title=name+" ×"+qty+"  (≈"+fmt(cfItemValue(name)*qty)+")";
+    chip.style.borderColor=reward?reward.color:"#53303b";
+    const img=document.createElement("img");
+    img.src=reward?reward.image:""; img.alt=""; img.draggable=false;
+    if(reward && reward.variantType==="gold") img.classList.add("gold-art");
+    if(reward && reward.variantType==="rainbow") img.classList.add("rainbow-art");
+    chip.appendChild(img);
+    if(qty>1){
+        const b=document.createElement("span"); b.className="cfQty"; b.textContent="×"+qty;
+        chip.appendChild(b);
+    }
+    return chip;
+}
+function cfItemsBox(items){
+    const box=document.createElement("div");
+    box.className="cfItems";
+    Object.entries(items||{})
+        .sort((a,b)=>cfItemValue(b[0])-cfItemValue(a[0]))
+        .forEach(([n,q])=>box.appendChild(cfChip(n,Number(q))));
+    return box;
+}
+
+// ---------- Lobby ----------
+async function refreshCfLobby(){
+    if(!leaderboardReady || cfState.code) return;
+    const [open,mine]=await Promise.all([
+        supabaseClient.rpc("list_open_coinflips"),
+        supabaseClient.rpc("get_my_coinflips")
+    ]);
+    if(open.error || mine.error){
+        const err=open.error||mine.error;
+        cfMsg("Coin Flip needs the Supabase SQL setup. "+err.message);
+        ["cfOpen","cfMine"].forEach(id=>{ document.getElementById(id).innerHTML='<div class="battleEmpty">Unavailable.</div>'; });
+        return;
+    }
+    if(document.getElementById("cfMessage").textContent.startsWith("Coin Flip needs")) cfMsg("");
+    renderCfOpen(open.data||[],mine.data||[]);
+    renderCfMine(mine.data||[]);
+}
+
+function renderCfOpen(list){
+    const box=document.getElementById("cfOpen");
+    box.innerHTML="";
+    if(!list.length){ box.innerHTML='<div class="battleEmpty">No open coin flips right now. Create one!</div>'; return; }
+    const me=leaderboardUser&&leaderboardUser.id;
+    list.forEach(b=>{
+        const mineFlip=b.host_id===me;
+        const row=document.createElement("div"); row.className="battleRow cfRow";
+        const av=document.createElement("div"); av.className="profileAvatar"; fillAvatar(av,b.host_avatar);
+        const info=document.createElement("div"); info.className="cfRowInfo";
+        const name=document.createElement("strong"); name.textContent=(b.host_name||"Player")+(mineFlip?" (you)":"");
+        const sub=document.createElement("small");
+        sub.textContent=cfSideLabel(b.host_side)+" · "+cfItemCount(b.host_items)+" ITEMS · ≈ "+fmt(cfStakeValue(b.host_items));
+        info.append(name,sub);
+        const thumbs=cfItemsBox(b.host_items); thumbs.classList.add("small");
+        const btn=document.createElement("button");
+        btn.textContent=mineFlip?"VIEW":"JOIN";
+        btn.onclick=()=>mineFlip?enterCf(b.code):cfBeginJoin(b.code);
+        row.append(av,info,thumbs,btn); box.appendChild(row);
+    });
+}
+
+function renderCfMine(list){
+    const box=document.getElementById("cfMine");
+    box.innerHTML="";
+    if(!list.length){ box.innerHTML='<div class="battleEmpty">You have not played any coin flips yet.</div>'; return; }
+    const me=leaderboardUser&&leaderboardUser.id;
+    list.forEach(b=>{
+        const row=document.createElement("div");
+        row.className="battleRow"+(b.won?" won":"");
+        const opp=b.host_id===me?b.joiner_name:b.host_name;
+        const label=b.status==="open"?"OPEN":b.status==="cancelled"?"CANCELLED":(b.won?"WON":"LOST");
+        const info=document.createElement("span");
+        info.textContent=label+"  ·  "+(opp?"vs "+opp:"waiting")+"  ·  ";
+        const sub=document.createElement("small"); sub.textContent=b.code;
+        info.appendChild(sub);
+        const btn=document.createElement("button"); btn.textContent="VIEW";
+        btn.onclick=()=>enterCf(b.code);
+        row.append(info,btn); box.appendChild(row);
+    });
+}
+
+function cfOpenCode(){
+    const code=document.getElementById("cfCodeInput").value.trim().toUpperCase();
+    if(!code){ cfMsg("Enter a coin flip code."); return; }
+    if(!cfOnline()) return;
+    cfMsg("");
+    enterCf(code);
+}
+
+// ---------- Item picker ----------
+function openCfPicker(mode,host){
+    if(!cfOnline()) return;
+    cfPick.mode=mode; cfPick.host=host||null; cfPick.sel={}; cfPick.side="heads"; cfPick.busy=false;
+    document.getElementById("cfPickerTitle").textContent=mode==="create"?"CREATE A COIN FLIP":"JOIN COIN FLIP · "+host.code;
+    document.getElementById("cfPickerError").textContent="";
+    document.getElementById("cfSideRow").style.display=mode==="create"?"flex":"none";
+    const info=document.getElementById("cfJoinInfo");
+    if(mode==="join"){
+        info.style.display="block";
+        info.textContent=(host.host_name||"Player")+" is on "+cfSideLabel(host.host_side)+", so you'll be on "+
+            cfSideLabel(cfOpposite(host.host_side))+". Their stake: "+cfItemCount(host.host_items)+" items worth about "+
+            fmt(cfStakeValue(host.host_items))+". The coin flips the moment you lock in, and the winner takes everything.";
+    } else info.style.display="none";
+    cfPickSide("heads");
+    buildCfPickerGrid();
+    updateCfPickerSummary();
+    document.getElementById("cfPickerPanel").classList.add("open");
+}
+function closeCfPicker(){ document.getElementById("cfPickerPanel").classList.remove("open"); }
+
+function cfPickSide(side){
+    cfPick.side=side;
+    document.querySelectorAll("#cfSideRow .cfSideBtn").forEach(b=>b.classList.toggle("active",b.dataset.side===side));
+}
+
+function buildCfPickerGrid(){
+    const grid=document.getElementById("cfPickerGrid");
+    grid.innerHTML="";
+    cfPick.els={};
+    const owned=SETTINGS.rewards
+        .filter(r=>(save.items[r.name]||0)>0)
+        .sort((a,b)=>cfItemValue(b.name)-cfItemValue(a.name));
+    if(!owned.length){
+        grid.innerHTML='<div class="battleEmpty">You do not own any items yet. Open some boxes first!</div>';
+        return;
+    }
+    owned.forEach(r=>{
+        const have=save.items[r.name];
+        const card=document.createElement("div"); card.className="cfPickCard";
+        card.style.setProperty("--c",r.color);
+        const img=document.createElement("img"); img.src=r.image; img.alt=""; img.draggable=false;
+        if(r.variantType==="gold") img.classList.add("gold-art");
+        if(r.variantType==="rainbow") img.classList.add("rainbow-art");
+        const name=document.createElement("div"); name.className="cfPickName"; name.textContent=r.name; name.style.color=r.color;
+        const meta=document.createElement("div"); meta.className="cfPickMeta";
+        meta.textContent="OWNED ×"+have+" · ≈ "+fmt(cfItemValue(r.name));
+        const stepper=document.createElement("div"); stepper.className="cfStepper";
+        const minus=document.createElement("button"); minus.type="button"; minus.className="cfStep"; minus.textContent="−";
+        const qty=document.createElement("span"); qty.className="cfStepQty"; qty.textContent="0";
+        const plus=document.createElement("button"); plus.type="button"; plus.className="cfStep"; plus.textContent="+";
+        minus.onclick=()=>cfAdjust(r.name,-1,have);
+        plus.onclick=()=>cfAdjust(r.name,1,have);
+        stepper.append(minus,qty,plus);
+        card.onclick=e=>{ if(!e.target.closest("button")) cfAdjust(r.name,1,have); };
+        card.append(img,name,meta,stepper);
+        grid.appendChild(card);
+        cfPick.els[r.name]={card,qty};
+    });
+}
+
+function cfAdjust(name,delta,have){
+    const cur=cfPick.sel[name]||0;
+    const next=Math.max(0,Math.min(have,cur+delta));
+    if(next===cur) return;
+    if(cur===0 && Object.keys(cfPick.sel).length>=30){
+        document.getElementById("cfPickerError").textContent="You can lock in at most 30 different items.";
+        return;
+    }
+    document.getElementById("cfPickerError").textContent="";
+    if(next===0) delete cfPick.sel[name]; else cfPick.sel[name]=next;
+    const el=cfPick.els[name];
+    el.qty.textContent=next;
+    el.card.classList.toggle("picked",next>0);
+    updateCfPickerSummary();
+}
+
+function updateCfPickerSummary(){
+    const n=cfItemCount(cfPick.sel), v=cfStakeValue(cfPick.sel);
+    document.getElementById("cfPickedCount").textContent=n;
+    document.getElementById("cfPickedValue").textContent=fmt(v);
+    document.getElementById("cfPickerNote").textContent=cfPick.mode==="join" && cfPick.host
+        ? "THEIR STAKE ≈ "+fmt(cfStakeValue(cfPick.host.host_items)) : "";
+    const btn=document.getElementById("cfPickerConfirm");
+    btn.disabled=n===0 || cfPick.busy;
+    btn.textContent=cfPick.busy?"WORKING...":(cfPick.mode==="create"?"LOCK IN & CREATE":"LOCK IN & FLIP");
+}
+
+async function confirmCfPicker(){
+    if(cfPick.busy || !cfItemCount(cfPick.sel)) return;
+    const err=document.getElementById("cfPickerError");
+    cfPick.busy=true; err.textContent=""; updateCfPickerSummary();
+    let res;
+    if(cfPick.mode==="create"){
+        res=await supabaseClient.rpc("create_coinflip",{
+            p_player_name:myBattleName(), p_avatar:myAvatarData(),
+            p_side:cfPick.side, p_items:cfPick.sel
+        });
+    } else {
+        res=await supabaseClient.rpc("join_coinflip",{
+            p_code:cfPick.host.code, p_player_name:myBattleName(), p_avatar:myAvatarData(),
+            p_items:cfPick.sel
+        });
+    }
+    cfPick.busy=false;
+    if(res.error){ err.textContent=res.error.message; updateCfPickerSummary(); return; }
+    closeCfPicker();
+    await cfSyncInventory();
+    cfMsg("");
+    enterCf(res.data);
+}
+
+async function cfBeginJoin(code){
+    if(!cfOnline()) return;
+    const {data,error}=await supabaseClient.rpc("get_coinflip",{p_code:code});
+    if(error){ cfMsg(error.message); return; }
+    if(!data){ cfMsg("That coin flip does not exist."); return; }
+    if(data.status!=="open"){ cfMsg("That coin flip is no longer open."); refreshCfLobby(); return; }
+    if(data.host_id===data.me){ cfMsg("You can't join your own coin flip."); return; }
+    cfMsg("");
+    openCfPicker("join",data);
+}
+
+// ---------- Room ----------
+function stopCfPolling(){ clearInterval(cfState.timer); cfState.timer=null; }
+
+function enterCf(code){
+    stopCfPolling();
+    cancelAnimationFrame(cfState.raf);
+    Object.assign(cfState,{code,data:null,sig:"",animStarted:false,polling:false});
+    document.getElementById("cfLobby").style.display="none";
+    document.getElementById("cfRoom").style.display="block";
+    document.getElementById("cfCodeLabel").textContent=code;
+    document.getElementById("cfStatusLabel").textContent="LOADING...";
+    document.getElementById("cfInfo").textContent="";
+    document.getElementById("cfHostSlot").innerHTML="";
+    document.getElementById("cfJoinSlot").innerHTML="";
+    document.getElementById("cfWinner").style.display="none";
+    document.getElementById("cfJoinButton").style.display="none";
+    document.getElementById("cfCancelButton").style.display="none";
+    const lift=document.getElementById("cfCoin").parentElement; lift.style.animation="";
+    document.getElementById("cfCoin").style.transform="rotateX(0deg)";
+    const shadow=document.getElementById("cfCoinShadow"); shadow.style.transform=""; shadow.style.opacity="";
+    document.getElementById("cfCoinWrap").classList.add("idle");
+    pollCf();
+    cfState.timer=setInterval(pollCf,1500);
+}
+
+function exitCf(){
+    stopCfPolling();
+    cancelAnimationFrame(cfState.raf);
+    cfState.code=null; cfState.data=null;
+    document.getElementById("cfRoom").style.display="none";
+    document.getElementById("cfLobby").style.display="block";
+    cfSyncInventory();
+    refreshCfLobby();
+}
+function leaveCf(){ exitCf(); }
+
+async function cancelCf(){
+    if(!cfState.code) return;
+    const {error}=await supabaseClient.rpc("cancel_coinflip",{p_code:cfState.code});
+    if(error){ cfMsg(error.message); return; }
+    cfMsg("");
+    await cfSyncInventory();
+    pollCf();
+}
+
+function copyCfInvite(){
+    if(!cfState.code) return;
+    const link=location.origin+location.pathname+"?flip="+cfState.code;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(link).then(()=>cfMsg("Invite link copied. Send it to a friend!"),()=>cfMsg("Copy this link: "+link));
+    } else cfMsg("Copy this link: "+link);
+}
+
+async function pollCf(){
+    if(!cfState.code || cfState.polling) return;
+    const code=cfState.code;
+    cfState.polling=true;
+    const {data,error}=await supabaseClient.rpc("get_coinflip",{p_code:code});
+    cfState.polling=false;
+    if(code!==cfState.code) return;
+    if(error){ cfMsg(error.message); return; }
+    if(!data){ cfMsg("That coin flip does not exist."); exitCf(); return; }
+    cfState.data=data;
+    cfState.pollAt=Date.now();
+    renderCf(data);
+}
+
+function cfPanel(p){
+    const me=cfState.data && cfState.data.me;
+    const box=document.createElement("div");
+    box.className="cfPlayer";
+    box.dataset.uid=p.uid;
+    const top=document.createElement("div"); top.className="cfPlayerTop";
+    const av=document.createElement("div"); av.className="profileAvatar"; fillAvatar(av,p.avatar);
+    const who=document.createElement("div"); who.style.minWidth="0";
+    const name=document.createElement("strong"); name.textContent=p.name||"Player";
+    const tag=document.createElement("small");
+    tag.textContent=[p.tag,p.uid===me?"YOU":""].filter(Boolean).join(" · ");
+    who.append(name,tag); top.append(av,who);
+    const side=document.createElement("div"); side.className="cfSide "+p.side; side.textContent=cfSideLabel(p.side);
+    const val=document.createElement("div"); val.className="cfValue";
+    val.append(document.createTextNode(cfItemCount(p.items)+" ITEMS · EST. VALUE "));
+    const vs=document.createElement("strong"); vs.textContent=fmt(cfStakeValue(p.items)); val.appendChild(vs);
+    box.append(top,side,cfItemsBox(p.items),val);
+    return box;
+}
+
+function buildCfPanels(d){
+    const hostSlot=document.getElementById("cfHostSlot");
+    const joinSlot=document.getElementById("cfJoinSlot");
+    hostSlot.innerHTML=""; joinSlot.innerHTML="";
+    hostSlot.appendChild(cfPanel({uid:d.host_id,name:d.host_name,avatar:d.host_avatar,side:d.host_side,items:d.host_items,tag:"HOST"}));
+    const joinSide=cfOpposite(d.host_side);
+    if(d.joiner_id){
+        joinSlot.appendChild(cfPanel({uid:d.joiner_id,name:d.joiner_name,avatar:d.joiner_avatar,side:joinSide,items:d.joiner_items,tag:"CHALLENGER"}));
+    } else {
+        const empty=document.createElement("div"); empty.className="cfPlayer empty";
+        const side=document.createElement("div"); side.className="cfSide "+joinSide; side.textContent=cfSideLabel(joinSide);
+        const text=document.createElement("div");
+        text.textContent=d.status==="cancelled"?"This coin flip was cancelled.":"Waiting for an opponent to match the stake...";
+        empty.append(side,text);
+        joinSlot.appendChild(empty);
+    }
+}
+
+function renderCf(d){
+    const isHost=d.host_id===d.me;
+    const sig=d.status+":"+(d.joiner_id||"");
+    if(cfState.sig!==sig){ cfState.sig=sig; buildCfPanels(d); }
+    document.getElementById("cfInfo").textContent=
+        cfItemCount(d.host_items)+(d.joiner_id?" + "+cfItemCount(d.joiner_items):"")+" ITEMS ON THE LINE";
+    document.getElementById("cfJoinButton").style.display=(d.status==="open" && !isHost)?"inline-block":"none";
+    document.getElementById("cfCancelButton").style.display=(d.status==="open" && isHost)?"inline-block":"none";
+    const label=document.getElementById("cfStatusLabel");
+
+    if(d.status==="open"){
+        label.textContent=isHost?"WAITING FOR AN OPPONENT...":"OPEN · MATCH THE STAKE TO JOIN";
+        return;
+    }
+    stopCfPolling();
+    if(d.status==="cancelled"){
+        label.textContent="CANCELLED · ITEMS RETURNED";
+        document.getElementById("cfCoinWrap").classList.remove("idle");
+        if(isHost) cfSyncInventory();
+        return;
+    }
+    // finished
+    if(cfState.animStarted) return;
+    cfState.animStarted=true;
+    const elapsed=(d.elapsed||0)+(Date.now()-cfState.pollAt)/1000;
+    document.getElementById("cfCoinWrap").classList.remove("idle");
+    label.textContent="FLIPPING...";
+    if(elapsed>CF_FLIP_SECONDS+2){
+        cfCoinFinal(d.result);
+        cfShowResult(d,false);
+    } else {
+        playSound("spin");
+        cfAnimateCoin(d.result,Math.max(0,elapsed),()=>cfShowResult(d,true));
+    }
+}
+
+function cfCoinFinal(result){
+    const coin=document.getElementById("cfCoin");
+    coin.parentElement.style.animation="none";
+    coin.style.transform="rotateX("+(result==="tails"?180:0)+"deg)";
+}
+
+function cfAnimateCoin(result,offset,done){
+    const coin=document.getElementById("cfCoin");
+    const shadow=document.getElementById("cfCoinShadow");
+    coin.parentElement.style.animation="none";
+    const T=CF_FLIP_SECONDS, spins=8, end=spins*360+(result==="tails"?180:0);
+    const t0=performance.now()-offset*1000;
+    cancelAnimationFrame(cfState.raf);
+    const step=now=>{
+        const u=Math.min(1,(now-t0)/(T*1000));
+        const spinU=Math.min(1,u/.86);
+        const ang=end*(1-Math.pow(1-spinU,2.4));
+        let h;
+        if(u<.78){ const v=u/.78; h=250*4*v*(1-v); }
+        else { const w=(u-.78)/.22; h=18*Math.sin(Math.PI*w)*(1-w*.6); }
+        const sc=1+.35*(h/250);
+        const rz=Math.sin(u*11)*7*(1-u);
+        coin.style.transform="translate3d(0,"+(-h).toFixed(1)+"px,0) rotateX("+ang.toFixed(1)+"deg) rotateZ("+rz.toFixed(2)+"deg) scale("+sc.toFixed(3)+")";
+        shadow.style.transform="scale("+(1-.45*(h/250)).toFixed(3)+")";
+        shadow.style.opacity=String(1-.5*(h/250));
+        if(u<1) cfState.raf=requestAnimationFrame(step);
+        else { coin.style.transform="rotateX("+(result==="tails"?180:0)+"deg)"; done(); }
+    };
+    cfState.raf=requestAnimationFrame(step);
+}
+
+function cfShowResult(d,animated){
+    const me=d.me;
+    const involved=d.host_id===me || d.joiner_id===me;
+    const iWon=d.winner_id===me;
+    document.getElementById("cfStatusLabel").textContent=cfSideLabel(d.result)+"!";
+
+    document.querySelectorAll("#cfArena .cfPlayer[data-uid]").forEach(el=>{
+        const winner=el.dataset.uid===d.winner_id;
+        el.classList.toggle("win",winner);
+        el.classList.toggle("lose",!winner);
+    });
+
+    const merged={};
+    [d.host_items,d.joiner_items].forEach(it=>Object.entries(it||{}).forEach(([n,q])=>{ merged[n]=(merged[n]||0)+Number(q); }));
+    const winnerName=d.winner_id===d.host_id?d.host_name:d.joiner_name;
+    const box=document.getElementById("cfWinner");
+    box.innerHTML="";
+    box.classList.toggle("lost",involved && !iWon);
+    const title=document.createElement("h3");
+    title.textContent=involved?(iWon?"YOU WON!":"YOU LOST"):"WINNER";
+    const sub=document.createElement("p");
+    sub.textContent=(involved && !iWon
+        ? (winnerName||"Player")+" called "+cfSideLabel(d.result)+" and took everything: "
+        : (iWon?"You":(winnerName||"Player"))+" called "+cfSideLabel(d.result)+" and "+(iWon?"take":"takes")+" everything: ")
+        +cfItemCount(merged)+" items worth about "+fmt(cfStakeValue(merged))+".";
+    box.append(title,sub,cfItemsBox(merged));
+    box.style.display="block";
+
+    if(involved){
+        if(!save.stats.cfCounted.includes(d.code)){
+            save.stats.cfCounted.push(d.code);
+            save.stats.cfCounted=save.stats.cfCounted.slice(-30);
+            save.stats.coinflipsPlayed++;
+            if(iWon) save.stats.coinflipsWon++;
+            saveProgress();
+            checkAchievements();
+            renderAchievements();
+        }
+        cfSyncInventory();
+    }
+    if(iWon && animated){
+        playSound("win");
+        triggerBurst("#ffd34f",4);
+        createParticles(80,"#ffd34f");
+    }
+}
 
 // Hide the fixed side panels while the Case Battles section is on screen (small screens)
 if("IntersectionObserver" in window){
-    new IntersectionObserver(entries=>{
-        document.body.classList.toggle("battleView",entries[0].isIntersecting);
-    },{threshold:0.15}).observe(document.getElementById("battleSection"));
+    const visibleSections=new Set();
+    const sectionObserver=new IntersectionObserver(entries=>{
+        entries.forEach(e=>{ if(e.isIntersecting) visibleSections.add(e.target.id); else visibleSections.delete(e.target.id); });
+        document.body.classList.toggle("battleView",visibleSections.size>0);
+    },{threshold:0.15});
+    sectionObserver.observe(document.getElementById("battleSection"));
+    sectionObserver.observe(document.getElementById("coinflipSection"));
 }
 
 // Initial achievements, collection, and saved crate-opening total
